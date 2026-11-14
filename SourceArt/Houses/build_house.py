@@ -1263,12 +1263,18 @@ def jetty_wall(E, I, wl, L, z0, top, t, ws, hulls):
     wins += [tuple(h[:4]) for h in wl.get("holes", [])]
     louv = [tuple(h[:4]) for h in wl.get("louvres", [])]
     infill = wl.get("infill", "Plaster")
+    # house #14: "panels" [[x0, x1, z0, z1, mat], ...] are parts of the outer face in another material (a brick bay
+    # in a plank-clad wall), flush with it; core and inner face stay whole
+    panels = wl.get("panels", [])
+    louv_p = louv + [tuple(p[:4]) for p in panels]
+    for x0, x1, pz0, pz1, pmat in panels:
+        hk.flat_face(E, x0, x1, pz0, pz1, pmat)
     if flat:
-        hk.flat_face(E, 0.0, L, z0, top, infill, holes=wins + louv, cell=0.6)
+        hk.flat_face(E, 0.0, L, z0, top, infill, holes=wins + louv_p, cell=0.6)
         hk.wall_core(E, L, z0, top, t, holes=wins)
         hk.flat_face(I, 0.0, L, z0, top, "Plaster", holes=wins, y=t, inward=True)
     else:
-        hk.outline_face(E, outline, z0, infill, holes=wins + louv)
+        hk.outline_face(E, outline, z0, infill, holes=wins + louv_p)
         for yc, inward in ((t / 2 - 0.001, False), (t / 2 + 0.001, True)):
             hk.outline_face(E, outline, z0, "Plaster", holes=wins, y=yc, inward=inward, var=0.2)
         hk.outline_face(I, [(x, z - 0.03) for x, z in outline], z0, "Plaster", holes=wins, y=t, inward=True)
@@ -2818,10 +2824,326 @@ def build_townhouse_keep(spec):
     return E, I, hulls
 
 
+# ---------------------------------------------------------------------------------------------
+# townhouse_kiln (house #14, PottersKilnHouse): a potter's workshop round a brick bottle kiln. A coursed-rubble ground
+# floor (loft_ground: four rubble faces, a plank door on one side) under one timber storey round the frame "box"
+# (jetty_wall per side: plank infill, posts, plates, braces, casements with head and sill blocks, a brick bay as a
+# "panel"), timber-framed gables on the sides (another infill) under a slate gable roof whose ridge runs along x
+# (mansard_roof in the box's frame, a ridge cap); a brick bottle kiln turned from the spec's profile runs (stone bands,
+# a sooty flue) rising through the front slope, with a round-headed window in a brick surround; a rubble porch in front
+# of the kiln with an elliptical-arched niche (pot shelves, a log stack) under a slate pent roof; an open lean-to shed
+# on the right (rubble side and back walls, a plank door, a corner post and beam, boarded gable ends, a slate pent
+# roof, a work bench); barrels and pots in the lane. One empty shell inside.
+# ---------------------------------------------------------------------------------------------
+AXIS_Y = np.array([[1, 0, 0, 0], [0, 0, 1, 0], [0, -1, 0, 0], [0, 0, 0, 1.0]])   # local z -> +y: a lathe turned about y
+POT = [(0.001, 0.0), (0.55, 0.0), (0.85, 0.15), (1.0, 0.45), (0.85, 0.75), (0.55, 0.88), (0.62, 1.0), (0.001, 0.97)]
+BARREL = [(0.001, 0.0), (0.84, 0.0), (0.93, 0.2), (1.0, 0.5), (0.93, 0.8), (0.84, 1.0), (0.001, 0.98)]
+HOOPS = [(0.08, 0.12), (0.28, 0.32), (0.68, 0.72), (0.88, 0.92)]
+
+
+def pent_z(p, k, s):
+    """Top of a pent roof's slates at the coordinate s along its slope (k = 0: x, 1: y); p = [a, b, c, d] as pent_roof."""
+    a, d = p[0], p[3]
+    return a[2] + (s - a[k]) / (d[k] - a[k]) * (d[2] - a[2])
+
+
+def pent_roof(E, p, rf, seed, hulls):
+    """A mono-pitch slate roof (house coordinates) from p = [a, b, c, d]: courses on the facet from the level eave a-b
+    up to the top edge d-c (d over a; it runs into a wall), the underside rf["thick"] lower, the eave edge and both
+    verge edges. Adds its hull."""
+    th, step, mat = rf["thick"], rf["step"], rf["mat"]
+    A, B_, C, D_ = (np.array(q, dtype=np.float64) for q in p)
+    gk.tile_facet(E, mat, tuple(A), tuple(B_), tuple(C), tuple(D_), pitch=rf["pitch"], step=step, seed=seed)
+    dz, up = np.array([0.0, 0.0, th]), np.array([0.0, 0.0, step + 0.005])
+    n = np.cross(B_ - A, (D_ + C) / 2 - A)
+    hk.rect(E, tuple(A - dz), tuple(B_ - dz), tuple(C - dz), tuple(D_ - dz), mat, tuple(-n))
+    out = A - D_
+    out[2] = 0.0
+    hk.rect(E, tuple(A - dz), tuple(B_ - dz), tuple(B_ + up), tuple(A + up), mat, tuple(out))
+    side = A - B_
+    hk.rect(E, tuple(A - dz), tuple(D_ - dz), tuple(D_ + up), tuple(A + up), mat, tuple(side))
+    hk.rect(E, tuple(B_ - dz), tuple(C - dz), tuple(C + up), tuple(B_ + up), mat, tuple(-side))
+    hulls.append([tuple(q) for q in (A, B_, C, D_, A - dz, B_ - dz, C - dz, D_ - dz)])
+
+
+def kiln_bottle(E, spec, hulls):
+    """The bottle kiln: lathe runs [mat, smooth, [[r, z], ...]] about the axis, stacked 16-sided hulls, and a
+    round-headed window in a brick surround block standing out of the front (glass, a bar, a stone sill)."""
+    k = spec["kiln"]
+    cx, cy = k["axis"]
+    for mat, smooth, prof in k["runs"]:
+        E.lathe([[tuple(p) for p in prof]], mat, segs=k["segs"], center=(cx, cy, 0.0), smooth=smooth)
+
+    def ring(r, z):
+        rc = r / math.cos(math.pi / 16)
+        return [(cx + rc * math.cos(q), cy + rc * math.sin(q), z) for q in np.linspace(0.0, 2 * math.pi, 16, endpoint=False)]
+    for z0, r0, z1, r1 in k["hulls"]:
+        hulls.append(ring(r0, z0) + ring(r1, z1))
+    wn = k["window"]
+    xc, r, zw0, zs, rec, mat = wn["xc"], wn["r"], wn["z0"], wn["spring"], wn["rec"], wn["mat"]
+    bx0, bx1, by0, by1, bz0, bz1 = wn["box"]
+    hk.block(E, bx0, bx1, by0, by1, bz0, bz1, mat, faces="xXzZ")
+    E.push(gk.translate(0.0, by0, 0.0))
+    hole = (xc - r, xc + r, zw0, zs)
+    hk.flat_face(E, bx0, bx1, bz0, bz1, mat, holes=[hole, (xc - r, xc + r, zs, zs + r)])
+    hk.arch_spandrels(E, xc, zs, r, xc - r, xc + r, zs + r, 0.0, mat)
+    hk.arch_intrados(E, xc, zs, r, 0.0, rec, mat)
+    hk.reveal(E, hole, 0.0, rec, mat, sides="lr")
+    arched_glass(E, xc, zw0, zs, r, rec)
+    fr = wn["frame"]
+    hk.block(E, xc - 0.015, xc + 0.015, rec - 0.03, rec - 0.002, zw0, zs + r - 0.005, fr, faces="xXy")
+    for zb in wn["bars"]:
+        hw = r if zb <= zs else math.sqrt(max(r * r - (zb - zs) ** 2, 0.0))
+        hk.block(E, xc - hw, xc + hw, rec - 0.03, rec - 0.002, zb - 0.015, zb + 0.015, fr, faces="yzZ")
+    s0, s1, sp, se, smat = wn["sill"]
+    hk.block(E, xc - r - se, xc + r + se, -sp, rec, s0, s1, smat, faces="xXyzZ")
+    E.pop()
+
+
+def kiln_porch(E, spec, hulls):
+    """The rubble porch in front of the kiln (house x po["x"], front face on y = po["y"], back on the wall y = 0) with an
+    elliptical-arched niche (ring, soffit, jambs, back plate, floor) under its pent roof."""
+    po = spec["porch"]
+    g = spec["ground"]
+    stone, rb = g["stone"], g["rubble"]
+    x0, x1, yf = po["x"][0], po["x"][1], po["y"]
+    pent = [tuple(p) for p in po["pent"]]
+    pth = po["thick"]
+
+    def under(y):
+        return pent_z(pent, 1, y) - pth
+
+    def rubble(a, b, z0, z1, holes, seed):
+        hk.rubble_face(E, a, b, z0, z1, stone, holes=holes, course=rb["course"], length=tuple(rb["length"]), chamfer=rb["chamfer"],
+                       jitter=rb["jitter"], seed=seed)
+    nc = po["niche"]
+    xc, r, rz, zs = nc["xc"], nc["r"], nc["rz"], nc["spring"]
+    ro, rzo, rp = nc["ring"]
+    nm = nc["mat"]
+    back = nc["back"] - yf
+    zf = under(yf)
+    E.push(gk.translate(0.0, yf, 0.0))
+    rubble(x0, x1, 0.0, zf, [(xc - ro, xc + ro, zs, zs + rzo), (xc - r, xc + r, 0.0, zs)], 211)
+    hk.arch_spandrels(E, xc, zs, ro, xc - ro, xc + ro, zs + rzo, 0.0, stone, rz=rzo)
+    hk.arch_ring(E, xc, zs, r, ro, -rp, nc["ring_mat"], rz0=rz, rz1=rzo)
+    for a, b in ((xc - ro, xc - r), (xc + r, xc + ro)):          # the ring's feet
+        hk.rect(E, (a, -rp, zs), (b, -rp, zs), (b, 0.0, zs), (a, 0.0, zs), nc["ring_mat"], (0, 0, -1))
+    hk.arch_intrados(E, xc, zs, r, -rp, back, nm, rz=rz)
+    hk.reveal(E, (xc - r, xc + r, 0.0, zs), 0.0, back, nm, sides="lr")
+    hk.flat_face(E, xc - r, xc + r, 0.0, zs, nm, y=back)
+    E.fan([(x, back, z) for x, z in hk.arc_pts(xc, zs, r, n=24, rz=rz)], nm, (0, -1, 0))
+    hk.rect(E, (xc - r, 0.0, 0.01), (xc + r, 0.0, 0.01), (xc + r, back, 0.01), (xc - r, back, 0.01), nm, (0, 0, 1))
+    E.pop()
+    # the sides: rubble up to the front's top, a plain strip above it under the sloping roof
+    for left in (True, False):
+        xs = x0 if left else x1
+        m, L = gk.wall_frame((xs, 0.0), (xs, yf)) if left else gk.wall_frame((xs, yf), (xs, 0.0))
+        outline = sorted([(0.0, under(0.0 if left else yf)), (L, under(yf if left else 0.0))])
+        zr = min(z for _, z in outline)
+        E.push(m)
+        rubble(0.0, L, 0.0, zr, [], 223 if left else 227)
+        hk.outline_face(E, outline, zr, stone)
+        E.pop()
+    hulls += [hk.box_pts(x0, xc - r, yf, 0.0, 0.0, zf), hk.box_pts(xc + r, x1, yf, 0.0, 0.0, zf),
+              hk.box_pts(xc - r, xc + r, yf, 0.0, zs + rz, zf)]
+    pent_roof(E, pent, dict(spec["roof"], thick=pth), 81, hulls)
+
+
+def kiln_shed(E, spec, hulls):
+    """The open lean-to shed against the main block's right wall (house coordinates): a rubble side wall with a plank
+    door (separate leaf) in a timber frame, a rubble back wall under a beam and boards, the corner post, the front beam
+    and boards, and the slate pent roof sloping down to x."""
+    sd = spec["shed"]
+    g = spec["ground"]
+    stone, rb = g["stone"], g["rubble"]
+    xw, xo = sd["x"]
+    yf, yb, t = sd["front"], sd["back"], sd["t"]
+    pent = [tuple(p) for p in sd["pent"]]
+    pth = sd["thick"]
+    xbox, zbox, boards = sd["box_x"], sd["box_z"], sd["boards"]
+
+    def under(x):
+        return pent_z(pent, 0, x) - pth
+
+    def rubble(a, b, z0, z1, holes, seed):
+        hk.rubble_face(E, a, b, z0, z1, stone, holes=holes, course=rb["course"], length=tuple(rb["length"]), chamfer=rb["chamfer"],
+                       jitter=rb["jitter"], seed=seed)
+    # the side wall, seen from +x (u = y - yf); the corner post covers u 0..pu
+    m, L = gk.wall_frame((xo, yf), (xo, yb))
+    dr = sd["door"]
+    u0, u1, zh = dr["u"][0], dr["u"][1], dr["z1"]
+    fw, fh, fp = dr["frame"]
+    pu = sd["post"]["u"]
+    ly, lt = dr["leaf_y"], dr["leaf_t"]
+    zo, zi = under(xo), under(xo - t)
+    door = (u0, u1, 0.0, zh)
+    E.push(m)
+    rubble(pu, L, 0.0, zo, [(u0, u1 + fw, 0.0, zh + fh)], 301)
+    hk.block(E, u1, u1 + fw, -fp, ly + lt, 0.0, zh, dr["frame_mat"], faces="xy")
+    hk.block(E, u0, u1 + fw, -fp, ly + lt, zh, zh + fh, dr["frame_mat"], faces="yz")
+    hk.reveal(E, door, ly + lt, t, stone, sides="lrt")
+    hk.wall_core(E, L, 0.0, zo, t, holes=[door])
+    hk.flat_face(E, pu, L - t, 0.0, zi, stone, holes=[door], y=t, inward=True)
+    w, h = u1 - u0 - 0.01, zh - 0.005
+    left = dr.get("hinge", "left") == "left"
+
+    def make(B, w=w, h=h, left=left):
+        hk.plank_leaf(B, w, h, dr["mat"], dr["iron"], t=lt, planks=dr["planks"], straps=tuple(dr["straps"]),
+                      hinge="l" if left else "r", ring=dr.get("ring", 0.0))
+    separate_leaf(E, (u0 + 0.005) if left else (u1 - 0.005), left, w, h, ly, 0.0, lt, make, seed=31 + len(DOORS))
+    hulls += [xf(E, hk.box_pts(pu, u0, 0.0, t, 0.0, zo)), xf(E, hk.box_pts(u1, L, 0.0, t, 0.0, zo)),
+              xf(E, hk.box_pts(u0, u1, 0.0, t, zh, zo))]
+    E.pop()
+    # the back wall, seen from +y (u = xo - x): rubble, a beam, boards up to the roof (and up to the box's underside
+    # where the main block's timber box stands over it)
+    m, L = gk.wall_frame((xo, yb), (xw, yb))
+    bz = sd["back_stone"]
+    b0, b1, bp = sd["back_beam"]
+    ub = xo - xbox
+    outline = [(0.0, under(xo)), (ub, under(xbox))]
+    E.push(m)
+    rubble(0.0, L, 0.0, bz, [], 307)
+    hk.block(E, 0.0, L, -bp, 0.0, b0, b1, "Timber", faces="xXyzZ")
+    hk.outline_face(E, outline, b1, boards)
+    hk.flat_face(E, ub, L, b1, zbox, boards)
+    hk.wall_core(E, L, 0.0, bz, t)
+    hk.flat_face(E, t, L, 0.0, bz, stone, y=t, inward=True)
+    hk.rect(E, (t, 0.03, bz), (L, 0.03, bz), (L, t, bz), (t, t, bz), stone, (0, 0, 1))
+    hk.outline_face(E, outline, bz, boards, y=0.03, inward=True)
+    hk.flat_face(E, ub, L, bz, zbox, boards, y=0.03, inward=True)
+    hulls.append(xf(E, [(u, y, z) for u, z in outline for y in (0.0, t)] + [(u, y, 0.0) for u in (0.0, ub) for y in (0.0, t)]))
+    E.pop()
+    # the front: corner post, beam, boards over the beam (both faces)
+    px0, px1, py0, py1 = sd["post"]["box"]
+    hk.block(E, px0, px1, py0, py1, 0.0, under(px0), "Timber", faces="xXyYz")
+    hulls.append(hk.box_pts(px0, px1, py0, py1, 0.0, under(px1)))
+    fb = sd["front_beam"]
+    hk.block(E, *fb, "Timber", faces="xXyYzZ")
+    m, L = gk.wall_frame((xw, yf), (xo, yf))
+    outline = [(xbox - xw, under(xbox)), (L, under(xo))]
+    E.push(m)
+    for y, inward in ((0.0, False), (0.03, True)):
+        hk.outline_face(E, outline, fb[5], boards, y=y, inward=inward)
+        hk.flat_face(E, 0.0, xbox - xw, fb[5], zbox, boards, y=y, inward=inward)
+    E.pop()
+    pent_roof(E, pent, dict(spec["roof"], thick=pth), 82, hulls)
+
+
+def kiln_props(E, spec, hulls):
+    """Loose things (house coordinates): blocks (shelves, a bench, a board), wedges (a sloping slab rising from (y0, z0)
+    to (y1, z1)), turned clay pots [x, y, z, r, h], barrels [x, y, r, h] with iron hoops, and a stack of logs."""
+    pr = spec["props"]
+    for x0, x1, y0, y1, z0, z1, mat in pr.get("blocks", []):
+        hk.block(E, x0, x1, y0, y1, z0, z1, mat)
+    for x0, x1, y0, y1, z0, z1, mat in pr.get("wedges", []):
+        hk.rect(E, (x0, y0, z0), (x1, y0, z0), (x1, y1, z1), (x0, y1, z1), mat, (0, -(z1 - z0), y1 - y0))
+        hk.rect(E, (x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1), mat, (0, 1, 0))
+        for x, nx in ((x0, -1), (x1, 1)):
+            E.fan([(x, y0, z0), (x, y1, z0), (x, y1, z1)], mat, (nx, 0, 0))
+    for x, y, z, r, h in pr.get("pots", []):
+        E.lathe([[(max(r * a, 0.001), z + h * b) for a, b in POT]], pr["pot_mat"], segs=16, center=(x, y, 0.0), smooth=True)
+    bz, br = [b for _, b in BARREL[1:-1]], [a for a, _ in BARREL[1:-1]]
+    for x, y, r, h in pr.get("barrels", []):
+        E.lathe([[(max(r * a, 0.001), h * b) for a, b in BARREL]], pr["barrel_mat"], segs=20, center=(x, y, 0.0), smooth=True)
+        for f0, f1 in HOOPS:
+            rr = r * max(np.interp(f0, bz, br), np.interp(f1, bz, br)) + 0.008
+            E.lathe([[(rr, h * f0), (rr, h * f1)]], pr["hoop_mat"], segs=20, center=(x, y, 0.0), smooth=True)
+        hulls.append(hk.box_pts(x - r, x + r, y - r, y + r, 0.0, h))
+    lg = pr.get("logs")
+    if lg:
+        (lx0, lx1), (ly0, ly1), r = lg["x"], lg["y"], lg["r"]
+        n0 = int((lx1 - lx0) // (2 * r))
+        ln = ly1 - ly0
+        for row in range(lg["rows"]):
+            z = lg["z0"] + r + row * r * math.sqrt(3.0)
+            for i in range(n0 - row):
+                E.push(gk.translate(lx0 + r * (1 + row) + 2 * r * i, ly0, z) @ AXIS_Y)
+                E.lathe([[(0.001, 0.0), (r, 0.0)], [(r, ln), (0.001, ln)]], lg["end"], segs=10, smooth=False)
+                E.lathe([[(r, 0.0), (r, ln)]], lg["mat"], segs=10, smooth=True)
+                E.pop()
+    for box in pr.get("hulls", []):
+        hulls.append(hk.box_pts(*box))
+
+
+def build_townhouse_kiln(spec):
+    W, D, F0, CEIL = spec["width"], spec["depth"], spec["floor"], spec["ceiling"]
+    rf = spec["roof"]
+    th = rf["thick"]
+    prof = sorted(tuple(p) for p in rf["profile"])                # [(house y, top of the slates)], eave to eave
+
+    def under(y):
+        return roof_z(prof, y) - th
+    E, I = hk.Builder(hk.MATERIALS, seed=11), hk.Builder(hk.MATERIALS, seed=12)
+    hulls = []
+    loft_ground(E, I, spec, hulls)
+    # the timber storey round the box: front and back up to the roof's underside, the sides to the gables' foot
+    xl, xr, yf, yb = loft_box(spec)
+    tt = spec["frame"]["t"]
+    frames = {"front": ((xl, yf), (xr, yf)), "right": ((xr, yf), (xr, yb)), "back": ((xr, yb), (xl, yb)), "left": ((xl, yb), (xl, yf))}
+    ws = spec["window_style"]
+    st = spec["storey"]
+    z0, z1 = st["z"]
+    for side in ("front", "right", "back", "left"):
+        m, L = gk.wall_frame(*frames[side])
+        wl = st["walls"].get(side, {})
+        if "mirror" in wl:
+            wl = jetty_mirror(st["walls"][wl["mirror"]], L)
+        top = under(yf) if side == "front" else under(yb) if side == "back" else z1
+        E.push(m)
+        I.push(m)
+        jetty_wall(E, I, wl, L, z0, top, tt, ws, hulls)
+        for bx0, bx1, by0, by1, bz0, bz1, mat in wl.get("blocks", []):     # window heads and sills
+            hk.block(E, bx0, bx1, by0, by1, bz0, bz1, mat, faces="xXyzZ")
+        E.pop()
+        I.pop()
+    # the gables on the sides, framed up to the roof's underside, with principal rafters under it
+    gb = spec["gables"]
+    for side in ("right", "left"):
+        m, L = gk.wall_frame(*frames[side])
+        wl = gb[side]
+        if "mirror" in wl:
+            wl = jetty_mirror(gb[wl["mirror"]], L)
+
+        def hy(u, side=side):
+            return yf + u if side == "right" else yb - u
+        us = sorted({0.0, L} | {(p[0] - yf) if side == "right" else (yb - p[0]) for p in prof if yf < p[0] < yb})
+        outline = [(u, under(hy(u))) for u in us]
+        E.push(m)
+        I.push(m)
+        jetty_wall(E, I, wl, L, gb["z0"], outline, tt, ws, hulls)
+        hk.verge_band(E, outline, gb["rafter"][0], gb["rafter"][1], "Timber")
+        E.pop()
+        I.pop()
+    loft_soffit(E, spec, z0, "Timber")                            # under the box where it stands out past the stone
+    # the roof: mansard_roof in the box's frame (its x from the box's left wall, y from its front wall), a ridge cap
+    E.push(gk.translate(xl, yf, 0.0))
+    n = len(hulls)
+    mansard_roof(E, {"width": xr - xl, "depth": yb - yf, "ceiling": CEIL, "roof": rf}, [(y - yf, z) for y, z in prof], hulls)
+    hulls[n:] = [xf(E, h) for h in hulls[n:]]
+    E.pop()
+    rc = rf.get("ridge_cap")
+    if rc:
+        yr, zr = max(prof, key=lambda p: p[1])
+        ov = rf["overhang"]
+        hk.block(E, xl - ov - 0.01, xr + ov + 0.01, yr - rc[0], yr + rc[0], zr - rc[0] * 1.2, zr + rc[1], rf["mat"], faces="xXyYZ")
+    kiln_bottle(E, spec, hulls)
+    kiln_porch(E, spec, hulls)
+    kiln_shed(E, spec, hulls)
+    kiln_props(E, spec, hulls)
+    # inside: one empty room from the floor up to a ceiling under the roof
+    t = spec["ground"]["t"]
+    hk.rect(I, (t, t, F0), (W - t, t, F0), (W - t, D - t, F0), (t, D - t, F0), "Timber", (0, 0, 1))
+    c0, c1, c2, c3 = xl + tt, xr - tt, yf + tt, yb - tt
+    hk.rect(I, (c0, c2, CEIL), (c1, c2, CEIL), (c1, c3, CEIL), (c0, c3, CEIL), "Plaster", (0, 0, -1))
+    hulls.append(hk.box_pts(t, W - t, t, D - t, -0.3, F0))
+    return E, I, hulls
+
+
 BUILDERS = {"townhouse_flat": build_townhouse_flat, "townhouse_gable": build_townhouse_gable, "townhouse_terrace": build_townhouse_terrace,
             "townhouse_mansard": build_townhouse_mansard, "townhouse_zinc": build_townhouse_zinc, "townhouse_jetty": build_townhouse_jetty,
             "townhouse_loft": build_townhouse_loft, "townhouse_stack": build_townhouse_stack, "townhouse_tavern": build_townhouse_tavern,
-            "townhouse_gate": build_townhouse_gate, "townhouse_clocktower": build_townhouse_clocktower, "townhouse_keep": build_townhouse_keep}
+            "townhouse_gate": build_townhouse_gate, "townhouse_clocktower": build_townhouse_clocktower, "townhouse_keep": build_townhouse_keep,
+            "townhouse_kiln": build_townhouse_kiln}
 
 
 # ---------------------------------------------------------------------------------------------
@@ -3186,6 +3508,50 @@ def audit_setup_keep(spec):
             ("left core", (t / 2, 0.0, 0.0), (0, 1, 0), (0.05, D - 0.05, 0.05, spec["frieze"]["z"][0] - 0.05), 0.06, outside)]
 
 
+def audit_setup_kiln(spec):
+    """Outside eyes only: the lane (into the niche, the windows, the shed), in the niche and the open shed, both sides,
+    the back, high up, above. Planes in the room (0.05 inside the stone's inner faces), in the attic, inside the kiln."""
+    W, D, F0, CEIL = spec["width"], spec["depth"], spec["floor"], spec["ceiling"]
+    t, th = spec["ground"]["t"], spec["roof"]["thick"]
+    xl, xr, yf, yb = loft_box(spec)
+    prof = sorted(tuple(p) for p in spec["roof"]["profile"])
+    yr, zr = max(prof, key=lambda p: p[1])
+    xo = spec["shed"]["x"][1]
+    kx, ky = spec["kiln"]["axis"]
+    street = [("lane left", (0.8, -6.0, 1.7)), ("lane niche", (3.6, -5.0, 1.2)), ("lane right", (7.2, -6.0, 1.7)),
+              ("lane shed", (10.2, -5.0, 1.7)), ("lane low", (5.0, -3.0, 0.5)), ("lane mid", (4.0, -8.0, 6.0)),
+              ("lane window", (6.8, -4.0, 5.0)), ("lane high", (4.2, -12.0, 14.0))]
+    inside_out = [("in niche", (3.6, -1.3, 1.0)), ("in shed", (10.2, 2.8, 1.7)), ("shed low", (9.5, 3.5, 0.6)), ("shed high", (11.0, 1.0, 3.0))]
+    sides = [("left", (-6.0, D / 2, 1.7)), ("left mid", (-6.0, 1.0, 5.0)), ("left top", (-8.0, 2.8, 9.0)),
+             ("right", (xo + 6.0, D / 2, 1.7)), ("right mid", (xo + 6.0, 1.0, 5.5)), ("right top", (xo + 8.0, 2.8, 10.0))]
+    back = [("back", (W / 2, D + 6.0, 1.7)), ("back mid", (W / 2 + 1.0, D + 6.0, 5.0)), ("back top", (W / 2 - 1.0, D + 8.0, 10.0))]
+    above = [("above", (W / 2, D / 2, 20.0)), ("above front", (W / 2, -6.0, 16.0)), ("above back", (W / 2, D + 6.0, 16.0)),
+             ("above left", (-6.0, D / 2, 14.0)), ("flue", (kx + 0.3, ky - 0.2, 17.0))]
+    outside = street + inside_out + sides + back + above
+    zt = CEIL - 0.05
+    return [("room front", (0.0, t + 0.05, 0.0), (1, 0, 0), (t + 0.05, W - t - 0.05, F0 + 0.05, zt), 0.06, outside),
+            ("room back", (0.0, D - t - 0.05, 0.0), (1, 0, 0), (t + 0.05, W - t - 0.05, F0 + 0.05, zt), 0.06, outside),
+            ("room left", (t + 0.05, 0.0, 0.0), (0, 1, 0), (t + 0.05, D - t - 0.05, F0 + 0.05, zt), 0.06, outside),
+            ("room right", (W - t - 0.05, 0.0, 0.0), (0, 1, 0), (t + 0.05, D - t - 0.05, F0 + 0.05, zt), 0.06, outside),
+            ("attic", (0.0, yr, 0.0), (1, 0, 0), (xl + 0.3, xr - 0.3, CEIL + 0.05, zr - th - 0.1), 0.06, outside),
+            ("attic front", (0.0, 0.8, 0.0), (1, 0, 0), (xl + 0.3, xr - 0.3, CEIL + 0.05, roof_z(prof, 0.8) - th - 0.1), 0.06, outside),
+            ("kiln", (0.0, ky, 0.0), (1, 0, 0), (kx - 0.85, kx + 0.85, 3.1, 14.4), 0.06, outside)]
+
+
+def shots_kiln(spec):
+    W, D = spec["width"], spec["depth"]
+    kx, ky = spec["kiln"]["axis"]
+    return [("iso", (W + 14.0, -18.0, 12.0), (W / 2 + 1.5, D / 2, 7.0), 30, 1300, 1500),
+            ("iso_left", (-14.0, -14.0, 10.0), (W / 2, D / 2, 7.0), 30, 1300, 1500),
+            ("front_eye", (5.5, -14.0, 1.7), (5.5, 0.0, 6.5), 22, 1400, 1300),
+            ("niche", (3.6, -6.0, 1.6), (3.6, -1.0, 1.4), 26, 1200, 1000),
+            ("door_close", (-4.5, 3.0, 1.6), (0.0, 3.4, 1.4), 26, 1000, 1200),
+            ("shed", (13.5, -5.0, 2.0), (10.2, 2.0, 2.0), 30, 1200, 1000),
+            ("shed_door", (16.0, 1.0, 1.6), (12.0, 1.0, 1.5), 26, 1000, 1200),
+            ("kiln_top", (kx - 6.0, -9.0, 17.0), (kx, ky, 12.0), 26, 1200, 1300),
+            ("back", (W / 2 - 3.0, D + 18.0, 7.0), (W / 2 + 1.0, D / 2, 6.0), 32, 1300, 1400)]
+
+
 def shots_keep(spec):
     W, D = spec["width"], spec["depth"]
     H = spec["coping"]["z"][1]
@@ -3199,6 +3565,8 @@ def shots_keep(spec):
 
 
 def audit_setup(spec):
+    if spec["type"] == "townhouse_kiln":
+        return audit_setup_kiln(spec)
     if spec["type"] == "townhouse_keep":
         return audit_setup_keep(spec)
     if spec["type"] == "townhouse_clocktower":
@@ -3263,6 +3631,8 @@ def shots_stack(spec):
 
 
 def shots(spec):
+    if spec["type"] == "townhouse_kiln":
+        return shots_kiln(spec)
     if spec["type"] == "townhouse_keep":
         return shots_keep(spec)
     if spec["type"] == "townhouse_clocktower":
