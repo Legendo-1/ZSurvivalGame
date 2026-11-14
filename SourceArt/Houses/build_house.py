@@ -3139,11 +3139,631 @@ def build_townhouse_kiln(spec):
     return E, I, hulls
 
 
+# ---------------------------------------------------------------------------------------------
+# townhouse_observatory (house #15, MapmakersSkyObservatory): a crenellated stone base in plan (a front block with
+# two battered corner turrets, a round drum bastion, a low annex behind under a hipped slate roof with a flat deck),
+# its walls built facet by facet from wall loops (straight runs and arcs; round-headed barred windows on facets of their
+# own; a double door with arched-top plank leaves), an arcaded machicolation band and a crenellated parapet round a
+# paved terrace; a round tower (pilasters, small windows) carrying a gallery on corbels with a timber railing; an
+# outside spiral stair from the terrace up to the gallery; an upper drum (pilasters, four windows), a cornice and a
+# ribbed metal observatory dome with a slot on its +x side, a brass telescope reaching out through the slot. One empty
+# room in the base; the tower is closed.
+# ---------------------------------------------------------------------------------------------
+def obs_e(a):
+    """Unit plan vector at angle a (degrees from +x, anticlockwise)."""
+    r = math.radians(a)
+    return np.array([math.cos(r), math.sin(r)])
+
+
+def obs_arc_angles(a0, a1, step, facets=()):
+    """Angles from a0 to a1 (both included) about `step` apart; each facet (centre, half width, degrees) lies between
+    two angles of its own."""
+    out, cur = [a0], a0
+    for c, h in sorted(facets):
+        f0, f1 = c - h, c + h
+        if f0 <= cur + 1e-6 or f1 >= a1 - 1e-6:
+            continue
+        n = max(1, int(math.ceil((f0 - cur) / step - 1e-9)))
+        out += [cur + (f0 - cur) * k / n for k in range(1, n + 1)]
+        out.append(f1)
+        cur = f1
+    n = max(1, int(math.ceil((a1 - cur) / step - 1e-9)))
+    out += [cur + (a1 - cur) * k / n for k in range(1, n + 1)]
+    return out
+
+
+def obs_loop(entries, wins=()):
+    """Plan points of a wall loop, outside on the right of the direction of travel (anticlockwise seen from above), from
+    spec entries: {"p": [x, y], "top": z} corners and {"arc": [cx, cy, r, a0, a1], "step": deg, "top": z, "end_top": z,
+    "full": bool} arcs from a0 to a1 anticlockwise (both ends included; "full" drops the end, for a whole circle).
+    Windows on an arc ("deg") get a facet of their own (half width r + "facet", default 0.3 m). Returns (points, tops,
+    arcs): tops[i] is the top of the segment from point i to point i + 1; arcs [(cx, cy, r)]."""
+    pts, tops, arcs = [], [], []
+    for en in entries:
+        if "p" in en:
+            pts.append(np.array(en["p"], dtype=np.float64))
+            tops.append(en["top"])
+            continue
+        cx, cy, r, a0, a1 = en["arc"]
+        fac = [(w["deg"], math.degrees((w["r"] + w.get("facet", 0.3)) / r)) for w in wins if "deg" in w and a0 < w["deg"] < a1]
+        angs = obs_arc_angles(a0, a1, en["step"], fac)
+        if en.get("full"):
+            angs = angs[:-1]
+        for a in angs:
+            pts.append(np.array([cx, cy]) + r * obs_e(a))
+            tops.append(en["top"])
+        if "end_top" in en:
+            tops[-1] = en["end_top"]
+        arcs.append((cx, cy, r))
+    return pts, tops, arcs
+
+
+def obs_offset(pts, d, closed=True):
+    """Mitred offset of a plan polyline by d (positive: outwards, to the right of the direction of travel)."""
+    P = [np.asarray(p, dtype=np.float64) for p in pts]
+    n = len(P)
+    nseg = n if closed else n - 1
+    nr = []
+    for i in range(nseg):
+        v = P[(i + 1) % n] - P[i]
+        v = v / np.linalg.norm(v)
+        nr.append(np.array([v[1], -v[0]]))
+    out = []
+    for i in range(n):
+        if closed:
+            a, b = nr[(i - 1) % nseg], nr[i % nseg]
+        else:
+            a = nr[i - 1] if i > 0 else nr[0]
+            b = nr[i] if i < nseg else nr[-1]
+        out.append(P[i] + d * (a + b) / (1.0 + float(np.dot(a, b))))
+    return out
+
+
+def obs_place(pts, arcs, w, closed=True):
+    """(segment index, distance along it) of a window or door: "deg" on the loop's arc, or "at" a plan point."""
+    if "deg" in w:
+        cx, cy, r = arcs[0]
+        q = np.array([cx, cy]) + r * obs_e(w["deg"])
+    else:
+        q = np.array(w["at"], dtype=np.float64)
+    n = len(pts)
+    best = None
+    for i in range(n if closed else n - 1):
+        p0, p1 = pts[i], pts[(i + 1) % n]
+        d = p1 - p0
+        L = float(np.linalg.norm(d))
+        d = d / L
+        v = q - p0
+        u = float(np.dot(v, d))
+        if -1e-6 <= u <= L + 1e-6:
+            dist = abs(d[0] * v[1] - d[1] * v[0])
+            if best is None or dist < best[0]:
+                best = (dist, i, u)
+    return best[1], best[2]
+
+
+def obs_poly(B, pts, z, mat, up=True):
+    """A flat (possibly concave) plan polygon at height z, triangulated, facing up or down."""
+    from mathutils import Vector
+    from mathutils.geometry import tessellate_polygon
+    tris = tessellate_polygon([[Vector((float(p[0]), float(p[1]), 0.0)) for p in pts]])
+    V = [(float(p[0]), float(p[1]), z) for p in pts]
+    F = []
+    for tr in tris:
+        a, b, c = (V[i] for i in tr)
+        nz = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+        F.append(tuple(tr) if (nz > 0) == up else tuple(tr)[::-1])
+    B.add(V, F, mat)
+
+
+def obs_chunks(outer, inner, z0, tops, lim, closed=True, skip=()):
+    """Collision hulls along a wall band: consecutive segments with the same top, about `lim` metres long each."""
+    n = len(outer)
+    nseg = n if closed else n - 1
+    seg = [float(np.linalg.norm(outer[(i + 1) % n] - outer[i])) for i in range(nseg)]
+    out, k = [], 0
+    while k < nseg:
+        if k in skip:
+            k += 1
+            continue
+        j, acc = k, 0.0
+        while j < nseg and j not in skip and tops[j] == tops[k] and (j == k or acc + seg[j] <= lim):
+            acc += seg[j]
+            j += 1
+        ids = [i % n for i in range(k, j + 1)]
+        out.append([(float(p[0]), float(p[1]), z) for i in ids for p in (outer[i], inner[i]) for z in (z0, tops[k])])
+        k = j
+    return out
+
+
+def obs_window(E, junk, u, w, t, ws):
+    """A small round-headed window (wall coordinates) centred at u: stone surround and sill, dark two-sided glass at
+    ws["rec"] with an iron upright and cross bars (fractions ws["bars"] of its height)."""
+    r, z0, zs, rec = w["r"], w["z0"], w["zs"], ws["rec"]
+    hk.arched_opening(E, junk, u, z0, zs, r, t, rec, "Stone", trim="Trim", ring_w=ws["ring"], proud=ws["proud"], sill_h=ws["sill"],
+                      inner_from=rec)
+    arched_glass(E, u, z0, zs, r, rec)
+    hk.block(E, u - 0.012, u + 0.012, rec - 0.025, rec - 0.002, z0, zs + r - 0.005, "Metal", faces="xXy")
+    for f in ws["bars"]:
+        zb = z0 + f * (zs + r - z0)
+        hw = r if zb <= zs else math.sqrt(max(r * r - (zb - zs) ** 2, 0.0))
+        hk.block(E, u - hw, u + hw, rec - 0.025, rec - 0.002, zb - 0.012, zb + 0.012, "Metal", faces="yzZ")
+
+
+def obs_leaf(B, w, hs, r, left, dr):
+    """One leaf of the arched double door in leaf space (x 0..w, face on y = 0): a strapped plank leaf up to the spring
+    hs with a brass ring, and a quarter-round top following the arch (its centre on the meeting edge at hs)."""
+    lt = dr["leaf_t"]
+    hk.plank_leaf(B, w, hs, "Door", "Metal", t=lt, planks=dr["planks"], straps=tuple(dr["straps"]), hinge="l" if left else "r",
+                  ring=dr["ring_at"], ring_mat="Brass")
+    xc = w if left else 0.0
+    arc = hk.arc_pts(xc, hs, r, a0=90.0, a1=180.0, n=12) if left else hk.arc_pts(xc, hs, r, a0=0.0, a1=90.0, n=12)
+    for y, want in ((0.0, (0, -1, 0)), (lt, (0, 1, 0))):
+        B.fan([(x, y, z) for x, z in arc], "Door", want, hub=(xc, y, hs))
+    for (xa, za), (xb, zb) in zip(arc, arc[1:]):
+        hk.rect(B, (xa, 0.0, za), (xb, 0.0, zb), (xb, lt, zb), (xa, lt, za), "Door", ((xa + xb) / 2 - xc, 0.0, (za + zb) / 2 - hs))
+    f = (r - 0.06) / r                                               # an iron band round the arched head
+    for (xa, za), (xb, zb) in zip(arc, arc[1:]):
+        hk.rect(B, (xc + (xa - xc) * f, -0.012, hs + (za - hs) * f), (xa, -0.012, za), (xb, -0.012, zb),
+                (xc + (xb - xc) * f, -0.012, hs + (zb - hs) * f), "Metal", (0, -1, 0))
+
+
+def obs_door(E, I, u, dr, t):
+    """The round-headed double doorway (wall coordinates) centred at u: stone surround, reveals and soffit to the
+    leaves, two arched-top leaves meeting in the middle (DOORS)."""
+    r, zs, ly, lt = dr["r"], dr["zs"], dr["leaf_y"], dr["leaf_t"]
+    hk.arched_opening(E, I, u, 0.0, zs, r, t, ly, "Stone", trim="Trim", ring_w=dr["ring"], proud=dr["proud"], sill_h=0.0,
+                      inner_from=ly + lt)
+    w = r - 0.005
+    for left in (True, False):
+        def make(B, left=left):
+            obs_leaf(B, w, zs, w, left, dr)
+        separate_leaf(E, u - r + 0.005 if left else u + r - 0.005, left, w, zs + w, ly, 0.0, lt, make, seed=31 + len(DOORS))
+
+
+def obs_walls(E, I, spec, lp, hulls, junk):
+    """One wall loop (spec entry: "loop", "t", "z0", "windows", "door", "inner" [F0, CEIL] for the room's inner
+    faces, "open" for an open run, "hull": a chunk length, "solid" (one hull) or "none"): per segment its outer face,
+    core, top, inner face; windows and the door in the segments they sit on."""
+    wins = lp.get("windows", [])
+    closed = not lp.get("open", False)
+    pts, tops, arcs = obs_loop(lp["loop"], wins)
+    n = len(pts)
+    nseg = n if closed else n - 1
+    t, zb = lp["t"], lp.get("z0", 0.0)
+    inner = obs_offset(pts, -t, closed)
+    holes = {i: [] for i in range(nseg)}
+    for w in wins:
+        i, u = obs_place(pts, arcs, w, closed)
+        holes[i].append(("win", u, w))
+    dr = lp.get("door")
+    door_seg = None
+    if dr:
+        door_seg, u = obs_place(pts, arcs, dr, closed)
+        holes[door_seg].append(("door", u, dr))
+    ws = spec["window_style"]
+    for i in range(nseg):
+        p0, p1 = pts[i], pts[(i + 1) % n]
+        m, L = gk.wall_frame(p0, p1)
+        d = (p1 - p0) / L
+        top = tops[i]
+        cut, icut = [], []
+        for kind, u, w in holes[i]:
+            h = (u - w["r"], u + w["r"], w["z0"] if kind == "win" else 0.0, w["zs"] + w["r"])
+            cut.append(h)
+            if kind == "door":
+                icut.append(h)
+        E.push(m)
+        I.push(m)
+        hk.flat_face(E, 0.0, L, zb, top, "Stone", holes=cut, cell=0.6)
+        hk.wall_core(E, L, zb, top, t, holes=cut)
+        xa, xb = (float(np.dot(q - p0, d)) for q in (inner[i], inner[(i + 1) % n]))
+        hk.rect(E, (0.0, 0.0, top), (L, 0.0, top), (xb, t, top), (xa, t, top), "Stone", (0, 0, 1))
+        if "inner" in lp:
+            hk.flat_face(I, xa, xb, lp["inner"][0], lp["inner"][1], "Plaster", holes=icut, y=t, inward=True)
+        for kind, u, w in holes[i]:
+            if kind == "win":
+                obs_window(E, junk, u, w, t, ws)
+            else:
+                obs_door(E, I, u, w, t)
+                hulls += [xf(E, hk.box_pts(0.0, u - w["r"], 0.0, t, zb, top)), xf(E, hk.box_pts(u + w["r"], L, 0.0, t, zb, top)),
+                          xf(E, hk.box_pts(u - w["r"], u + w["r"], 0.0, t, w["zs"] + w["r"], top))]
+        E.pop()
+        I.pop()
+    mode = lp.get("hull", 3.0)
+    if mode == "solid":
+        hulls.append([(float(p[0]), float(p[1]), z) for p in pts for z in (zb, max(tops))])
+    elif mode != "none":
+        hulls += obs_chunks(pts, inner, zb, tops, mode, closed, skip=() if door_seg is None else (door_seg,))
+    return pts, inner, closed
+
+
+def obs_parapet(E, spec, hulls):
+    """The machicolation band (corbels with small round arches between them, the parapet carried out in front of the
+    wall; over the annex roof a plain band down to the deck) and the crenellated parapet round the terrace, along the
+    parapet loop offset by "out"; merlons by distance along the loop ("phase", "pitch", "merlon")."""
+    pp = spec["parapet"]
+    pts, _, _ = obs_loop(pp["loop"])
+    n = len(pts)
+    out, th = pp["out"], pp["t"]
+    O, N = obs_offset(pts, out), obs_offset(pts, out - th)
+    z0, z1 = pp["machi"]
+    zs, zm, zt = pp["sill"], pp["merlon_top"], spec["terrace"]["z"]
+    zx0, zx1, zy0, zy1 = pp["annex_zone"]
+    zd = spec["annex"]["deck"] - 0.05
+    pitch, mlen, s0 = pp["pitch"], pp["merlon"], pp["phase"]
+    cw, bay, dep = pp["corbel_w"], pp["bay"], out + 0.03
+
+    def P(p, z):
+        return (float(p[0]), float(p[1]), z)
+    s = 0.0
+    for i in range(n):
+        a, b = O[i], O[(i + 1) % n]
+        ai, bi = N[i], N[(i + 1) % n]
+        L = float(np.linalg.norm(b - a))
+        d = (b - a) / L
+        nrm = (float(d[1]), float(-d[0]), 0.0)
+        mid = (a + b) / 2
+        zone = zx0 <= mid[0] <= zx1 and zy0 <= mid[1] <= zy1
+        zbase = zd if zone else z1
+        cuts = {0.0, 1.0}
+        k0 = int(math.floor((s - s0) / pitch)) - 1
+        for k in range(k0, k0 + int(L / pitch) + 4):
+            for e in (s0 + k * pitch, s0 + k * pitch + mlen):
+                f = (e - s) / L
+                if 1e-6 < f < 1.0 - 1e-6:
+                    cuts.add(f)
+        cs = sorted(cuts)
+        for fa, fb in zip(cs, cs[1:]):
+            merlon = ((s + (fa + fb) / 2 * L - s0) % pitch) < mlen
+            top = zm if merlon else zs
+            oa, ob = a + fa * (b - a), a + fb * (b - a)
+            na, nb = ai + fa * (bi - ai), ai + fb * (bi - ai)
+            hk.rect(E, P(oa, zbase), P(ob, zbase), P(ob, top), P(oa, top), "Stone", nrm)
+            hk.rect(E, P(na, zt), P(nb, zt), P(nb, top), P(na, top), "Stone", (-nrm[0], -nrm[1], 0.0))
+            hk.rect(E, P(oa, top), P(ob, top), P(nb, top), P(na, top), "Stone", (0, 0, 1))
+            if merlon:
+                for f, p, q, sg in ((fa, oa, na, -1.0), (fb, ob, nb, 1.0)):
+                    rm = (s + f * L - s0) % pitch
+                    if min(rm, pitch - rm) < 1e-5 or abs(rm - mlen) < 1e-5:          # a merlon's end, not a facet joint
+                        hk.rect(E, P(p, zs), P(q, zs), P(q, zm), P(p, zm), "Stone", (sg * float(d[0]), sg * float(d[1]), 0.0))
+        nb_ = max(1, int(round(L / bay)))
+        for k in range(nb_):
+            A, B_ = a + (b - a) * k / nb_, a + (b - a) * (k + 1) / nb_
+            m, Lb = gk.wall_frame(A, B_)
+            E.push(m)
+            if zone:                                             # the parapet's face runs down to zd here: close its underside
+                hk.rect(E, (0.0, 0.0, zd), (Lb, 0.0, zd), (Lb, dep, zd), (0.0, dep, zd), "Trim", (0, 0, -1))
+            else:
+                h = cw / 2
+                hk.block(E, 0.0, h, 0.0, dep, z0, z1, "Trim", faces="Xyz")
+                hk.block(E, Lb - h, Lb, 0.0, dep, z0, z1, "Trim", faces="xyz")
+                r = (Lb - cw) / 2
+                zsp = min(z0 + pp["spring"], z1 - r - 0.04)
+                hk.arch_spandrels(E, Lb / 2, zsp, r, h, Lb - h, z1, 0.0, "Trim", n=12)
+                hk.arch_intrados(E, Lb / 2, zsp, r, 0.0, dep, "Trim", n=12)
+            E.pop()
+        s += L
+    hulls += obs_chunks(O, N, min(z0, zd), [zm] * n, 3.2)
+    return N
+
+
+def obs_turrets(E, spec, hulls):
+    """The two battered corner turrets of the front block (corner_block) with a small crenellation on their caps."""
+    tu = spec["turrets"]
+    prof = [tuple(p) for p in tu["profile"]]
+    a = tu["a"]
+    z0, z1, th, gap = tu["merlon"]
+    for cx, cy, sx, sy in tu["corners"]:
+        hulls.append(hk.corner_block(E, cx, cy, sx, sy, prof, a, "Stone"))
+        o = prof[-1][1]
+        xs = sorted((cx - sx * a, cx + sx * o))
+        ys = sorted((cy - sy * a, cy + sy * o))
+        for x0, x1, y0, y1, along in ((xs[0], xs[1], ys[0], ys[0] + th, "x"), (xs[0], xs[1], ys[1] - th, ys[1], "x"),
+                                      (xs[0], xs[0] + th, ys[0] + th, ys[1] - th, "y"), (xs[1] - th, xs[1], ys[0] + th, ys[1] - th, "y")):
+            if along == "x":
+                c = (x0 + x1) / 2
+                for p, q in ((x0, c - gap / 2), (c + gap / 2, x1)):
+                    hk.block(E, p, q, y0, y1, z0, z1, "Stone", faces="xXyYZ")
+            else:
+                c = (y0 + y1) / 2
+                for p, q in ((y0, c - gap / 2), (c + gap / 2, y1)):
+                    hk.block(E, x0, x1, p, q, z0, z1, "Stone", faces="xXyYZ")
+
+
+def obs_pent(E, a, b, c, d, rf, seed, hulls):
+    """pent_roof with the eave a-b ordered so that the facet's normal points up."""
+    A, B_, C, D_ = (np.array(q, dtype=np.float64) for q in (a, b, c, d))
+    if np.cross(B_ - A, (D_ + C) / 2 - A)[2] < 0:
+        a, b, c, d = b, a, d, c
+    pent_roof(E, [a, b, c, d], rf, seed, hulls)
+
+
+def obs_annex_roof(E, spec, hulls):
+    """The annex's slate roof: hipped facets on the left, back and right (eaves overhanging the walls), up to a flat
+    deck that runs into the drum and against the front block."""
+    an = spec["annex"]
+    (x0, x1), (y0, y1) = an["x"], an["y"]
+    ov, ze, zd, k = an["over"], an["eave"], an["deck"], an["slope"]
+    xl, xr, yb, yfr = x0 - ov, x1 + ov, y1 + ov, an["front_right"]
+    run = (zd - ze) / k
+    rf = spec["roof"]
+    obs_pent(E, (xl, yb, ze), (xr, yb, ze), (xr - run, yb - run, zd), (xl + run, yb - run, zd), rf, 91, hulls)
+    obs_pent(E, (xl, y0, ze), (xl, yb, ze), (xl + run, yb - run, zd), (xl + run, y0, zd), rf, 92, hulls)
+    obs_pent(E, (xr, yb, ze), (xr, yfr, ze), (xr - run, yfr, zd), (xr - run, yb - run, zd), rf, 93, hulls)
+    hk.rect(E, (xl + run, y0, zd), (xr - run, y0, zd), (xr - run, yb - run, zd), (xl + run, yb - run, zd), an["deck_mat"], (0, 0, 1))
+    hulls.append(hk.box_pts(xl + run, xr - run, y0, yb - run, zd - 0.3, zd))
+
+
+def obs_radial(c, a, r, w):
+    """Wall frame of a short tangent run of width w on a circle (centre c, radius r) at angle a: x along the
+    tangent (anticlockwise), y inwards."""
+    e = obs_e(a)
+    tg = np.array([-e[1], e[0]])
+    p = np.asarray(c, dtype=np.float64) + r * e
+    return gk.wall_frame(p - tg * w / 2, p + tg * w / 2)
+
+
+def obs_ring(E, c, r0, r1, z0, z1, mat, a0=0.0, a1=360.0, segs=72, faces="oitb"):
+    """A ring of rectangular section (r0..r1, z0..z1) turned about c from a0 to a1 degrees."""
+    runs = []
+    if "o" in faces:
+        runs.append([(r1, z0), (r1, z1)])
+    if "t" in faces:
+        runs.append([(r1, z1), (r0, z1)])
+    if "i" in faces:
+        runs.append([(r0, z1), (r0, z0)])
+    if "b" in faces:
+        runs.append([(r0, z0), (r1, z0)])
+    E.lathe(runs, mat, segs=segs, center=(c[0], c[1], 0.0), a0=a0, a1=a1, smooth=True)
+
+
+def obs_section(E, c, a, prof, mat, sign, hub=None):
+    """A flat cross-section [(r, z), ...] at angle a about c, facing sign * the anticlockwise tangent: convex (a fan
+    round its centroid), or with hub (r, z) a fan from that point over the open polyline."""
+    e = obs_e(a)
+    tg = (-e[1] * sign, e[0] * sign, 0.0)
+    h = None if hub is None else (c[0] + hub[0] * e[0], c[1] + hub[0] * e[1], hub[1])
+    E.fan([(c[0] + r * e[0], c[1] + r * e[1], z) for r, z in prof], mat, tg, hub=h)
+
+
+def obs_circle(c, r, z0, z1, n=16):
+    """Hull points of an upright n-gon prism round a circle (centre c, radius r) from z0 to z1."""
+    rc = r / math.cos(math.pi / n)
+    return [(c[0] + rc * math.cos(q), c[1] + rc * math.sin(q), z) for q in np.linspace(0.0, 2 * math.pi, n, endpoint=False) for z in (z0, z1)]
+
+
+def obs_tower(E, spec, hulls, junk):
+    """The tower: lower shaft and upper drum (wall loops with windows), pilasters, the coved corbel ring, brackets and
+    gallery slab (cut where the stair comes up), the gallery railing, cornice."""
+    tw = spec["tower"]
+    c = tw["c"]
+    for key in ("lower", "upper"):
+        obs_walls(E, junk, spec, tw[key], hulls, junk)
+    for r, w, proud, z0, z1 in tw["pilasters"]:
+        for k in range(8):
+            m, L = obs_radial(c, 22.5 + 45.0 * k, r, w)
+            E.push(m)
+            hk.block(E, 0.0, L, -proud, 0.05, z0, z1, "Trim", faces="xXyzZ")
+            E.pop()
+    g = tw["gallery"]
+    ga, gb = g["z"]
+    gr0, gr1 = g["r"]
+    h0, h1 = g["hole"]
+    rh = g["hole_r"]
+    cove = [tuple(p) for p in tw["cove"]]
+    rc = cove[-1][0]
+    keep = (h1, h0 + 360.0)                                      # where the slab's inner part and the cove run
+    obs_ring(E, c, rh, gr1, ga, gb, "Trim", faces="otb")
+    E.lathe([[(rh, gb), (gr0, gb)], [(rc, ga), (rh, ga)], cove], "Trim", segs=64, center=(c[0], c[1], 0.0), a0=keep[0], a1=keep[1], smooth=True)
+    E.lathe([[(rh, gb), (rh, ga)]], "Trim", segs=8, center=(c[0], c[1], 0.0), a0=h0, a1=h1, smooth=True)
+    for a, sg in ((h0, 1.0), (h1, -1.0)):                       # the cut ends of the slab and the cove
+        obs_section(E, c, a, [(cove[0][0], gb), (rh, gb), (rh, ga), (cove[0][0], ga)], "Trim", sg)
+        obs_section(E, c, a, cove[::-1], "Trim", sg, hub=(cove[0][0], ga))
+    bw = g["bracket_w"]
+    bp = [tuple(p) for p in g["bracket"]]
+    for k in range(g["brackets"]):
+        a = 11.25 + 360.0 * k / g["brackets"]
+        if h0 - 3.0 <= a <= h1 + 3.0:
+            continue
+        m, _ = obs_radial(c, a, 0.0, bw)                         # x along the tangent, y = -radial
+        E.push(m)
+        sides = [(-r, z) for r, z in bp]
+        for x, want in ((0.0, (-1, 0, 0)), (bw, (1, 0, 0))):
+            E.fan([(x, y, z) for y, z in sides], "Trim", want)
+        cen = (bw / 2, float(np.mean([y for y, _ in sides])), float(np.mean([z for _, z in sides])))
+        for (ya, za), (yb, zb) in zip(sides, sides[1:] + sides[:1]):
+            hk.rect(E, (0.0, ya, za), (bw, ya, za), (bw, yb, zb), (0.0, yb, zb), "Trim", ("from", cen))
+        E.pop()
+    for k in range(16):
+        a0 = 360.0 * k / 16
+        hulls.append([(c[0] + r * obs_e(a)[0], c[1] + r * obs_e(a)[1], z) for a in (a0, a0 + 22.5) for r in (rh if h0 <= a0 + 11.25 <= h1 else 3.0, gr1)
+                      for z in (ga, gb)])
+    rl = g["rail"]
+    rr = rl["r"]
+    for k in range(rl["posts"]):
+        m, L = obs_radial(c, 360.0 * k / rl["posts"], rr + rl["post"] / 2, rl["post"])
+        E.push(m)
+        hk.block(E, 0.0, L, 0.0, rl["post"], gb, rl["top"][0], "Timber", faces="xXyY")
+        E.pop()
+    for z0, z1, w in (rl["top"], rl["bottom"]):
+        obs_ring(E, c, rr - w / 2, rr + w / 2, z0, z1, "Timber", segs=96)
+    for k in range(18):                                          # the railing: thin pieces, the gallery stays walkable
+        a0 = 20.0 * k
+        hulls.append([(c[0] + r * obs_e(a)[0], c[1] + r * obs_e(a)[1], z) for a in (a0, a0 + 20.0) for r in (rr - 0.05, rr + 0.05)
+                      for z in (gb, rl["top"][1])])
+    E.lathe([[tuple(p) for p in tw["cornice"]]], "Trim", segs=72, center=(c[0], c[1], 0.0), smooth=True)
+    hulls.append(obs_circle(c, 3.85, 15.8, 16.5))
+
+
+def obs_stair(E, spec, hulls):
+    """The outside spiral stair round the tower from the terrace up to the gallery: stone steps (sector prisms) on a
+    helical soffit, a timber handrail on posts along the outer edge."""
+    tw = spec["tower"]
+    c = np.array(tw["c"], dtype=np.float64)
+    st = tw["stair"]
+    a0, a1 = st["a"]
+    z0, z1 = st["z"]
+    n = st["risers"]
+    ri, ro = st["r"]
+    dep = st["soffit"]
+    rise, da = (z1 - z0) / n, (a1 - a0) / n
+
+    def P(r, a, z):
+        e = obs_e(a)
+        return (c[0] + r * e[0], c[1] + r * e[1], z)
+
+    def line(a):
+        return z0 + (a - a0) / da * rise
+    for k in range(1, n + 1):
+        a, b = a0 + (k - 1) * da, a0 + k * da
+        za, zb = z0 + (k - 1) * rise, z0 + k * rise
+        angs = np.linspace(a, b, 3)
+        E.grid(np.array([[P(ri, q, zb), P(ro, q, zb)] for q in angs]), "Gauged", want=(0, 0, 1))
+        E.grid(np.array([[P(ro, q, za), P(ro, q, zb)] for q in angs]), "Gauged", want=("from", tuple(c) + (zb,)))
+        e = obs_e(a)
+        hk.rect(E, P(ri, a, za), P(ro, a, za), P(ro, a, zb), P(ri, a, zb), "Gauged", (e[1], -e[0], 0.0))
+    angs = np.linspace(a0, a1, int(round((a1 - a0) / 2.5)) + 1)
+    E.grid(np.array([[P(ro, q, line(q) - dep), P(ro, q, line(q))] for q in angs]), "Gauged", want=("from", tuple(c) + (z0,)))
+    E.grid(np.array([[P(ri, q, line(q) - dep), P(ro, q, line(q) - dep)] for q in angs]), "Gauged", want=(0, 0, -1))
+    # timber handrail on posts along the outer edge
+    rr, rh = st["rail_r"], st["rail_h"]
+    for k in range(1, n + 1, st["post_every"]):
+        am = a0 + (k - 0.5) * da
+        m, L = obs_radial(c, am, rr + 0.03, 0.06)
+        E.push(m)
+        hk.block(E, 0.0, L, 0.0, 0.06, z0 + k * rise, line(am) + rh, "Timber", faces="xXyY")
+        E.pop()
+    E.tube([P(rr, q, line(q) + rh) for q in angs], 0.045, "Timber", sides=6)
+    # collision: chunks of a few steps (the tread tops and the soffit under them)
+    per = 5
+    for k0 in range(0, n, per):
+        qa, qb = a0 + k0 * da, a0 + min(n, k0 + per) * da
+        pts = []
+        for q in (qa, (qa + qb) / 2, qb):
+            for r in (ri, ro):
+                pts += [P(r, q, min(z1, line(q) + rise)), P(r, q, line(q) - dep)]
+        hulls.append(pts)
+
+
+def obs_dome(E, spec, hulls):
+    """The observatory dome: a ribbed metal shell (outer and inner skins) on a base ring, with a slot on its +x side
+    from the base up over the top (|y| < slot half width, until s_cut on the far side), flanges along the slot, the
+    floor inside; and the brass telescope on its mount, reaching out through the slot."""
+    tw = spec["tower"]
+    cx, cy = tw["c"]
+    dm = tw["dome"]
+    zb, R, H, sh = dm["z"], dm["R"], dm["H"], dm["shell"]
+    ws, scut = dm["slot"]
+    rb, rz0, rz1 = dm["base_ring"]
+    obs_ring(E, (cx, cy), R - sh - 0.08, rb, rz0, rz1, "Clay", faces="ot")
+    E.lathe([[(R - sh + 0.01, zb + 0.001), (0.001, zb + 0.001)]], "Gauged", segs=48, center=(cx, cy, 0.0), smooth=False)   # the floor
+
+    def shell(Rr, Hh, phis, ss, want_out, mat):
+        G = np.empty((len(phis), len(ss), 3))
+        for i, f in enumerate(phis):
+            k = math.cos(f)
+            for j, s in enumerate(ss):
+                G[i, j] = (cx + Rr * k * math.cos(s), cy + Rr * math.sin(f), zb + Hh * k * math.sin(s))
+        E.grid(G, mat, want=("from", (cx, cy, zb)) if want_out else ("to", (cx, cy, zb)), smooth=True)
+        return G
+    fs = math.asin(ws / R)
+    fe = math.radians(88.0)
+    side = np.linspace(fs, fe, 14)
+    mid = np.linspace(-fs, fs, 5)
+    full = np.linspace(0.0, math.pi, 37)
+    part = np.linspace(math.radians(scut), math.pi, 13)
+    Ri, Hi = R - sh, H - sh
+    edges = {}
+    for tag, Rr, Hh, out_ in (("o", R, H, True), ("i", Ri, Hi, False)):
+        mat = dm["mat"]
+        edges[tag, "l"] = shell(Rr, Hh, -side[::-1], full, out_, mat)
+        edges[tag, "r"] = shell(Rr, Hh, side, full, out_, mat)
+        edges[tag, "m"] = shell(Rr, Hh, mid, part, out_, mat)
+        for f in (-fe, fe):                                      # the tiny caps at the ends of the y range
+            k = math.cos(f)
+            E.fan([(cx + Rr * k * math.cos(s), cy + Rr * math.sin(f), zb + Hh * k * math.sin(s)) for s in full], mat,
+                  (0.0, math.copysign(1.0, f) * (1 if out_ else -1), 0.0))
+    # the slot's sides (y = +-ws, s 0..scut) and its end (s = scut), outer skin to inner skin
+    ns = int(np.searchsorted(full, math.radians(scut))) + 1
+    for key, sgn in (("l", -1.0), ("r", 1.0)):
+        row = -1 if key == "l" else 0
+        Go, Gi = edges["o", key][row, :ns], edges["i", key][row, :ns]
+        E.grid(np.stack([Go, Gi]), dm["mat"], want=(0.0, -sgn, 0.0))
+    Go, Gi = edges["o", "m"][:, 0], edges["i", "m"][:, 0]
+    E.grid(np.stack([Go, Gi]), dm["mat"], want=(1.0, 0.0, 0.3))
+    # flanges along the slot and the meridian ribs (stopping at the slot)
+    fl = dm["flange"]
+    for sgn in (-1.0, 1.0):
+        y = sgn * (ws + fl[0])
+        k = math.sqrt(1.0 - (y / R) ** 2)
+        sc = 1.0 + fl[1] / R
+        pts = [(cx + R * sc * k * math.cos(s), cy + y, zb + H * sc * k * math.sin(s)) for s in np.linspace(0.0, math.radians(scut) + 0.06, 30)]
+        E.tube(pts, fl[0], dm["rib_mat"], sides=8, flat=0.5)
+    for kk in range(dm["ribs"]):
+        ph = math.radians(360.0 * kk / dm["ribs"])
+        run = []
+        for e in np.linspace(0.0, math.radians(86.0), 30):
+            xl, yl = R * math.cos(e) * math.cos(ph), R * math.cos(e) * math.sin(ph)
+            if abs(yl) < ws + 2 * fl[0] and xl > R * math.cos(math.radians(scut)) - 0.25:
+                break
+            sc = 1.0 + 0.03 / R
+            run.append((cx + xl * sc, cy + yl * sc, zb + H * sc * math.sin(e)))
+        if len(run) >= 2:
+            E.tube(run, dm["rib_r"], dm["rib_mat"], sides=6)
+    hulls.append([(cx + R * math.cos(e) * math.cos(a), cy + R * math.cos(e) * math.sin(a), zb + H * math.sin(e))
+                  for e in np.radians([0.0, 30.0, 60.0, 85.0]) for a in np.radians(np.arange(0.0, 360.0, 30.0))])
+    # the telescope: a lathe about its own axis, on a turned mount standing on the floor
+    ts = tw["telescope"]
+    px, py, pz = ts["pivot"]
+    el = math.radians(ts["elev"])
+    n_ = (math.cos(el), 0.0, math.sin(el))
+    mr, mz0, mz1 = ts["mount"]
+    E.lathe([[(mr * 1.6, mz0), (mr * 1.6, mz0 + 0.12), (mr, mz0 + 0.2), (mr, mz1)], [(mr, mz1), (0.001, mz1)]], "Bronze", segs=16,
+            center=(px, py, 0.0), smooth=True)
+    hk.block(E, px - 0.12, px + 0.12, py - 0.36, py + 0.36, mz1, pz - 0.05, "Bronze", faces="xXyYz")
+    E.push(hk.axis_frame((px, py, pz), n_))
+    for mat, runs in ts["runs"]:
+        E.lathe([[tuple(p) for p in r] for r in runs], mat, segs=20, smooth=True)
+    E.pop()
+
+
+def build_townhouse_observatory(spec):
+    E, I = hk.Builder(hk.MATERIALS, seed=11), hk.Builder(hk.MATERIALS, seed=12)
+    junk = hk.Builder(hk.MATERIALS, seed=99)                    # inner reveals of windows closed inside the wall
+    hulls = []
+    base = spec["base"]
+    pts, inner, _ = obs_walls(E, I, spec, base, hulls, junk)
+    obs_walls(E, I, spec, spec["partition"], hulls, junk)
+    # a plinth course round the base, broken at the doorway
+    pl = spec["plinth"]
+    path = [(float(p[0]), float(p[1]), 0.0) for p in pts[1:]] + [(float(pts[0][0]), float(pts[0][1]), 0.0)]
+    path = [(pl["door_x"][1], 0.0, 0.0)] + path + [(pl["door_x"][0], 0.0, 0.0)]
+    E.sweep(path, [[(pl["proud"], 0.0), (pl["proud"], pl["h"][0]), (0.0, pl["h"][1])]], "Trim", side=1, closed=False)
+    obs_turrets(E, spec, hulls)
+    N = obs_parapet(E, spec, hulls)
+    tz = spec["terrace"]["z"]
+    obs_poly(E, N, tz, "Gauged", up=True)
+    fb, dr_ = spec["hull_boxes"]["front_block"], spec["hull_boxes"]["drum"]
+    hulls += [hk.box_pts(*fb, tz - 0.3, tz), obs_circle(dr_[:2], dr_[2], tz - 0.3, tz)]
+    obs_annex_roof(E, spec, hulls)
+    obs_tower(E, spec, hulls, junk)
+    obs_stair(E, spec, hulls)
+    obs_dome(E, spec, hulls)
+    # inside: one empty room in the base
+    F0, CEIL = spec["floor"], spec["ceiling"]
+    obs_poly(I, inner, F0, "Timber", up=True)
+    obs_poly(I, inner, CEIL, "Plaster", up=False)
+    ab = spec["hull_boxes"]["annex"]
+    hulls += [hk.box_pts(*fb, F0 - 0.3, F0), obs_circle(dr_[:2], dr_[2], F0 - 0.3, F0), hk.box_pts(*ab, F0 - 0.3, F0)]
+    return E, I, hulls
+
+
 BUILDERS = {"townhouse_flat": build_townhouse_flat, "townhouse_gable": build_townhouse_gable, "townhouse_terrace": build_townhouse_terrace,
             "townhouse_mansard": build_townhouse_mansard, "townhouse_zinc": build_townhouse_zinc, "townhouse_jetty": build_townhouse_jetty,
             "townhouse_loft": build_townhouse_loft, "townhouse_stack": build_townhouse_stack, "townhouse_tavern": build_townhouse_tavern,
             "townhouse_gate": build_townhouse_gate, "townhouse_clocktower": build_townhouse_clocktower, "townhouse_keep": build_townhouse_keep,
-            "townhouse_kiln": build_townhouse_kiln}
+            "townhouse_kiln": build_townhouse_kiln, "townhouse_observatory": build_townhouse_observatory}
 
 
 # ---------------------------------------------------------------------------------------------
@@ -3564,7 +4184,48 @@ def shots_keep(spec):
             ("back", (W / 2 - 4.0, D + 18.0, 6.0), (W / 2, D / 2, H / 2), 32, 1300, 1400)]
 
 
+def audit_setup_observatory(spec):
+    """Outside eyes only: the lane (into the door and windows), both sides (the plaza below on the left), the back, on
+    the terrace, on the stair and the gallery, high up and above (into the dome's slot). Planes in the base room both
+    ways, in the annex attic, in the lower shaft and in the upper drum (under the dome floor)."""
+    cx, cy = spec["tower"]["c"]
+    F0, CEIL = spec["floor"], spec["ceiling"]
+    tz = spec["terrace"]["z"]
+    gz = spec["tower"]["gallery"]["z"][1]
+    street = [("lane door", (4.6, -4.5, 1.7)), ("lane door low", (4.9, -2.0, 0.4)), ("lane left", (1.5, -4.0, 1.7)),
+              ("lane right", (8.0, -4.0, 1.7)), ("lane low left", (-1.5, -2.0, 0.6)), ("lane low right", (10.0, -2.0, 0.6)),
+              ("lane mid", (3.0, -6.0, 3.5)), ("lane top", (6.0, -8.0, 9.0)), ("lane high", (7.0, -14.0, 18.0))]
+    sides = [("plaza", (-8.0, 4.0, -8.0)), ("plaza high", (-8.0, 9.0, 3.5)), ("left", (-5.0, 10.0, 1.7)),
+             ("right", (15.0, 6.0, 1.7)), ("right mid", (15.0, 11.0, 3.0)), ("right top", (16.0, 4.0, 10.0))]
+    back = [("back", (6.0, 18.0, 1.7)), ("back mid", (4.0, 18.0, 3.0)), ("back top", (9.0, 20.0, 9.0))]
+    up = [("terrace", (2.0, 2.0, tz + 1.7)), ("terrace right", (9.5, 3.0, tz + 1.7)), ("terrace back", (4.0, 6.5, tz + 1.7)),
+          ("stair", (cx + 3.5, cy - 0.5, 10.4 + 1.7)), ("gallery front", (cx, cy - 4.0, gz + 1.7)), ("gallery back", (cx - 1.5, cy + 3.7, gz + 1.7)),
+          ("above", (cx + 2.0, cy, 30.0)), ("above slot", (cx + 9.0, cy, 24.0)), ("above back", (cx, cy + 12.0, 20.0)),
+          ("above left", (cx - 10.0, cy, 18.0))]
+    outside = street + sides + back + up
+    return [("room x", (4.0, 0.0, 0.0), (0, 1, 0), (0.65, 11.6, F0 + 0.03, CEIL - 0.05), 0.06, outside),
+            ("room front", (0.0, 3.0, 0.0), (1, 0, 0), (1.18, 7.85, F0 + 0.03, CEIL - 0.05), 0.06, outside),
+            ("room drum", (0.0, 7.0, 0.0), (1, 0, 0), (1.18, 10.9, F0 + 0.03, CEIL - 0.05), 0.06, outside),
+            ("room annex", (0.0, 10.6, 0.0), (1, 0, 0), (3.7, 9.45, F0 + 0.03, CEIL - 0.05), 0.06, outside),
+            ("attic", (0.0, 11.3, 0.0), (1, 0, 0), (3.75, 9.3, CEIL + 0.1, 4.3), 0.06, outside),
+            ("shaft", (cx, 0.0, 0.0), (0, 1, 0), (cy - 2.5, cy + 2.5, tz + 0.1, 11.8), 0.06, outside),
+            ("drum", (0.0, cy, 0.0), (1, 0, 0), (cx - 2.65, cx + 2.65, 12.2, spec["tower"]["dome"]["z"] - 0.1), 0.06, outside)]
+
+
+def shots_observatory(spec):
+    cx, cy = spec["tower"]["c"]
+    return [("iso", (24.0, -20.0, 16.0), (cx - 1.0, cy, 10.0), 30, 1100, 1600),
+            ("iso_left", (-14.0, -18.0, 14.0), (cx - 1.0, cy, 10.0), 30, 1100, 1600),
+            ("front_eye", (5.8, -16.0, 1.7), (5.8, 0.0, 9.5), 20, 1100, 1600),
+            ("door_close", (4.6, -4.5, 1.6), (4.6, 0.0, 1.8), 26, 1200, 1200),
+            ("top", (cx + 9.0, cy - 9.0, 22.0), (cx, cy, 16.5), 26, 1300, 1200),
+            ("stair", (cx + 9.0, cy - 7.0, 9.0), (cx, cy, 9.0), 28, 1200, 1200),
+            ("back", (cx - 8.0, cy + 22.0, 8.0), (cx, cy, 9.0), 30, 1100, 1600)]
+
+
 def audit_setup(spec):
+    if spec["type"] == "townhouse_observatory":
+        return audit_setup_observatory(spec)
     if spec["type"] == "townhouse_kiln":
         return audit_setup_kiln(spec)
     if spec["type"] == "townhouse_keep":
@@ -3631,6 +4292,8 @@ def shots_stack(spec):
 
 
 def shots(spec):
+    if spec["type"] == "townhouse_observatory":
+        return shots_observatory(spec)
     if spec["type"] == "townhouse_kiln":
         return shots_kiln(spec)
     if spec["type"] == "townhouse_keep":

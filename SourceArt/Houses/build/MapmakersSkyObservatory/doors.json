@@ -1,0 +1,24 @@
+[
+ {
+  "mesh": "SM_House_MapmakersSkyObservatory_Door",
+  "component": "Door",
+  "location_cm": [
+   379.4999999999999,
+   -38.0,
+   0.0
+  ],
+  "yaw": -0.0,
+  "open_yaw_delta": -90.0
+ },
+ {
+  "mesh": "SM_House_MapmakersSkyObservatory_Door_1",
+  "component": "Door_1",
+  "location_cm": [
+   540.4999999999999,
+   -38.0,
+   0.0
+  ],
+  "yaw": -0.0,
+  "open_yaw_delta": 90.0
+ }
+]

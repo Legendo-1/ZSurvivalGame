@@ -1062,11 +1062,11 @@ def louvres(B, x0, x1, z0, z1, mat, back_mat=None, depth=0.09, pitch=0.25, slat=
         rect(B, (x0, yf, zf - slat), (x1, yf, zf - slat), (x1, yf, zf), (x0, yf, zf), mat, (0, -1, 0), var)
 
 
-def plank_leaf(B, w, h, mat, iron, t=0.06, planks=5, straps=(0.2, 0.8), strap_h=0.07, hinge="l", ring=0.45, var=0.5):
+def plank_leaf(B, w, h, mat, iron, t=0.06, planks=5, straps=(0.2, 0.8), strap_h=0.07, hinge="l", ring=0.45, var=0.5, ring_mat=None):
     """Ledged plank door leaf in leaf space (x 0..w, y 0..t, z 0..h, its face on y = 0 towards -y): the board,
     shallow joints between `planks` boards, an iron strap hinge right across it at each height in `straps` (fractions
     of h) with rivets, running from the hinge side ("l" = x 0, "r" = x w), and (ring > 0) a ring pull on a plate at
-    that fraction of h near the latch side."""
+    that fraction of h near the latch side. ring_mat (house #15): the ring's material (default: iron, as before)."""
     block(B, 0.0, w, 0.0, t, 0.0, h, mat, var=var)
     for k in range(1, planks):
         x = w * k / planks
@@ -1083,8 +1083,8 @@ def plank_leaf(B, w, h, mat, iron, t=0.06, planks=5, straps=(0.2, 0.8), strap_h=
         xr = w - 0.12 if hinge == "l" else 0.12
         zr = h * ring
         block(B, xr - 0.045, xr + 0.045, -0.012, 0.0, zr - 0.02, zr + 0.11, iron, faces="xXyzZ", var=var)
-        B.tube([(xr + 0.065 * math.sin(q), -0.03, zr - 0.065 * math.cos(q)) for q in np.linspace(0, 2 * math.pi, 13)], 0.011, iron,
-               sides=6, closed=True, var=var)
+        B.tube([(xr + 0.065 * math.sin(q), -0.03, zr - 0.065 * math.cos(q)) for q in np.linspace(0, 2 * math.pi, 13)], 0.011,
+               iron if ring_mat is None else ring_mat, sides=6, closed=True, var=var)
 
 
 def hoist_crane(B, xc, y_wall, y_tip, z_beam, beam_h, foot, wheel_r, block_c, block_r, hook_z, iron, rope, var=0.5):

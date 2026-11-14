@@ -1,0 +1,113 @@
+{
+ "folder": "MapmakersSkyObservatory",
+ "type": "townhouse_observatory",
+ "interior": "shell",
+ "meshy_task": "4f56a4cf-e7a3-4547-9252-86a52b3c20b1",
+ "notes": "Scale 11 (the model 1.90 tall: 20.94 m). House x = Meshy-house x, house y = Meshy-house y - 0.63 (the front block's front face). Tower axis (7.38, 7.0). Base: front block x 0.53..8.5, y 0..7.65; drum r 4.2 round the tower axis; annex x 3.03..10.1 to y 12.25. Door widened in height (spring 1.89, crown 2.70; Meshy 1.69 / 2.49) so the doorway is 1.40 m wide at 2.3 m.",
+ "scale": 11.0,
+ "width": 11.6,
+ "depth": 12.25,
+ "floor": 0.02,
+ "ceiling": 3.5,
+ "window_style": {"rec": 0.16, "ring": 0.08, "proud": 0.04, "sill": 0.08, "bars": [0.3, 0.55, 0.8]},
+ "base": {
+  "t": 0.6, "z0": 0.0, "inner": [0.02, 3.5], "hull": 3.2,
+  "loop": [
+   {"p": [0.53, 0.0], "top": 5.08},
+   {"p": [8.5, 0.0], "top": 5.08},
+   {"arc": [7.38, 7.0, 4.2, -74.5, 49.6], "step": 6.0, "top": 5.08, "end_top": 3.9},
+   {"p": [10.1, 12.25], "top": 3.9},
+   {"p": [3.03, 12.25], "top": 3.9},
+   {"p": [3.03, 7.65], "top": 5.08},
+   {"p": [0.53, 7.65], "top": 5.08}
+  ],
+  "windows": [
+   {"at": [2.29, 0.0], "r": 0.25, "z0": 3.1, "zs": 3.65},
+   {"at": [4.65, 0.0], "r": 0.25, "z0": 3.1, "zs": 3.65},
+   {"at": [6.69, 0.0], "r": 0.25, "z0": 3.1, "zs": 3.65},
+   {"at": [0.53, 1.62], "r": 0.25, "z0": 2.75, "zs": 3.45},
+   {"at": [8.5, 1.75], "r": 0.25, "z0": 2.95, "zs": 3.6},
+   {"deg": -8.0, "r": 0.25, "z0": 2.95, "zs": 3.6},
+   {"at": [10.1, 11.0], "r": 0.2, "z0": 2.35, "zs": 2.85},
+   {"at": [8.97, 12.25], "r": 0.2, "z0": 2.35, "zs": 2.85},
+   {"at": [5.21, 12.25], "r": 0.2, "z0": 2.35, "zs": 2.85},
+   {"at": [3.03, 10.8], "r": 0.2, "z0": 2.35, "zs": 2.85}
+  ],
+  "door": {"at": [4.6, 0.0], "r": 0.81, "zs": 1.89, "ring": 0.27, "proud": 0.12, "leaf_y": 0.3, "leaf_t": 0.08, "planks": 4,
+           "straps": [0.12, 0.62], "ring_at": 0.45}
+ },
+ "partition": {
+  "loop": [{"arc": [7.38, 7.0, 4.2, 49.6, 171.0], "step": 6.0, "top": 5.08}, {"p": [3.03, 7.65], "top": 5.08}],
+  "open": true, "t": 0.6, "z0": 3.5, "hull": "none"
+ },
+ "plinth": {"proud": 0.1, "h": [0.75, 0.9], "door_x": [3.54, 5.66]},
+ "turrets": {"profile": [[0.0, 0.52], [3.44, 0.3], [4.24, 0.3], [4.84, 0.5], [6.4, 0.5]], "a": 0.5,
+             "corners": [[0.53, 0.0, -1, -1], [8.5, 0.0, 1, -1]], "merlon": [6.4, 7.04, 0.22, 0.3]},
+ "parapet": {
+  "out": 0.25, "t": 0.45, "machi": [4.54, 5.08], "spring": 0.1, "sill": 5.64, "merlon_top": 6.3,
+  "pitch": 1.47, "merlon": 0.88, "phase": 1.55, "corbel_w": 0.12, "bay": 0.6,
+  "annex_zone": [2.8, 10.4, 7.9, 12.5],
+  "loop": [
+   {"p": [0.53, 0.0], "top": 0},
+   {"p": [8.5, 0.0], "top": 0},
+   {"arc": [7.38, 7.0, 4.2, -74.5, 171.0], "step": 7.5, "top": 0},
+   {"p": [0.53, 7.65], "top": 0}
+  ]
+ },
+ "terrace": {"z": 5.25},
+ "annex": {"x": [3.03, 10.1], "y": [7.65, 12.25], "front_right": 9.4, "eave": 3.68, "deck": 5.0, "over": 0.25, "slope": 1.0,
+           "deck_mat": "Roof"},
+ "roof": {"thick": 0.15, "step": 0.02, "pitch": 0.25, "mat": "Roof"},
+ "hull_boxes": {"front_block": [0.53, 8.5, 0.0, 7.65], "drum": [7.38, 7.0, 4.2], "annex": [3.03, 10.1, 7.65, 12.25]},
+ "tower": {
+  "c": [7.38, 7.0],
+  "lower": {"loop": [{"arc": [7.38, 7.0, 3.1, -90.0, 270.0], "step": 6.0, "top": 11.95, "full": true}], "t": 0.5, "z0": 5.2,
+            "hull": "solid",
+            "windows": [{"deg": 0.0, "r": 0.25, "z0": 7.0, "zs": 7.79}, {"deg": 90.0, "r": 0.25, "z0": 7.0, "zs": 7.79},
+                        {"deg": 180.0, "r": 0.25, "z0": 7.0, "zs": 7.79}]},
+  "upper": {"loop": [{"arc": [7.38, 7.0, 3.25, -90.0, 270.0], "step": 6.0, "top": 15.95, "full": true}], "t": 0.5, "z0": 11.9,
+            "hull": "solid",
+            "windows": [{"deg": -45.0, "r": 0.24, "z0": 13.74, "zs": 14.96}, {"deg": 45.0, "r": 0.24, "z0": 13.74, "zs": 14.96},
+                        {"deg": 135.0, "r": 0.24, "z0": 13.74, "zs": 14.96}, {"deg": 225.0, "r": 0.24, "z0": 13.74, "zs": 14.96}]},
+  "pilasters": [[3.1, 0.26, 0.1, 5.25, 11.3], [3.25, 0.3, 0.1, 12.1, 15.85]],
+  "cove": [[3.1, 11.2], [3.14, 11.42], [3.24, 11.62], [3.4, 11.78], [3.62, 11.88]],
+  "gallery": {"z": [11.88, 12.1], "r": [3.2, 4.6], "hole": [-8.0, 30.0], "hole_r": 4.1,
+              "bracket": [[3.12, 11.2], [3.12, 11.88], [4.3, 11.88], [4.3, 11.72]], "bracket_w": 0.2, "brackets": 16,
+              "rail": {"r": 4.45, "posts": 72, "post": 0.06, "top": [12.93, 13.03, 0.1], "bottom": [12.2, 12.26, 0.06]}},
+  "stair": {"a": [-142.0, 30.0], "z": [5.25, 12.1], "risers": 38, "r": [3.06, 4.0], "soffit": 0.42, "rail_r": 3.95, "rail_h": 1.0,
+            "post_every": 2},
+  "cornice": [[3.2, 15.8], [3.35, 15.92], [3.45, 16.05], [3.75, 16.25], [3.85, 16.25], [3.85, 16.5], [3.3, 16.5]],
+  "dome": {"z": 16.72, "R": 3.6, "H": 4.1, "shell": 0.12, "base_ring": [3.72, 16.5, 16.72], "slot": [0.65, 115.0], "ribs": 16,
+           "rib_r": 0.05, "flange": [0.12, 0.08], "mat": "Dial", "rib_mat": "Clay"},
+  "telescope": {
+   "pivot": [7.68, 7.0, 17.62], "elev": 18.0, "mount": [0.18, 16.72, 17.45],
+   "runs": [
+    ["Bronze", [[[0.001, -0.9], [0.13, -0.9]], [[0.13, -0.9], [0.13, -0.5]]]],
+    ["Brass", [[[0.13, -0.5], [0.24, -0.35], [0.26, 0.0]], [[0.26, 0.0], [0.27, 3.4]], [[0.27, 3.4], [0.42, 3.6]], [[0.42, 3.6], [0.42, 5.0]],
+               [[0.42, 5.0], [0.34, 5.0]]]],
+    ["Bronze", [[[0.29, 1.0], [0.29, 1.12]], [[0.29, 2.3], [0.29, 2.42]], [[0.44, 3.75], [0.44, 3.85]], [[0.44, 4.75], [0.44, 4.85]]]],
+    ["Lamp", [[[0.34, 4.94], [0.001, 4.94]]]]
+   ]
+  }
+ },
+ "meshy_front": {"file": "C:/Users/Lenovo/Documents/Unreal Projects/ZSurvivalGame/Saved/HouseCheck/MapmakersSkyObservatory/measure/m_front.png",
+                 "col0": 25.0, "row0": 1071.8, "ppm": 50},
+ "place": {"location": [15305, 1025, 1300], "yaw": 0, "hide": [], "nav_bounds": false},
+ "materials": {
+  "Stone": {"tex": "ashlar", "target": [0.31, 0.285, 0.245], "gain": 1.1, "ta": 0.6, "normal": 0.8, "dirt": 0.4, "streak": 0.3, "variation": 0.07},
+  "Brick": {"tex": "ashlar", "target": [0.31, 0.285, 0.245], "gain": 1.1, "ta": 0.6, "normal": 0.8, "dirt": 0.4},
+  "Gauged": {"tex": "ashlar", "target": [0.29, 0.268, 0.232], "gain": 1.1, "ta": 0.5, "normal": 0.7, "dirt": 0.45, "streak": 0.2},
+  "Trim": {"tex": "ashlar", "target": [0.305, 0.282, 0.243], "gain": 1.1, "ta": 0.55, "normal": 0.7, "dirt": 0.35, "streak": 0.25, "variation": 0.05},
+  "Door": {"tex": "timber", "target": [0.082, 0.056, 0.035], "gain": 1.1, "ta": 0.85, "normal": 0.8, "dirt": 0.3, "streak": 0.2},
+  "Metal": {"tex": "slate", "target": [0.035, 0.034, 0.032], "gain": 1.0, "ta": 0.3, "normal": 0.3, "rough": 0.6},
+  "Glass": {"glass": true, "target": [0.053, 0.059, 0.065], "gain": 1.0, "emissive": 0.02},
+  "Brass": {"tex": "plaster", "target": [0.405, 0.284, 0.161], "gain": 1.1, "ta": 0.3, "normal": 0.3, "rough": 0.4, "metal": 0.85, "dirt": 0.2},
+  "Dial": {"tex": "slate", "target": [0.27, 0.274, 0.264], "gain": 1.05, "ta": 0.35, "normal": 0.4, "rough": 0.55, "metal": 0.3, "dirt": 0.3, "streak": 0.3},
+  "Clay": {"tex": "slate", "target": [0.38, 0.38, 0.36], "gain": 1.05, "ta": 0.3, "normal": 0.3, "rough": 0.5, "metal": 0.3, "dirt": 0.3},
+  "Roof": {"tex": "slate", "target": [0.107, 0.108, 0.111], "gain": 1.1, "ta": 0.5, "normal": 0.5, "rough": 0.6, "dirt": 0.3, "streak": 0.3},
+  "Plaster": {"tex": "plaster", "target": [0.594, 0.501, 0.392], "gain": 1.05, "ta": 0.45, "normal": 0.5, "dirt": 0.0, "streak": 0.1, "variation": 0.04, "macro": 0.15},
+  "Timber": {"tex": "timber", "target": [0.085, 0.06, 0.04], "gain": 1.1, "ta": 0.8, "normal": 0.8, "dirt": 0.3, "streak": 0.2},
+  "Bronze": {"tex": "slate", "target": [0.06, 0.054, 0.046], "gain": 1.0, "ta": 0.3, "normal": 0.4, "rough": 0.5, "metal": 0.4},
+  "Lamp": {"glass": true, "target": [0.08, 0.2, 0.45], "gain": 1.0, "emissive": 0.02, "rough": 0.15}
+ }
+}
