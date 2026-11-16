@@ -1,0 +1,4 @@
+# Generated datasets and test files are large and can be rebuilt; keep them out of git.
+output/
+*.blend1
+keypoint_dataset/test_char.blend
