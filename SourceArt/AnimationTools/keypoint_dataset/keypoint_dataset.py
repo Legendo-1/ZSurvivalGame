@@ -6,6 +6,9 @@ Blender 3.6 - 5.x.  Run it headless (recommended, the UI freezes while it works)
     blender -b character.blend -P keypoint_dataset.py -- --out D:/kp_dataset --count 3000
 
 Useful flags (all optional, defaults come from CONFIG below):
+    --profile NAME|PATH  rig profile JSON (bone keyword classes, joint limits, facing,
+                         finger_curl_dir). A bare name is looked up in profiles/ next to
+                         this script: --profile humanoid, --profile dragon. Default humanoid.
     --out DIR            output folder
     --count N            number of samples (3000)
     --start N            first sample index; with the default "skip finished samples"
@@ -56,23 +59,16 @@ CONFIG = dict(
     view_res=(512, 512),            # one view; final image is (2*W) x H
     armature_name=None,             # None = first armature object in the scene
 
-    # Character orientation in the ARMATURE OBJECT's local space.
-    # Blender convention: characters face -Y with +Z up.
-    front_axis_local=(0.0, -1.0, 0.0),
-    up_axis_local=(0.0, 0.0, 1.0),
+    # Rig profile (JSON). A bare name is looked up in profiles/ next to this script.
+    # The profile holds everything that depends on the creature type: bone keyword
+    # classes + joint limits, facing (front/up axis), finger_curl_dir, and optionally
+    # pose_bones / keypoint_bones / limit_overrides / range_scale / mute_ik.
+    # See load_profile() and profiles/humanoid.json.
+    profile="humanoid",
+
     side_camera_on="LEFT",          # Camera_Side sits on the character's LEFT
                                     # (= Blender "Right Ortho" view for a -Y-facing character)
     ortho_margin=1.35,              # frame = largest rest-pose extent * margin
-
-    # Bones. None = automatic (see select_bones()).
-    pose_bones=None,                # bones that get random rotations
-    keypoint_bones=None,            # bones whose head/tail go into the labels
-    # Raw local-Euler overrides in degrees, bypassing the name heuristics:
-    #   {"mixamorig:LeftForeArm": {"x": (0, 130), "y": (-40, 40), "z": (0, 0)}}
-    limit_overrides={},
-    range_scale=1.0,                # shrink (<1) or widen (>1) every joint range
-    finger_curl_dir="down",         # "down" for palms-down T-pose rigs, "in" for A-pose palms-in
-    mute_ik=True,                   # IK would override the random FK rotations
 
     # Lighting
     hide_existing_lights=True,
@@ -92,45 +88,234 @@ CONFIG = dict(
 )
 
 # ---------------------------------------------------------------------------
-# Joint limit heuristics
+# Rig profiles (joint limit heuristics)
 # ---------------------------------------------------------------------------
-# Every bone is posed with three anatomical channels:
-#   flex  (min, max, dir): main bend. Positive values move the bone's TAIL toward
+# A profile is a JSON file, e.g. profiles/humanoid.json:
+#
+# {
+#   "name": "humanoid",
+#   "front_axis_local": [0, -1, 0],      required: facing in the ARMATURE OBJECT's local space
+#   "up_axis_local":    [0, 0, 1],       optional (default +Z)
+#   "finger_curl_dir":  "down",          needed if a class uses the "finger_curl" direction
+#   "name_prefixes":    ["mixamorig\\d*[:_]", "def[-_.]"],   regexes stripped from the start
+#                                        of the lower-cased bone name before matching
+#   "joint_classes": [                   matched IN ORDER, first match wins
+#     {"name": "fixed", "fixed": true, "keywords": ["twist"], "regex": ["_?end$"]},
+#     {"name": "shin", "keywords": ["shin", "calf", "knee", "leg"],
+#      "flex": [0, 115, "back"], "abd": [-2, 2], "twist": [-5, 5]}
+#   ],
+#   "generic_class": {"flex": [-10, 10], "abd": [-10, 10], "twist": [-8, 8]},
+#   optional per-character keys: pose_bones, keypoint_bones, limit_overrides, range_scale, mute_ik
+# }
+#
+# keywords are plain substrings, regex entries are Python regexes; both are matched
+# against the normalised (lower-cased, prefix-stripped) name. A class matches if any
+# keyword or regex hits. "fixed": true classes are never posed.
+#
+# Every posed bone gets three anatomical channels (degrees):
+#   flex  [min, max, dir]: main bend. Positive values move the bone's TAIL toward
 #                          "dir" in character space; the script works out which
 #                          local axis and sign does that, so it is roll-independent.
-#   abd   (min, max, dir): side bend on the other perpendicular axis
-#                          (dir None = symmetric range, sign does not matter).
-#   twist (min, max):      rotation around the bone's own Y axis.
-# dir is one of: front, back, up, down, out (away from the body midline), in.
-# Patterns are matched in order against the lower-cased bone name with common
-# prefixes (mixamorig:, DEF-, ORG-, CC_Base_, ...) removed.
-FINGER = "__finger__"  # replaced by CONFIG["finger_curl_dir"]
-JOINT_CLASSES = [
-    # name,      regex,                                                    flex,               abd,               twist
-    ("fixed",    r"(_?end$|twist|(^|[^a-z])(eye|lid|lip|nose|brow|cheek|ear|chin|forehead|temple|tongue|teeth)"
-                 r"|weapon|prop|socket|attach|helper|corrective|pole|target|(^|[^a-z])ik([^a-z]|$)|^root$)",
-                                                                         (0, 0, None),       (0, 0, None),      (0, 0)),
-    ("thumb",    r"thumb",                                               (-15, 25, None),    (-15, 15, None),   (-5, 5)),
-    ("finger",   r"(index|middle|ring|pinky|little|finger)",             (-5, 70, FINGER),   (-8, 8, None),     (0, 0)),
-    ("toe",      r"(toe|ball)",                                          (-20, 30, "up"),    (0, 0, None),      (0, 0)),
-    ("foot",     r"(foot|ankle|heel)",                                   (-35, 20, "up"),    (-12, 12, None),   (-8, 8)),
-    ("thigh",    r"(thigh|up_?leg|upper_?leg)",                          (-20, 80, "front"), (-12, 35, "out"),  (-25, 25)),
-    ("shin",     r"(shin|calf|knee|lower_?leg|leg)",                     (0, 115, "back"),   (-2, 2, None),     (-5, 5)),
-    ("forearm",  r"(forearm|lower_?arm|elbow)",                          (0, 130, "front"),  (-3, 3, None),     (-40, 40)),
-    ("hand",     r"(hand|wrist|palm)",                                   (-45, 45, None),    (-20, 20, None),   (-10, 10)),
-    ("clavicle", r"(clavicle|collar|shoulder)",                          (-8, 8, None),      (-8, 18, "up"),    (-5, 5)),
-    ("upperarm", r"(upper_?arm|arm)",                                    (-30, 80, "front"), (-25, 55, "up"),   (-40, 40)),
-    ("jaw",      r"jaw",                                                 (0, 18, "down"),    (-3, 3, None),     (-3, 3)),
-    ("neck",     r"neck",                                                (-20, 30, "front"), (-20, 20, None),   (-35, 35)),
-    ("head",     r"head",                                                (-20, 25, "front"), (-15, 15, None),   (-30, 30)),
-    ("spine",    r"(spine|chest|torso|abdomen|waist)",                   (-12, 25, "front"), (-12, 12, None),   (-15, 15)),
-    ("hips",     r"(hips?|pelvis)",                                      (-8, 8, None),      (-8, 8, None),     (-20, 20)),
-    ("tail",     r"tail",                                                (-30, 30, None),    (-30, 30, None),   (-10, 10)),
-    ("wing",     r"wing",                                                (-35, 35, None),    (-35, 35, None),   (-10, 10)),
-]
-GENERIC_CLASS = ("generic", None, (-10, 10, None), (-10, 10, None), (-8, 8))
+#   abd   [min, max, dir]: side bend on the other perpendicular axis
+#                          (no dir = symmetric range, sign does not matter).
+#   twist [min, max]:      rotation around the bone's own Y axis.
+# dir is one of: front, back, up, down, out (away from the body midline), in,
+# or finger_curl (= the profile's finger_curl_dir).
+# Keys starting with "_" are ignored anywhere at the top level (use them for comments).
+BASE_DIRS = ("front", "back", "up", "down", "out", "in")
+FINGER = "finger_curl"
+PROFILE_RIG_KEYS = dict(            # profile key -> default (these end up in cfg)
+    front_axis_local=None,          # required
+    up_axis_local=(0.0, 0.0, 1.0),
+    finger_curl_dir=None,
+    pose_bones=None,                # bones that get random rotations (None = automatic, see select_bones())
+    keypoint_bones=None,            # bones whose head/tail go into the labels (None = all deform bones)
+    # Raw local-Euler overrides in degrees, bypassing the name heuristics:
+    #   {"mixamorig:LeftForeArm": {"x": [0, 130], "y": [-40, 40], "z": [0, 0]}}
+    limit_overrides={},
+    range_scale=1.0,                # shrink (<1) or widen (>1) every joint range
+    mute_ik=True,                   # IK would override the random FK rotations
+)
+PROFILE_KEYS = {"name", "description", "name_prefixes", "joint_classes", "generic_class", *PROFILE_RIG_KEYS}
+DEFAULT_GENERIC = dict(flex=[-10, 10], abd=[-10, 10], twist=[-8, 8])
 
-NAME_PREFIX_RE = re.compile(r"^(mixamorig\d*[:_]|def[-_.]|org[-_.]|mch[-_.]|bip\d*[ _]|cc_base_)")
+
+class ProfileError(RuntimeError):
+    pass
+
+
+class JointClass:
+    __slots__ = ("name", "pattern", "flex", "abd", "twist", "fixed")
+
+    def __init__(self, name, pattern, flex, abd, twist, fixed):
+        self.name, self.pattern, self.flex, self.abd, self.twist, self.fixed = name, pattern, flex, abd, twist, fixed
+
+
+class Profile:
+    def __init__(self, path, data, classes, generic, prefix_re):
+        self.path, self.data, self.classes, self.generic, self.prefix_re = path, data, classes, generic, prefix_re
+        self.name = data.get("name") or os.path.splitext(os.path.basename(path))[0]
+
+    def normalize(self, bone_name):
+        n = bone_name.lower()
+        return self.prefix_re.sub("", n) if self.prefix_re else n
+
+    def classify(self, bone_name):
+        n = self.normalize(bone_name)
+        for cls in self.classes:
+            if cls.pattern.search(n):
+                return cls
+        return self.generic
+
+
+def script_dir():
+    try:
+        return os.path.dirname(os.path.abspath(__file__))
+    except NameError:
+        for i, a in enumerate(sys.argv[:-1]):
+            if a in ("-P", "--python"):
+                return os.path.dirname(os.path.abspath(sys.argv[i + 1]))
+        return os.getcwd()
+
+
+def resolve_profile_path(spec):
+    """A path to a .json file, or a bare name looked up in profiles/ next to the script."""
+    cands = [spec]
+    if not spec.lower().endswith(".json"):
+        cands.append(spec + ".json")
+    if not os.path.isabs(spec):
+        cands += [os.path.join(script_dir(), "profiles", c) for c in list(cands)]
+    for c in cands:
+        if os.path.isfile(c):
+            return os.path.abspath(c)
+    avail = sorted(f[:-5] for f in os.listdir(os.path.join(script_dir(), "profiles"))
+                   if f.endswith(".json")) if os.path.isdir(os.path.join(script_dir(), "profiles")) else []
+    raise ProfileError(f"Profile '{spec}' not found (looked for {cands}). Available in profiles/: {avail}")
+
+
+def _parse_channel(where, val, with_dir):
+    if not isinstance(val, (list, tuple)) or len(val) not in ((2, 3) if with_dir else (2,)):
+        n = "[min, max] or [min, max, dir]" if with_dir else "[min, max]"
+        raise ProfileError(f"{where}: expected {n}, got {val!r}")
+    lo, hi = val[0], val[1]
+    if not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in (lo, hi)):
+        raise ProfileError(f"{where}: min/max must be numbers, got {val!r}")
+    if lo > hi:
+        raise ProfileError(f"{where}: min {lo} > max {hi}")
+    if not with_dir:
+        return (float(lo), float(hi))
+    d = val[2] if len(val) == 3 else None
+    if d is not None and d not in BASE_DIRS + (FINGER,):
+        raise ProfileError(f"{where}: direction {d!r} must be one of {list(BASE_DIRS) + [FINGER]} or null")
+    return (float(lo), float(hi), d)
+
+
+def _vec3(where, val):
+    if (not isinstance(val, (list, tuple)) or len(val) != 3
+            or not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in val)):
+        raise ProfileError(f"{where}: expected [x, y, z], got {val!r}")
+    if math.sqrt(sum(v * v for v in val)) < 1e-6:
+        raise ProfileError(f"{where}: must not be a zero vector")
+    return tuple(float(v) for v in val)
+
+
+def load_profile(spec):
+    """Load + validate a rig profile. Returns (Profile, rig_cfg) where rig_cfg holds the
+    PROFILE_RIG_KEYS values (defaults filled in) to merge into the run config."""
+    path = resolve_profile_path(spec)
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+    except json.JSONDecodeError as e:
+        raise ProfileError(f"{path}: invalid JSON: {e}") from None
+    if not isinstance(data, dict):
+        raise ProfileError(f"{path}: top level must be an object")
+    unknown = sorted(k for k in data if k not in PROFILE_KEYS and not k.startswith("_"))
+    if unknown:
+        raise ProfileError(f"{path}: unknown keys {unknown}. Allowed: {sorted(PROFILE_KEYS)}")
+
+    try:
+        prefixes = data.get("name_prefixes", [])
+        prefix_re = re.compile("^(" + "|".join(prefixes) + ")") if prefixes else None
+    except re.error as e:
+        raise ProfileError(f"{path}: bad regex in name_prefixes: {e}") from None
+
+    raw_classes = data.get("joint_classes")
+    if not isinstance(raw_classes, list) or not raw_classes:
+        raise ProfileError(f"{path}: 'joint_classes' must be a non-empty list")
+    classes, seen, uses_finger = [], set(), False
+    for i, c in enumerate(raw_classes):
+        where = f"{path}: joint_classes[{i}]"
+        if not isinstance(c, dict) or not c.get("name"):
+            raise ProfileError(f"{where}: each class needs a 'name'")
+        name = c["name"]
+        where = f"{path}: class '{name}'"
+        bad = sorted(set(c) - {"name", "keywords", "regex", "flex", "abd", "twist", "fixed"})
+        if bad:
+            raise ProfileError(f"{where}: unknown keys {bad}")
+        if name in seen:
+            raise ProfileError(f"{where}: duplicate class name")
+        seen.add(name)
+        kws, rxs = c.get("keywords", []), c.get("regex", [])
+        if isinstance(kws, str): kws = [kws]
+        if isinstance(rxs, str): rxs = [rxs]
+        if not kws and not rxs:
+            raise ProfileError(f"{where}: needs 'keywords' and/or 'regex'")
+        alts = [re.escape(k.lower()) for k in kws] + list(rxs)
+        try:
+            pattern = re.compile("|".join(f"(?:{a})" for a in alts))
+        except re.error as e:
+            raise ProfileError(f"{where}: bad regex: {e}") from None
+        fixed = bool(c.get("fixed", False))
+        if fixed:
+            flex, abd, twist = (0.0, 0.0, None), (0.0, 0.0, None), (0.0, 0.0)
+        else:
+            missing = [k for k in ("flex", "abd", "twist") if k not in c]
+            if missing:
+                raise ProfileError(f"{where}: missing {missing} (or set \"fixed\": true)")
+            flex = _parse_channel(f"{where} flex", c["flex"], True)
+            abd = _parse_channel(f"{where} abd", c["abd"], True)
+            twist = _parse_channel(f"{where} twist", c["twist"], False)
+            uses_finger |= FINGER in (flex[2], abd[2])
+        classes.append(JointClass(name, pattern, flex, abd, twist, fixed))
+
+    g = data.get("generic_class", DEFAULT_GENERIC)
+    if not isinstance(g, dict):
+        raise ProfileError(f"{path}: generic_class must be an object")
+    generic = JointClass("generic", None,
+                         _parse_channel(f"{path}: generic_class flex", g.get("flex", DEFAULT_GENERIC["flex"]), True),
+                         _parse_channel(f"{path}: generic_class abd", g.get("abd", DEFAULT_GENERIC["abd"]), True),
+                         _parse_channel(f"{path}: generic_class twist", g.get("twist", DEFAULT_GENERIC["twist"]), False),
+                         False)
+    uses_finger |= FINGER in (generic.flex[2], generic.abd[2])
+
+    rig = {k: data.get(k, v) for k, v in PROFILE_RIG_KEYS.items()}
+    if rig["front_axis_local"] is None:
+        raise ProfileError(f"{path}: 'front_axis_local' is required, e.g. [0, -1, 0] for a -Y-facing character")
+    rig["front_axis_local"] = _vec3(f"{path}: front_axis_local", rig["front_axis_local"])
+    rig["up_axis_local"] = _vec3(f"{path}: up_axis_local", rig["up_axis_local"])
+    f, u = Vector(rig["front_axis_local"]).normalized(), Vector(rig["up_axis_local"]).normalized()
+    if abs(f.dot(u)) > 0.99:
+        raise ProfileError(f"{path}: front_axis_local and up_axis_local are (almost) parallel")
+    if rig["finger_curl_dir"] is not None and rig["finger_curl_dir"] not in BASE_DIRS:
+        raise ProfileError(f"{path}: finger_curl_dir must be one of {list(BASE_DIRS)}")
+    if uses_finger and rig["finger_curl_dir"] is None:
+        raise ProfileError(f"{path}: a class uses \"{FINGER}\" but 'finger_curl_dir' is not set")
+    for k in ("pose_bones", "keypoint_bones"):
+        if rig[k] is not None and not (isinstance(rig[k], list) and all(isinstance(b, str) for b in rig[k])):
+            raise ProfileError(f"{path}: {k} must be null or a list of bone names")
+    if not isinstance(rig["limit_overrides"], dict):
+        raise ProfileError(f"{path}: limit_overrides must be an object")
+    overrides = {}
+    for bone, ov in rig["limit_overrides"].items():
+        if not isinstance(ov, dict) or set(ov) - {"x", "y", "z"}:
+            raise ProfileError(f"{path}: limit_overrides['{bone}'] must be an object with x/y/z keys")
+        overrides[bone] = {k: _parse_channel(f"{path}: limit_overrides['{bone}'].{k}", v, False)
+                           for k, v in ov.items()}
+    rig["limit_overrides"] = overrides
+    if not isinstance(rig["range_scale"], (int, float)) or rig["range_scale"] <= 0:
+        raise ProfileError(f"{path}: range_scale must be a positive number")
+    return Profile(path, data, classes, generic, prefix_re), rig
 
 
 # ---------------------------------------------------------------------------
@@ -143,6 +328,7 @@ def log(msg):
 def parse_args(cfg):
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     p = argparse.ArgumentParser(prog="keypoint_dataset.py")
+    p.add_argument("--profile", help="rig profile: path to a .json file, or a name in profiles/ (default humanoid)")
     p.add_argument("--out")
     p.add_argument("--count", type=int)
     p.add_argument("--start", type=int)
@@ -154,6 +340,7 @@ def parse_args(cfg):
     p.add_argument("--calibrate-only", action="store_true")
     a = p.parse_args(argv)
     cfg = dict(cfg)
+    if a.profile: cfg["profile"] = a.profile
     if a.out: cfg["out_dir"] = a.out
     if a.count is not None: cfg["count"] = a.count
     if a.start is not None: cfg["start"] = a.start
@@ -200,18 +387,6 @@ def character_meshes(scene, arm):
     return out
 
 
-def normalize_name(name):
-    return NAME_PREFIX_RE.sub("", name.lower())
-
-
-def classify_bone(name):
-    n = normalize_name(name)
-    for cls in JOINT_CLASSES:
-        if re.search(cls[1], n):
-            return cls
-    return GENERIC_CLASS
-
-
 def rotation_path(pb):
     return {'QUATERNION': "rotation_quaternion", 'AXIS_ANGLE': "rotation_axis_angle"}.get(
         pb.rotation_mode, "rotation_euler")
@@ -250,7 +425,7 @@ def character_axes(arm, cfg):
     return front, right, up
 
 
-def select_bones(arm, cfg):
+def select_bones(arm, cfg, prof):
     bones = arm.pose.bones
     if cfg["pose_bones"]:
         pose = [b for b in cfg["pose_bones"] if b in bones]
@@ -264,7 +439,7 @@ def select_bones(arm, cfg):
         pose = [pb.name for pb in bones if pb.bone.use_deform and not driven(pb)]
         if not pose:
             pose = [pb.name for pb in bones if not driven(pb)]
-        pose = [n for n in pose if classify_bone(n)[0] != "fixed" or n in cfg["limit_overrides"]]
+        pose = [n for n in pose if not prof.classify(n).fixed or n in cfg["limit_overrides"]]
 
     if cfg["keypoint_bones"]:
         kps = [b for b in cfg["keypoint_bones"] if b in bones]
@@ -284,7 +459,7 @@ def direction_vector(token, axes, head_world, body_center, cfg):
     return {"front": front, "back": -front, "up": up, "down": -up}[token]
 
 
-def calibrate_joints(arm, pose_names, axes, body_center, cfg):
+def calibrate_joints(arm, pose_names, axes, body_center, cfg, prof):
     """Turn the anatomical classes into per-bone (local axis, sign, min, max) channels.
 
     The axis/sign of a directional channel is the one that moves the bone tail
@@ -305,7 +480,8 @@ def calibrate_joints(arm, pose_names, axes, body_center, cfg):
             specs[name] = dict(cls="override", channels=chans)
             continue
 
-        cls_name, _, flex, abd, twist = classify_bone(name)
+        jc = prof.classify(name)
+        cls_name, flex, abd, twist = jc.name, jc.flex, jc.abd, jc.twist
         rest3 = mw3 @ pbe.matrix.to_3x3()
         head_w = arm_eval.matrix_world @ pbe.head
         tail_local = Vector((0.0, max(pbe.length, 1e-4), 0.0))
@@ -663,6 +839,10 @@ def write_json(path, data):
 # ---------------------------------------------------------------------------
 def main():
     cfg = parse_args(CONFIG)
+    prof, rig = load_profile(cfg["profile"])
+    cfg.update(rig)
+    log(f"Profile '{prof.name}' ({prof.path}): {len(prof.classes)} joint classes, "
+        f"front {cfg['front_axis_local']}, up {cfg['up_axis_local']}, finger_curl_dir {cfg['finger_curl_dir']}")
     scene = bpy.context.scene
     view_layer = bpy.context.view_layer
     arm = find_armature(scene, cfg["armature_name"])
@@ -707,12 +887,12 @@ def main():
         view_layer.update()
 
         axes = character_axes(arm, cfg)
-        pose_names, kp_names = select_bones(arm, cfg)
+        pose_names, kp_names = select_bones(arm, cfg, prof)
         if not pose_names:
-            raise RuntimeError("No bones selected for posing; set CONFIG['pose_bones']")
+            raise RuntimeError("No bones selected for posing; set 'pose_bones' in the profile")
         setup_render(scene, cfg)
         cam_front, cam_side, body_center, body_size = setup_cameras(scene, arm, meshes, axes, cfg)
-        specs = calibrate_joints(arm, pose_names, axes, body_center, cfg)
+        specs = calibrate_joints(arm, pose_names, axes, body_center, cfg, prof)
         print_calibration(specs)
         log(f"Posing {len(pose_names)} bones, exporting {len(kp_names)} keypoint bones (head + tail)")
         if cfg["calibrate_only"]:
@@ -748,6 +928,7 @@ def main():
                                                           for a, sg, lo, hi in s["channels"]])
                          for n, s in specs.items()},
             config={k: v for k, v in cfg.items() if isinstance(v, (int, float, str, bool, list, tuple, type(None)))},
+            profile=dict(name=prof.name, path=prof.path, data=prof.data),
         ))
 
         base_loc = arm.location.copy()

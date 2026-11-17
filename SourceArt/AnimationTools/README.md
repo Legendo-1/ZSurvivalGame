@@ -4,7 +4,7 @@ A set of Blender tools that together will create character animations for ZSurvi
 Each tool gets its own subfolder here. This file is the hand-over notes: read it first
 in a new session before running or building any of these tools.
 
-**Last updated:** 2026-11-16
+**Last updated:** 2026-11-17
 
 ## Tools
 
@@ -34,6 +34,7 @@ Makes synthetic training data for a 2D keypoint detection model from a rigged ch
 | File | What it does |
 |------|--------------|
 | `keypoint_dataset.py` | The generator |
+| `profiles/*.json` | Rig profiles: bone keyword classes, joint limits, facing, finger curl. One per creature type (see below) |
 | `make_test_char.py` | Builds a small Mixamo-named T-pose test rig (one box per bone). Use it to check the tool without a real asset |
 | `overlay_labels.py` | Draws the labels onto the images (red = head, green = tail) so they can be checked by eye |
 
@@ -57,22 +58,27 @@ B="/c/Program Files/Blender Foundation/Blender 5.2/blender.exe"
 T="SourceArt/AnimationTools/keypoint_dataset"
 
 # 1. ALWAYS FIRST on a new character: print the per-bone joint limits, no rendering
-"$B" -b character.blend -P "$T/keypoint_dataset.py" -- --calibrate-only
+"$B" -b character.blend -P "$T/keypoint_dataset.py" -- --profile humanoid --calibrate-only
 
 # 2. A small test run, then check the overlays visually (Read the PNGs)
-"$B" -b character.blend -P "$T/keypoint_dataset.py" -- --out SourceArt/AnimationTools/output/test --count 20
+"$B" -b character.blend -P "$T/keypoint_dataset.py" -- --profile humanoid --out SourceArt/AnimationTools/output/test --count 20
 "$B" -b -P "$T/overlay_labels.py" -- SourceArt/AnimationTools/output/test 20
 
 # 3. The full run (long, so run it in the background)
-"$B" -b character.blend -P "$T/keypoint_dataset.py" -- --out SourceArt/AnimationTools/output/<name> --count 3000
+"$B" -b character.blend -P "$T/keypoint_dataset.py" -- --profile humanoid --out SourceArt/AnimationTools/output/<name> --count 3000
+
+# Other creature types: a profile name from profiles/, or a path to any .json profile
+"$B" -b dragon.blend -P "$T/keypoint_dataset.py" -- --profile dragon --calibrate-only
+"$B" -b wolf.blend   -P "$T/keypoint_dataset.py" -- --profile path/to/wolf_boss.json --calibrate-only
 
 # Test rig, if there is no real character yet
 "$B" -b --factory-startup -P "$T/make_test_char.py" -- "$PWD/$T/test_char.blend"
 ```
 
-Flags: `--out`, `--count` (3000), `--start`, `--seed`, `--engine EEVEE|CYCLES`, `--res WxH` (one view; image is 2W×H,
-default 512x512), `--armature NAME`, `--overwrite`, `--calibrate-only`. Everything else is in the `CONFIG` dict at
-the top of the script.
+Flags: `--profile NAME|PATH` (default `humanoid`), `--out`, `--count` (3000), `--start`, `--seed`,
+`--engine EEVEE|CYCLES`, `--res WxH` (one view; image is 2W×H, default 512x512), `--armature NAME`, `--overwrite`,
+`--calibrate-only`. Everything about the rig is in the profile. Render and run settings (lighting, motion blur,
+samples, camera margin) are in the `CONFIG` dict at the top of the script.
 
 Re-running the same command resumes: samples whose PNG and JSON both exist are skipped. Every sample is
 reproducible from `seed` + its index.
@@ -82,7 +88,7 @@ reproducible from `seed` + its index.
 ```
 OUT/images/000000.png    (2W x H) split screen
 OUT/labels/000000.json   one per image
-OUT/skeleton.json        bone list, parents, joint limits, camera matrices, config used
+OUT/skeleton.json        bone list, parents, joint limits, camera matrices, config used, full profile used
 OUT/_tmp/                the two single-view renders of the last sample (can be deleted)
 ```
 
@@ -107,26 +113,76 @@ Label JSON (pixel origin = top-left of the FULL image, x right, y down; side-vie
 }
 ```
 
+### Rig profiles (`keypoint_dataset/profiles/`)
+
+| Profile | For | Status |
+|---------|-----|--------|
+| `humanoid.json` | Bipeds with arms, legs, fingers (Mixamo, Rigify, CC, Biped names) | Exact port of the old built-in table: same classes and ranges for 873 test bone names, same calibration on the test rig |
+| `quadruped.json` | Four legs, horizontal spine, tail, ears | Template, never run on a real rig |
+| `dragon.json` | Quadruped + wings (upper / lower / finger), long neck and tail | Template, never run on a real rig |
+
+For a new creature type, copy the closest profile and edit it. For one character that needs special settings
+(`pose_bones`, `limit_overrides`), make a copy for that character, e.g. `profiles/wolf_boss.json`.
+
+```json
+{
+  "name": "humanoid",
+  "front_axis_local": [0, -1, 0],
+  "up_axis_local": [0, 0, 1],
+  "finger_curl_dir": "down",
+  "name_prefixes": ["mixamorig\\d*[:_]", "def[-_.]"],
+  "joint_classes": [
+    {"name": "fixed", "fixed": true, "keywords": ["twist", "pole"], "regex": ["_?end$"]},
+    {"name": "shin", "keywords": ["shin", "calf", "knee", "leg"],
+     "flex": [0, 115, "back"], "abd": [-2, 2], "twist": [-5, 5]}
+  ],
+  "generic_class": {"flex": [-10, 10], "abd": [-10, 10], "twist": [-8, 8]}
+}
+```
+
+| Key | Required | Meaning |
+|-----|----------|---------|
+| `front_axis_local` | yes | Direction the character faces, in the armature object's local space |
+| `up_axis_local` | no (+Z) | Up direction, same space |
+| `finger_curl_dir` | if a class uses `finger_curl` | `down` for a palms-down T-pose, `in` for an A-pose with palms facing in |
+| `name_prefixes` | no | Regexes removed from the start of the lower-cased bone name before matching |
+| `joint_classes` | yes | Ordered list. **First match wins**, so specific classes (`forearm`, `wing_finger`) go before general ones (`arm`, `finger`) |
+| `generic_class` | no | Ranges for bones that match no class |
+| `pose_bones`, `keypoint_bones` | no | Bone name lists. `null` = automatic |
+| `limit_overrides` | no | Raw local XYZ ranges per bone: `{"Bone": {"x": [0, 130], "y": [-40, 40]}}` |
+| `range_scale`, `mute_ik` | no | Scale every range (default 1.0); mute IK during the run (default true) |
+
+- A class matches when any `keywords` entry (plain substring) or `regex` entry (Python regex) is found in the
+  normalised name. Use a regex for short words that hide inside longer ones: `ear` is inside "r**ear**" and
+  "for**ear**m", so the templates use `(^|[^a-z]|left|right)ears?([^a-z]|$)`.
+- `"fixed": true` classes are never posed and need no ranges.
+- Top-level keys starting with `_` are ignored (use `_notes` for comments). Any other unknown key, a bad direction,
+  min > max or a bad regex stops the script with a message naming the file and the class.
+
 ### Joint limits: how they work
 
-- Each bone is classed by name. Common prefixes are removed first: `mixamorig:`, `DEF-`, `ORG-`, `MCH-`, `CC_Base_`, `bip`.
-  The class table is `JOINT_CLASSES` in the script.
+- Each bone is classed by name with the profile's `joint_classes` (see above).
 - Each class sets three ranges in degrees: **flex** (main bend), **abd** (side bend) and **twist** (around the bone).
-  Flex is given as a direction (front / back / up / down / out / in), meaning "positive values move the bone's tail
-  that way".
+  Flex is given as a direction (front / back / up / down / out / in / finger_curl), meaning "positive values move
+  the bone's tail that way". Abd can have a direction too; without one the range is symmetric.
+- A direction only works if the bone can actually move its tail that way. A bone that points forward (a quadruped's
+  spine, a dragon's neck) can't move its tail "front", so those profiles use up / down for them.
 - `calibrate_joints()` finds which local axis and sign does that, from the rest-pose matrix. This makes it work
   whatever the bone roll or rig convention: knees always bend back, elbows always forward.
 - Values are drawn from a triangular distribution that peaks at the neutral pose, so extreme poses are rare.
 - Rotation locks set on the rig are respected. IK and Spline IK constraints are muted during the run and restored afterwards.
 - Bones classed `fixed` are never posed: `*_End`, twist bones, face bones, IK/pole/target bones, `root`.
-- Changes per character go in `CONFIG`: `limit_overrides` (raw local XYZ ranges per bone), `range_scale`,
-  `finger_curl_dir` ("down" for a palms-down T-pose, "in" for an A-pose with palms facing in), `pose_bones` and `keypoint_bones`.
+- Changes per character go in the profile: `limit_overrides`, `range_scale`, `finger_curl_dir`, `pose_bones`
+  and `keypoint_bones`.
+- Chains (neck, spine, tail) add up: the ranges are per bone, so a 10-bone tail with ±15° per bone can curl a lot.
 
 ### Checklist for a new character
 
-1. **Facing:** the script assumes the character faces −Y in the armature's object space. If not, set `front_axis_local`.
-2. Run `--calibrate-only`. Check that thighs and shins, upper arms and forearms got sensible ranges, and that
-   no important bone is classed `generic` or `fixed` by mistake.
+1. **Profile:** pick the profile for the creature type with `--profile`. All profiles assume the character faces −Y
+   in the armature's object space. If not, change `front_axis_local` in (a copy of) the profile.
+2. Run `--calibrate-only`. The first log line shows which profile was loaded. Check that thighs and shins, upper
+   arms and forearms (and wings, tails) got sensible ranges, and that no important bone is classed `generic` or
+   `fixed` by mistake. If one is, add its keyword to the right class in the profile.
 3. **Which bones get posed:** by default, deform bones that have no constraints driving them. On a Rigify or other
    control rig, the deform bones are driven by constraints, so random rotations on them get overridden. List the
    FK control bones in `pose_bones` instead.
