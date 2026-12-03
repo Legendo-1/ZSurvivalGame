@@ -1,0 +1,13 @@
+[
+ {
+  "mesh": "SM_House_DocksideTollhouse_Door",
+  "component": "Door",
+  "location_cm": [
+   882.0,
+   -268.5,
+   17.0
+  ],
+  "yaw": -90.0,
+  "open_yaw_delta": -90.0
+ }
+]
