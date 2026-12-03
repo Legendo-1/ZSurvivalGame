@@ -1,0 +1,24 @@
+[
+ {
+  "mesh": "SM_House_AssayersIronBalconiedVilla_Door",
+  "component": "Door",
+  "location_cm": [
+   458.0,
+   -54.0,
+   38.0
+  ],
+  "yaw": -0.0,
+  "open_yaw_delta": -90.0
+ },
+ {
+  "mesh": "SM_House_AssayersIronBalconiedVilla_Door_1",
+  "component": "Door_1",
+  "location_cm": [
+   610.0,
+   -54.0,
+   38.0
+  ],
+  "yaw": -0.0,
+  "open_yaw_delta": 90.0
+ }
+]

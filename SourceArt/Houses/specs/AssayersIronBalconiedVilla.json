@@ -1,0 +1,70 @@
+{
+ "folder": "AssayersIronBalconiedVilla",
+ "type": "townhouse_keep",
+ "interior": "shell",
+ "meshy_task": "e0d0e0fb-bdc5-4838-939f-9b3ca8fbda57",
+ "notes": "House #19. Scale 6.5. House x 0 = the walls' left face (Meshy-house x 0.58), y 0 = the front wall face (Meshy-house y 1.20); walls 10.68 x 10.18. The Meshy depth fits the plot, so no depth fitting. Front faces +Y in the level (yaw 0), on #18's street line.",
+ "scale": 6.5,
+ "width": 10.68,
+ "depth": 10.18,
+ "wall": 0.5,
+ "floor": 0.38,
+ "ceiling": 9.8,
+ "deck": 10.8,
+ "plinth": {"h": 0.8, "top": 0.96, "proud": 0.07, "mat": "Gauged"},
+ "quoins": {"zones": [[0.96, 5.04], [5.26, 10.08]], "course": 0.46, "long": 0.56, "short": 0.36, "proud": 0.05},
+ "bands": [{"z": [5.04, 5.26], "proud": 0.13}],
+ "top": {
+  "z": 10.08, "mat": "Trim",
+  "profile": [[0, 0], [0.19, 0], [0.19, 0.2], [0.23, 0.26], [0.23, 0.32], [0.35, 0.34], [0.35, 0.46], [0.44, 0.54], [0.44, 0.7], [0, 0.72]],
+  "railing": {"out": 0.15, "h": 1.18, "pitch": 0.3, "spear": 0.08, "n": [6, 6], "mat": "Metal",
+              "post": {"w": 0.12, "h": 1.28, "finial": 0.3}}
+ },
+ "windows": {
+  "lower": {"kind": "architrave", "w": 0.99, "z": [1.75, 3.98], "rec": 0.23, "arch": [0.2, 0.09], "panes": [2, 4], "mat": "Trim",
+            "sill": {"h": 0.14, "proud": 0.2, "ext": 0.06}},
+  "upper": {"kind": "architrave", "w": 0.99, "z": [6.2, 8.48], "rec": 0.23, "arch": [0.2, 0.09], "panes": [2, 4], "mat": "Trim",
+            "sill": {"h": 0.14, "proud": 0.2, "ext": 0.06}, "cap": {"z": [0.31, 0.63], "out": 0.28, "ext": 0.12}}
+ },
+ "sides": {
+  "front": {"lower": [1.945, 8.735], "upper": [1.945, 8.735]},
+  "back": {"lower": [1.945, 8.735], "upper": [1.945, 8.735]},
+  "right": {"lower": [2.75, 7.03], "upper": [2.75, 7.03]},
+  "left": {"lower": [3.15, 7.43], "upper": [3.15, 7.43]}
+ },
+ "door": {"kind": "transom", "xc": 5.34, "w": 1.53, "h": 4.02, "jamb": 0.49, "proud": 0.1, "mat": "Trim", "head": 4.46,
+          "cap": {"h": 0.18, "out": 0.06, "ext": 0.06},
+          "leaf_y": 0.47, "leaf_t": 0.07, "leaf_top": 3.3, "lattice": 0.18, "weights": [0.8, 0.45, 1.25], "frame": 0.11, "knocker": [1.4, 0.09],
+          "steps": [{"half": 1.18, "out": 0.61, "z": [0.0, 0.18]}, {"half": 1.18, "out": 0.33, "z": [0.18, 0.38]}]},
+ "oriel": {
+  "plan": [[3.48, 0.0], [3.48, -0.59], [4.1, -0.97], [6.58, -0.97], [7.2, -0.59], [7.2, 0.0]],
+  "mat": "Bronze", "z": [4.94, 8.98], "base_out": 0.05, "panels": [5.0, 6.42], "glass": [6.5, 8.32], "frieze": [8.4, 8.98],
+  "cornice": [8.98, 9.26, 0.18],
+  "lights": [0, 1, 3, 1, 0], "end": 0.1, "mullion": 0.1, "panes": [2, 3], "panel_faces": [0, 1, 1, 1, 0], "lattice": 0.14,
+  "roof": {"half": 1.1, "y": -0.25, "top": 10.03, "pitch": 0.5, "mat": "Clay"},
+  "brackets": {"x": [3.62, 7.06], "out": 0.62, "h": 0.8, "w": 0.3}
+ },
+ "downpipes": [
+  {"side": "right", "u": 0.69, "z1": 10.15, "off": 0.13, "r": 0.06, "low": [0.96, 0.2], "collars": [1.2, 4.0, 7.0, 9.6]},
+  {"side": "left", "u": 9.49, "z1": 10.15, "off": 0.13, "r": 0.06, "low": [0.96, 0.2], "collars": [1.2, 4.0, 7.0, 9.6]}
+ ],
+ "meshy_front": {"file": "C:/Users/Lenovo/Documents/Unreal Projects/ZSurvivalGame/Saved/HouseCheck/AssayersIronBalconiedVilla/m65/m_front.png", "col0": 108.0, "row0": 1287.78, "ppm": 100},
+ "place": {"location": [14041, 6440, 300], "yaw": 0, "hide": [], "nav_bounds": false},
+ "materials": {
+  "Stone": {"tex": "ashlar", "target": [0.431, 0.366, 0.293], "gain": 1.1, "ta": 0.55, "normal": 0.8, "dirt": 0.35, "streak": 0.2, "variation": 0.06},
+  "Brick": {"tex": "ashlar", "target": [0.431, 0.366, 0.293], "gain": 1.1, "ta": 0.55, "normal": 0.8, "dirt": 0.35, "streak": 0.2, "variation": 0.06},
+  "Gauged": {"tex": "ashlar", "target": [0.399, 0.342, 0.273], "gain": 1.1, "ta": 0.6, "normal": 0.8, "dirt": 0.45, "streak": 0.25, "variation": 0.06},
+  "Trim": {"tex": "plaster", "target": [0.437, 0.378, 0.305], "gain": 1.1, "ta": 0.5, "normal": 0.6, "dirt": 0.35, "streak": 0.2, "variation": 0.04},
+  "Door": {"tex": "timber", "target": [0.057, 0.034, 0.02], "gain": 1.1, "ta": 0.8, "normal": 0.8, "dirt": 0.3, "streak": 0.2},
+  "Metal": {"tex": "slate", "target": [0.035, 0.037, 0.042], "gain": 1.0, "ta": 0.3, "normal": 0.3, "rough": 0.55, "metal": 0.3},
+  "Glass": {"glass": true, "target": [0.04, 0.046, 0.054], "gain": 1.0, "emissive": 0.02},
+  "Brass": {"tex": "plaster", "target": [0.42, 0.41, 0.39], "gain": 1.1, "ta": 0.3, "normal": 0.3, "rough": 0.45, "metal": 0.6, "dirt": 0.3},
+  "Dial": {"tex": "plaster", "target": [0.712, 0.611, 0.476], "gain": 1.1, "ta": 0.3, "normal": 0.3, "dirt": 0.4},
+  "Clay": {"tex": "slate", "target": [0.023, 0.027, 0.034], "gain": 1.0, "ta": 0.3, "normal": 0.4, "rough": 0.5, "metal": 0.4},
+  "Roof": {"tex": "slate", "target": [0.052, 0.055, 0.062], "gain": 1.1, "ta": 0.6, "normal": 0.6, "dirt": 0.35, "streak": 0.2, "variation": 0.06},
+  "Plaster": {"tex": "plaster", "target": [0.594, 0.501, 0.392], "gain": 1.05, "ta": 0.45, "normal": 0.5, "dirt": 0.0, "streak": 0.1, "variation": 0.04, "macro": 0.15},
+  "Timber": {"tex": "timber", "target": [0.06, 0.06, 0.06], "gain": 1.1, "ta": 0.8, "normal": 0.8, "dirt": 0.3, "streak": 0.2},
+  "Bronze": {"tex": "slate", "target": [0.03, 0.034, 0.041], "gain": 1.0, "ta": 0.3, "normal": 0.4, "rough": 0.5, "metal": 0.4},
+  "Lamp": {"glass": true, "target": [0.954, 0.915, 0.722], "gain": 1.0, "emissive": 1.5, "rough": 0.3}
+ }
+}
