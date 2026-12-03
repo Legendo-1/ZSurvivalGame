@@ -1,0 +1,13 @@
+[
+ {
+  "mesh": "SM_House_BakersGabledBakery_Door",
+  "component": "Door",
+  "location_cm": [
+   1180.0,
+   -430.50000000000006,
+   2.0
+  ],
+  "yaw": -90.0,
+  "open_yaw_delta": -90.0
+ }
+]
