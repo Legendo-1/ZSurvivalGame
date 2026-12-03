@@ -1,0 +1,108 @@
+{
+ "folder": "ShipwrightsMoldLoft",
+ "type": "townhouse_loft",
+ "interior": "shell",
+ "meshy_task": "64ead4f5-f36c-4ef2-b2c8-4e0a8b05be71",
+ "notes": "House space: x 0 = the stone ground floor's left face (Meshy-house x 0.88 at scale 8), y 0 = its front face (Meshy-house y 1.10). Stone ground floor 6.55 wide, 0-3.92, coursed blocks on a plinth (0-0.76, 0.15 proud), two battered buttresses on each side (0.86 out at the foot, flush at 3.55) and battered clasping blocks at the back corners; a round-headed plank door (opening 2.575-3.975, spring 2.10, elliptical head to 2.55) in a dressed surround (jambs 0.30, arch ring 0.30, 0.15 proud), leaf 0.25 back, two iron straps and a ring. One half-timbered storey (3.92-7.34) in a box jettied 0.46 out at the front and back and 0.27 on the sides, on timber corbels and corner brackets: cream plaster infill, dark posts, sill and tie beams, end braces, round-headed 4-light casements between posts (three front and back, three per side). Framed gables front and back: studs to a collar, a king post with two braces, a small 2x3 window. A steep slate gable roof (50.5 deg) with its ridge front to back: eaves (-0.88, 6.87), ridge (3.275, 11.90), 0.64 past both gables, bargeboards. DEPTH FITTED TO THE PLOT: the Meshy model is 15.16 m deep (stone 12.94, four windows and two buttresses a side); here the stone is 8.30 deep (roof 10.50), three windows a side, the buttresses spaced to suit.",
+ "scale": 8.0,
+ "width": 6.55,
+ "depth": 8.30,
+ "floor": 0.02,
+ "ceiling": 7.25,
+ "ground": {
+  "t": 0.45, "z1": 3.92, "top": 3.92, "stone": "Stone",
+  "rubble": {"course": 0.25, "length": [0.35, 0.75], "chamfer": 0.05, "jitter": 0.015},
+  "door": {"side": "front", "x": [2.575, 3.975],
+           "jamb": {"w": 0.30, "proud": 0.15, "mat": "Trim"},
+           "arch": {"spring": 2.10, "rz": 0.45, "ring": 0.30},
+           "leaf_y": 0.25, "leaf_t": 0.08, "hinge": "left", "mat": "Door", "iron": "Bronze", "planks": 6, "straps": [0.375, 0.88], "ring": 0.6},
+  "buttresses": [
+   {"sides": ["left", "right"], "y": [2.30, 3.10], "prof": [[0.0, 0.86], [2.70, 0.42], [3.55, 0.0]]},
+   {"sides": ["left", "right"], "y": [5.10, 5.90], "prof": [[0.0, 0.86], [2.70, 0.42], [3.55, 0.0]]}
+  ],
+  "corners": [
+   {"at": [0.0, 8.30], "s": [-1, 1], "a": 0.68, "prof": [[0.0, 0.48], [3.50, 0.0]]},
+   {"at": [6.55, 8.30], "s": [1, 1], "a": 0.68, "prof": [[0.0, 0.48], [3.50, 0.0]]}
+  ]
+ },
+ "frame": {"box": [-0.27, 6.82, -0.46, 8.76], "t": 0.25},
+ "bands": [
+  {"z0": 3.92, "z1": 4.24, "proud": 0.12, "mat": "Timber", "ledges": ["bottom"]},
+  {"z0": 7.04, "z1": 7.34, "proud": 0.12, "mat": "Timber"}
+ ],
+ "blocks": [
+  [0.0, 2.275, -0.15, 0.0, 0.0, 0.76, "Trim", "yZ"], [4.275, 6.55, -0.15, 0.0, 0.0, 0.76, "Trim", "yZ"],
+  [-0.15, 0.0, -0.15, 8.45, 0.0, 0.76, "Trim", "xyYZ"], [6.55, 6.70, -0.15, 8.45, 0.0, 0.76, "Trim", "XyYZ"],
+  [0.0, 6.55, 8.30, 8.45, 0.0, 0.76, "Trim", "YZ"],
+  [0.28, 0.54, -0.25, 0.0, 3.54, 3.92, "Gauged"], [1.50, 1.76, -0.25, 0.0, 3.54, 3.92, "Gauged"],
+  [2.59, 2.85, -0.25, 0.0, 3.54, 3.92, "Gauged"], [3.72, 3.98, -0.25, 0.0, 3.54, 3.92, "Gauged"],
+  [4.80, 5.06, -0.25, 0.0, 3.54, 3.92, "Gauged"], [6.02, 6.28, -0.25, 0.0, 3.54, 3.92, "Gauged"],
+  [0.28, 0.54, 8.30, 8.55, 3.54, 3.92, "Gauged", "xXYz"], [1.50, 1.76, 8.30, 8.55, 3.54, 3.92, "Gauged", "xXYz"],
+  [2.59, 2.85, 8.30, 8.55, 3.54, 3.92, "Gauged", "xXYz"], [3.72, 3.98, 8.30, 8.55, 3.54, 3.92, "Gauged", "xXYz"],
+  [4.80, 5.06, 8.30, 8.55, 3.54, 3.92, "Gauged", "xXYz"], [6.02, 6.28, 8.30, 8.55, 3.54, 3.92, "Gauged", "xXYz"],
+  [-0.25, 0.0, 0.32, 0.58, 3.54, 3.92, "Gauged", "xyYz"], [-0.25, 0.0, 1.52, 1.78, 3.54, 3.92, "Gauged", "xyYz"],
+  [-0.25, 0.0, 2.57, 2.83, 3.54, 3.92, "Gauged", "xyYz"], [-0.25, 0.0, 4.02, 4.28, 3.54, 3.92, "Gauged", "xyYz"],
+  [-0.25, 0.0, 5.37, 5.63, 3.54, 3.92, "Gauged", "xyYz"], [-0.25, 0.0, 6.52, 6.78, 3.54, 3.92, "Gauged", "xyYz"],
+  [-0.25, 0.0, 7.72, 7.98, 3.54, 3.92, "Gauged", "xyYz"],
+  [6.55, 6.80, 0.32, 0.58, 3.54, 3.92, "Gauged", "XyYz"], [6.55, 6.80, 1.52, 1.78, 3.54, 3.92, "Gauged", "XyYz"],
+  [6.55, 6.80, 2.57, 2.83, 3.54, 3.92, "Gauged", "XyYz"], [6.55, 6.80, 4.02, 4.28, 3.54, 3.92, "Gauged", "XyYz"],
+  [6.55, 6.80, 5.37, 5.63, 3.54, 3.92, "Gauged", "XyYz"], [6.55, 6.80, 6.52, 6.78, 3.54, 3.92, "Gauged", "XyYz"],
+  [6.55, 6.80, 7.72, 7.98, 3.54, 3.92, "Gauged", "XyYz"],
+  [-0.30, 0.0, -0.30, 0.0, 3.45, 3.92, "Gauged", "xyz"], [6.55, 6.85, -0.30, 0.0, 3.45, 3.92, "Gauged", "Xyz"],
+  [-0.30, 0.0, 8.30, 8.60, 3.45, 3.92, "Gauged", "xYz"], [6.55, 6.85, 8.30, 8.60, 3.45, 3.92, "Gauged", "XYz"]
+ ],
+ "window_style": {"frame": "Metal", "rec": 0.06, "depth": 0.06, "fw": 0.08, "arch_fw": 0.09, "reveal": "Timber"},
+ "storeys": [
+  {"name": "loft", "z": [3.92, 7.34], "side_top": 7.46,
+   "walls": {
+    "front": {"infill": "Plaster",
+     "posts": [[-0.12, 0.26], [1.09, 1.37], [2.62, 2.89], [4.20, 4.47], [5.72, 6.00], [6.83, 7.21]],
+     "rails": [[1.37, 2.62, 4.78, 4.98], [2.89, 4.20, 4.78, 4.98], [4.47, 5.72, 4.78, 4.98]],
+     "braces": [[1.02, 4.30, 0.30, 7.02], [6.07, 4.30, 6.79, 7.02]],
+     "arched": [[1.385, 2.605, 4.98, 6.24, 4, 6], [2.935, 4.155, 4.98, 6.24, 4, 6], [4.485, 5.705, 4.98, 6.24, 4, 6]]},
+    "back": {"mirror": "front"},
+    "right": {"infill": "Plaster",
+     "posts": [[-0.12, 0.26], [1.30, 1.56], [2.80, 3.06], [3.73, 3.99], [5.23, 5.49], [6.16, 6.42], [7.66, 7.92], [8.96, 9.34]],
+     "rails": [[1.56, 2.80, 4.78, 4.98], [3.99, 5.23, 4.78, 4.98], [6.42, 7.66, 4.78, 4.98]],
+     "braces": [[1.22, 4.30, 0.30, 7.02], [8.00, 4.30, 8.92, 7.02]],
+     "arched": [[1.56, 2.80, 4.98, 6.23, 4, 6], [3.99, 5.23, 4.98, 6.23, 4, 6], [6.42, 7.66, 4.98, 6.23, 4, 6]]},
+    "left": {"mirror": "right"}}}
+ ],
+ "gables": {
+  "z0": 7.34, "rafter": [0.30, 0.12],
+  "front": {"infill": "Plaster",
+   "posts": [[1.09, 1.33], [5.76, 6.00]],
+   "rails": [[1.83, 2.09, 7.34, 9.13], [2.63, 2.89, 7.34, 9.13], [4.20, 4.46, 7.34, 9.13], [5.00, 5.26, 7.34, 9.13],
+             [1.64, 5.45, 9.13, 9.38], [3.41, 3.67, 9.38, 11.50]],
+   "braces": [[2.50, 10.36, 3.36, 9.42], [4.59, 10.36, 3.73, 9.42]],
+   "windows": [[3.16, 3.92, 7.80, 9.04, 2, 3]]},
+  "back": {"infill": "Plaster",
+   "posts": [[1.09, 1.33], [5.76, 6.00]],
+   "rails": [[1.83, 2.09, 7.34, 9.13], [2.63, 2.89, 7.34, 9.13], [4.20, 4.46, 7.34, 9.13], [5.00, 5.26, 7.34, 9.13],
+             [1.64, 5.45, 9.13, 9.38], [3.41, 3.67, 9.38, 11.50]],
+   "braces": [[2.50, 10.36, 3.36, 9.42], [4.59, 10.36, 3.73, 9.42]],
+   "windows": [[3.16, 3.92, 7.80, 9.04, 2, 3]]}
+ },
+ "roof": {"mat": "Roof", "overhang": 0.64, "thick": 0.15, "pitch": 0.26, "step": 0.03, "ridge_cap": [0.07, 0.06], "barge": [0.03, 0.06, 0.10],
+          "profile": [[-0.88, 6.87], [3.275, 11.90], [7.43, 6.87]]},
+ "meshy_front": {"file": "C:/Users/Lenovo/Documents/Unreal Projects/ZSurvivalGame/Saved/HouseCheck/ShipwrightsMoldLoft/measure/m_front.png",
+                 "col0": 138.0, "row0": 1248.49, "ppm": 100},
+ "place": {"location": [21878, -670, 1300], "yaw": 0, "hide": [], "nav_bounds": false},
+ "materials": {
+  "Stone":   {"tex": "plaster", "target": [0.210, 0.201, 0.184], "gain": 1.15, "ta": 0.7, "normal": 0.9, "dirt": 0.5, "variation": 0.12},
+  "Brick":   {"tex": "plaster", "target": [0.210, 0.201, 0.184], "gain": 1.15, "ta": 0.7, "normal": 0.9, "dirt": 0.5, "variation": 0.12},
+  "Gauged":  {"tex": "timber", "target": [0.095, 0.077, 0.059], "gain": 1.1, "ta": 0.8, "normal": 0.8, "dirt": 0.3},
+  "Trim":    {"tex": "ashlar", "target": [0.190, 0.182, 0.167], "gain": 1.1, "ta": 0.6, "normal": 0.7, "dirt": 0.4, "streak": 0.2, "variation": 0.06},
+  "Door":    {"tex": "timber", "target": [0.039, 0.031, 0.023], "gain": 1.1, "ta": 0.8, "normal": 0.8, "dirt": 0.3},
+  "Metal":   {"tex": "timber", "target": [0.030, 0.024, 0.018], "gain": 1.1, "ta": 0.6, "normal": 0.6, "dirt": 0.2},
+  "Glass":   {"glass": true, "target": [0.010, 0.010, 0.010], "gain": 1.0, "emissive": 0.0},
+  "Brass":   {"tex": "plaster", "target": [0.42, 0.3, 0.13], "gain": 1.1, "ta": 0.3, "normal": 0.3, "rough": 0.45, "metal": 0.85, "dirt": 0.3},
+  "Dial":    {"tex": "plaster", "target": [0.712, 0.611, 0.476], "gain": 1.1, "ta": 0.3, "normal": 0.3, "dirt": 0.4},
+  "Clay":    {"tex": "plaster", "target": [0.100, 0.075, 0.054], "gain": 1.1, "ta": 0.5, "normal": 0.4},
+  "Roof":    {"tex": "slate", "target": [0.032, 0.035, 0.044], "gain": 1.1, "ta": 0.5, "normal": 0.5, "rough": 0.6, "dirt": 0.3, "streak": 0.3},
+  "Plaster": {"tex": "plaster", "target": [0.363, 0.317, 0.260], "gain": 1.05, "ta": 0.45, "normal": 0.5, "dirt": 0.0, "streak": 0.1, "variation": 0.04, "macro": 0.15},
+  "Timber":  {"tex": "timber", "target": [0.030, 0.024, 0.018], "gain": 1.1, "ta": 0.8, "normal": 0.8, "dirt": 0.3, "streak": 0.2},
+  "Bronze":  {"tex": "slate", "target": [0.022, 0.023, 0.026], "gain": 1.0, "ta": 0.3, "normal": 0.4, "rough": 0.5, "metal": 0.4},
+  "Lamp":    {"glass": true, "target": [0.954, 0.915, 0.722], "gain": 1.0, "emissive": 1.5, "rough": 0.3}
+ }
+}
