@@ -1,0 +1,24 @@
+[
+ {
+  "mesh": "SM_House_GuildsMeetingHall_Door",
+  "component": "Door",
+  "location_cm": [
+   515.5,
+   -336.0,
+   2.0
+  ],
+  "yaw": -0.0,
+  "open_yaw_delta": -90.0
+ },
+ {
+  "mesh": "SM_House_GuildsMeetingHall_Door_1",
+  "component": "Door_1",
+  "location_cm": [
+   852.4999999999999,
+   -336.0,
+   2.0
+  ],
+  "yaw": -0.0,
+  "open_yaw_delta": 90.0
+ }
+]
