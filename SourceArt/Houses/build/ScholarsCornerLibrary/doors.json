@@ -1,0 +1,13 @@
+[
+ {
+  "mesh": "SM_House_ScholarsCornerLibrary_Door",
+  "component": "Door",
+  "location_cm": [
+   302.5010329183316,
+   -47.99348956917967,
+   0.0
+  ],
+  "yaw": 0.0012331225520261007,
+  "open_yaw_delta": -90.0
+ }
+]

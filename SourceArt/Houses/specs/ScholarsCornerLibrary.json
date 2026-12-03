@@ -1,0 +1,121 @@
+{
+ "folder": "ScholarsCornerLibrary",
+ "type": "townhouse_library",
+ "interior": "shell",
+ "meshy_task": "4f6b9de3-5f3e-4877-8c56-25ab5176ec8b",
+ "notes": "House #20. Scale 7.5 (the model 10.91 x 10.93 x 14.22 m). House x 0 = the ground storey's left face (Meshy-house x 0.58), y 0 = its front face (Meshy-house y 0.68); ground walls 9.67 x 9.69, the upper storey 0.13 proud all round. Turret axis (8.06, 1.57), r 1.95: it replaces the front-right corner (the walls stop where they meet it). The Meshy depth fits the 13 m plot: no depth fitting. Front faces -X in the level (yaw 90), the turret on the plot's +Y corner.",
+ "scale": 7.5,
+ "width": 9.67,
+ "depth": 9.69,
+ "floor": 0.02,
+ "ceiling": 7.9,
+ "storeys": {
+  "ground": {"z0": 0.0, "zf": 3.66, "fascia": 4.24, "fproud": 0.03, "rec": 0.19, "depth": 0.06, "panel": 0.84, "rows": 4, "fw": 0.07, "post": 0.08},
+  "upper": {"z0": 4.72, "zf": 7.4, "fascia": 7.94, "fproud": 0.03, "rec": 0.25, "depth": 0.06, "panel": 0.0, "rows": 5, "fw": 0.07, "post": 0.1}
+ },
+ "loops": {
+  "ground": {
+   "t": 0.5, "z0": 0.0, "mat": "Stone", "arc_mat": "Brick", "storey": "ground", "inner": [0.02, 4.48], "hull": 3.0,
+   "loop": [
+    {"p": [0.0, 0.0], "top": 4.48, "side": "front"},
+    {"arc": [8.06, 1.57, 1.95, -126.37, 34.35], "step": 6.0, "top": 4.48, "side": "right"},
+    {"p": [9.67, 9.69], "top": 4.48, "side": "back"},
+    {"p": [0.0, 9.69], "top": 4.48, "side": "left"}
+   ],
+   "windows": [
+    {"deg": -105.5, "r": 0.31, "z": [1.45, 3.1], "cols": 1, "rows": 4, "rec": 0.15},
+    {"deg": 13.3, "r": 0.31, "z": [1.45, 3.1], "cols": 1, "rows": 4, "rec": 0.15}
+   ]
+  },
+  "upper": {
+   "t": 0.5, "z0": 4.48, "mat": "Stone", "arc_mat": "Brick", "storey": "upper", "inner": [4.48, 7.9], "hull": 3.0,
+   "loop": [
+    {"p": [-0.13, -0.13], "top": 8.12, "side": "front"},
+    {"arc": [8.06, 1.57, 1.95, -119.33, 26.83], "step": 6.0, "top": 8.12, "side": "right"},
+    {"p": [9.8, 9.82], "top": 8.12, "side": "back"},
+    {"p": [-0.13, 9.82], "top": 8.12, "side": "left"}
+   ],
+   "windows": [
+    {"deg": -42.0, "r": 0.17, "z": [4.96, 6.42], "cols": 1, "rows": 4, "rec": 0.15}
+   ]
+  },
+  "turret": {
+   "t": 0.45, "z0": 8.12, "mat": "Brick", "arc_mat": "Brick", "hull": "solid",
+   "loop": [{"arc": [8.06, 1.57, 1.95, -90.0, 270.0], "step": 6.0, "top": 9.8, "full": true}],
+   "windows": [
+    {"deg": -45.0, "arch": true, "r": 0.1, "z0": 8.22, "zs": 9.18, "rec": 0.12, "ring": 0.06, "proud": 0.03, "sill": 0.06}
+   ]
+  }
+ },
+ "bays": {
+  "ground": {
+   "front": [{"a": [0.64, 6.28], "items": [
+    {"a": [0.64, 2.76], "k": "win", "c": 3}, {"a": [2.76, 3.02], "k": "post"}, {"a": [3.02, 4.36], "k": "door"},
+    {"a": [4.36, 4.64], "k": "post"}, {"a": [4.64, 6.28], "k": "win", "c": 3}]}],
+   "right": [{"a": [3.4, 9.03], "items": [
+    {"a": [3.4, 6.4], "k": "win", "c": 5}, {"a": [6.4, 6.6], "k": "post"}, {"a": [6.6, 9.03], "k": "win", "c": 4}]}],
+   "back": [{"a": [0.64, 9.02], "items": [
+    {"a": [0.64, 2.84], "k": "win", "c": 4}, {"a": [2.84, 3.0], "k": "post"}, {"a": [3.0, 6.28], "k": "win", "c": 6},
+    {"a": [6.28, 6.76], "k": "pier"}, {"a": [6.76, 9.02], "k": "win", "c": 4}]}],
+   "left": [{"a": [0.8, 2.88], "items": [{"a": [0.8, 2.88], "k": "win", "c": 4}]},
+            {"a": [3.42, 8.97], "items": [
+    {"a": [3.42, 6.38], "k": "win", "c": 5}, {"a": [6.38, 6.58], "k": "post"}, {"a": [6.58, 8.97], "k": "win", "c": 4}]}]
+  },
+  "upper": {
+   "front": [{"a": [0.68, 6.0], "items": [
+    {"a": [0.68, 3.08], "k": "pair", "c": 4}, {"a": [3.08, 3.32], "k": "post"}, {"a": [3.32, 6.0], "k": "pair", "c": 4}]}],
+   "right": [{"a": [3.6, 8.82], "items": [
+    {"a": [3.6, 6.29], "k": "pair", "c": 4}, {"a": [6.29, 6.55], "k": "post"}, {"a": [6.55, 8.82], "k": "pair", "c": 4}]}],
+   "back": [{"a": [0.82, 8.88], "items": [
+    {"a": [0.82, 3.06], "k": "pair", "c": 4}, {"a": [3.06, 3.3], "k": "post"}, {"a": [3.3, 6.04], "k": "pair", "c": 4},
+    {"a": [6.04, 6.78], "k": "pier"}, {"a": [6.78, 8.88], "k": "pair", "c": 4}]}],
+   "left": [{"a": [0.86, 2.8], "items": [{"a": [0.86, 2.8], "k": "pair", "c": 4}]},
+            {"a": [3.58, 8.9], "items": [
+    {"a": [3.58, 6.26], "k": "pair", "c": 4}, {"a": [6.26, 6.52], "k": "post"}, {"a": [6.52, 8.9], "k": "pair", "c": 4}]}]
+  }
+ },
+ "door": {"h": 2.74, "bar": 0.12, "leaf_y": 0.42, "leaf_t": 0.06, "frame": 0.12, "light": [1.12, 2.45], "grid": [3, 3],
+          "panel_z": [0.15, 0.95], "transom": [4, 2], "hinge": "left", "knob": 1.05},
+ "consoles": {
+  "profile": [[3.7, 0.03], [4.16, 0.14], [4.24, 0.31], [4.48, 0.31]], "a": 0.55,
+  "corners": [[0.0, 0.0, -1, -1], [0.0, 9.69, -1, 1], [9.67, 9.69, 1, 1]],
+  "piers": [["front", 6.3, 6.86], ["right", 2.72, 3.38], ["back", 6.3, 6.74], ["left", 2.9, 3.4]]
+ },
+ "sweeps": [
+  {"loop": "ground", "z": 4.24, "profile": [[0.0, 0.0], [0.15, 0.0], [0.15, 0.24], [0.0, 0.24]], "mat": "Trim"},
+  {"loop": "upper", "z": 7.94, "profile": [[0.0, 0.0], [0.05, 0.0], [0.05, 0.04], [0.13, 0.08], [0.13, 0.14], [0.0, 0.14]], "mat": "Trim"}
+ ],
+ "roof": {"walls": [-0.13, 9.8, -0.13, 9.82], "rings": [[8.22, -0.4, -0.4], [10.55, 1.63, 1.63]], "soffit_z": 8.12,
+          "pitch": 0.24, "step": 0.025, "curb": [0.14, 0.08], "hip_r": 0.05, "trim_mat": "Dial"},
+ "turret": {
+  "c": [8.06, 1.57], "r": 1.95, "clip": 1.91, "notch": [7.16, 1.57],
+  "bands": [{"z": [3.66, 3.86], "proud": 0.09, "a": [-126.37, 34.35]}, {"z": [7.3, 7.5], "proud": 0.15, "a": [-119.33, 26.83]}],
+  "cornice": [[1.94, 9.74], [2.07, 9.8], [2.12, 9.9], [2.19, 10.0], [2.25, 10.05], [1.7, 10.05]],
+  "flashing": [[2.25, 10.05], [2.27, 10.08], [2.25, 10.14], [2.05, 10.14]],
+  "dome": [[2.05, 10.14], [2.05, 10.6], [2.03, 10.8], [1.99, 11.0], [1.94, 11.2], [1.87, 11.4], [1.79, 11.6], [1.69, 11.8], [1.56, 12.0],
+           [1.39, 12.2], [1.16, 12.4], [0.87, 12.6], [0.62, 12.72], [0.46, 12.78]],
+  "cap": [[0.46, 12.78], [0.44, 12.86], [0.38, 12.92], [0.33, 13.04], [0.26, 13.14], [0.18, 13.2], [0.001, 13.2]],
+  "finial": [13.2, 14.22, 0.12],
+  "ribs": 16, "rib": [0.035, 0.02], "dome_mat": "Clay", "trim_mat": "Dial"
+ },
+ "meshy_front": {"file": "C:/Users/Lenovo/Documents/Unreal Projects/ZSurvivalGame/Saved/HouseCheck/ScholarsCornerLibrary/measure/m_front.png",
+                 "col0": 54.0, "row0": 736.1, "ppm": 50},
+ "place": {"location": [17975, 7860, 300], "yaw": 90, "hide": ["Girona_WallLantern_00028"], "nav_bounds": false},
+ "materials": {
+  "Stone": {"tex": "ashlar", "target": [0.493, 0.418, 0.319], "gain": 1.1, "ta": 0.6, "normal": 0.9, "dirt": 0.4, "streak": 0.25, "variation": 0.07},
+  "Brick": {"tex": "ashlar", "target": [0.409, 0.35, 0.268], "gain": 1.1, "ta": 0.65, "normal": 0.9, "dirt": 0.45, "streak": 0.25, "variation": 0.08},
+  "Gauged": {"tex": "ashlar", "target": [0.435, 0.371, 0.287], "gain": 1.1, "ta": 0.55, "normal": 0.7, "dirt": 0.35, "streak": 0.2, "variation": 0.05},
+  "Trim": {"tex": "ashlar", "target": [0.435, 0.371, 0.287], "gain": 1.1, "ta": 0.55, "normal": 0.7, "dirt": 0.35, "streak": 0.2, "variation": 0.05},
+  "Door": {"tex": "timber", "target": [0.079, 0.078, 0.068], "gain": 1.1, "ta": 0.8, "normal": 0.8, "dirt": 0.3, "streak": 0.2},
+  "Metal": {"tex": "slate", "target": [0.03, 0.031, 0.03], "gain": 1.0, "ta": 0.3, "normal": 0.3, "rough": 0.55, "metal": 0.2},
+  "Glass": {"glass": true, "target": [0.122, 0.164, 0.209], "gain": 1.0, "emissive": 0.02},
+  "Brass": {"tex": "plaster", "target": [0.405, 0.284, 0.161], "gain": 1.1, "ta": 0.3, "normal": 0.3, "rough": 0.4, "metal": 0.85, "dirt": 0.2},
+  "Dial": {"tex": "slate", "target": [0.25, 0.28, 0.31], "gain": 1.05, "ta": 0.3, "normal": 0.3, "rough": 0.45, "metal": 0.5, "dirt": 0.25, "streak": 0.2},
+  "Clay": {"tex": "slate", "target": [0.178, 0.206, 0.231], "gain": 1.05, "ta": 0.35, "normal": 0.4, "rough": 0.45, "metal": 0.5, "dirt": 0.3, "streak": 0.3},
+  "Roof": {"tex": "slate", "target": [0.062, 0.071, 0.081], "gain": 1.1, "ta": 0.6, "normal": 0.6, "dirt": 0.35, "streak": 0.2, "variation": 0.06},
+  "Plaster": {"tex": "plaster", "target": [0.594, 0.501, 0.392], "gain": 1.05, "ta": 0.45, "normal": 0.5, "dirt": 0.0, "streak": 0.1, "variation": 0.04, "macro": 0.15},
+  "Timber": {"tex": "timber", "target": [0.085, 0.06, 0.04], "gain": 1.1, "ta": 0.8, "normal": 0.8, "dirt": 0.3, "streak": 0.2},
+  "Bronze": {"tex": "slate", "target": [0.06, 0.054, 0.046], "gain": 1.0, "ta": 0.3, "normal": 0.4, "rough": 0.5, "metal": 0.4},
+  "Lamp": {"glass": true, "target": [0.954, 0.915, 0.722], "gain": 1.0, "emissive": 1.5, "rough": 0.3}
+ }
+}
