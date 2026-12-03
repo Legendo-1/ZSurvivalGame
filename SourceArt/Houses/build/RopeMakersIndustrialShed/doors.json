@@ -1,0 +1,13 @@
+[
+ {
+  "mesh": "SM_House_RopeMakersIndustrialShed_Door",
+  "component": "Door",
+  "location_cm": [
+   209.49999999999997,
+   -27.0,
+   2.0
+  ],
+  "yaw": -0.0,
+  "open_yaw_delta": -90.0
+ }
+]
