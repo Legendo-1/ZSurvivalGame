@@ -1,0 +1,57 @@
+[
+ {
+  "mesh": "SM_House_CoalMerchantsSteppedManor_Door",
+  "component": "Door",
+  "location_cm": [
+   854.5,
+   -1589.9999999999998,
+   54.0
+  ],
+  "yaw": -180.0,
+  "open_yaw_delta": -90.0
+ },
+ {
+  "mesh": "SM_House_CoalMerchantsSteppedManor_Door_1",
+  "component": "Door_1",
+  "location_cm": [
+   685.5,
+   -1590.0,
+   54.0
+  ],
+  "yaw": -180.0,
+  "open_yaw_delta": 90.0
+ },
+ {
+  "mesh": "SM_House_CoalMerchantsSteppedManor_Door_2",
+  "component": "Door_2",
+  "location_cm": [
+   1320.0,
+   -906.5000000000001,
+   13.0
+  ],
+  "yaw": -90.0,
+  "open_yaw_delta": -90.0
+ },
+ {
+  "mesh": "SM_House_CoalMerchantsSteppedManor_Door_3",
+  "component": "Door_3",
+  "location_cm": [
+   682.5,
+   -109.00000000000001,
+   54.0
+  ],
+  "yaw": -0.0,
+  "open_yaw_delta": -90.0
+ },
+ {
+  "mesh": "SM_House_CoalMerchantsSteppedManor_Door_4",
+  "component": "Door_4",
+  "location_cm": [
+   859.4999999999999,
+   -109.00000000000001,
+   54.0
+  ],
+  "yaw": -0.0,
+  "open_yaw_delta": 90.0
+ }
+]
