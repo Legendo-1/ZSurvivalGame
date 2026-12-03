@@ -1,0 +1,99 @@
+{
+ "folder": "BlacksmithsSteamWorkshop",
+ "type": "townhouse_forge",
+ "interior": "shell",
+ "meshy_task": "aff2ebdb-9de7-4ae6-b2bd-10dbcdd5c252",
+ "notes": "House space: x 0 = the podium's left face (Meshy-house x 0.55 at scale 8), y 0 = its front face (Meshy-house y 0.62), z 0 = the street. Stone podium 12.85 x 10.84 up to a string course at 4.92-5.20 (0.25 proud), a parapet 0.2 proud with 8 merlons a side (crenel sill 5.55, merlon top 6.08) round a paved deck at 5.25; battered blocks round all four corners (0.55 out at the foot, gone at 2.9, 0.75 along each face). On the front a flattened arch (centre x 7.565, half width 2.63, spring 2.95, rise 1.25; a 0.5 ring 0.08 proud on jamb blocks) into a forge bay 10.24 deep (dark soffit and back), a post in it. On the left side, near the back, a round-headed plank door (1.52 wide, spring 1.84) into an empty room beside the bay, and a vent grille near the front. The upper storey is NOT centred on the podium: brick box x 2.70..12.45, y 0.32..10.53, deck to the plates at 8.96-9.14, iron corner posts, 2 mid posts a side with knee braces, 3 sash windows (4 x 4) a side under gauged arches with stone sills (the left side's back window lower), framed gables front and back (tie beam, king post, queen posts, struts, knee braces, verge rafters). Slate roof with its ridge front to back: eaves (2.25, 9.25) / (12.90, 9.25), ridge (7.575, 12.25), 29.4 deg, 0.37 past the gables, bargeboards. Two brick chimneys either side of the ridge (bases 1.28 x 1.2 at y 3.70-4.90, cap at 12.25-12.40, flared round shafts to 15.2).",
+ "scale": 8.0,
+ "width": 12.85,
+ "depth": 10.84,
+ "floor": 0.02,
+ "ceiling": 9.0,
+ "deck": 5.25,
+ "podium": {
+  "t": 0.6,
+  "z1": 4.92,
+  "mat": "Stone",
+  "room": {"floor": 0.02, "ceiling": 4.95},
+  "batter": {"prof": [[0.0, 0.55], [2.9, 0.0]], "a": 0.75},
+  "bay": {
+   "xc": 7.565, "r": 2.63, "spring": 2.95, "rz": 1.25, "back": 10.24, "wall": 0.4, "mat": "Dial", "floor": "Trim",
+   "ring": {"w": 0.5, "proud": 0.08, "mat": "Trim"},
+   "post": [9.68, 5.56, 0.24, "Trim"]
+  },
+  "door": {"side": "left", "u": [2.40, 3.92], "spring": 1.84, "rec": 0.29, "leaf_t": 0.07, "mat": "Door", "iron": "Bronze",
+           "planks": 6, "straps": [0.15, 0.55], "ring": 0.5, "hinge": "left"},
+  "vents": [{"side": "left", "u": [8.2, 9.0], "z": [0.15, 0.6], "depth": 0.25}]
+ },
+ "battlement": {
+  "cornice": {"z": [4.92, 5.20], "proud": 0.25},
+  "parapet": {"proud": 0.2, "in": 0.2, "sill": 5.55},
+  "merlons": {"top": 6.08, "cap": [0.04, 0.02], "n": 8, "w": {"front": 1.0, "back": 1.0, "right": 0.85, "left": 0.85}}
+ },
+ "upper": {
+  "box": [2.70, 12.45, 0.32, 10.53],
+  "t": 0.35,
+  "corner": [0.42, 0.1],
+  "corner_top": 9.3,
+  "verge": [0.25, 0.08],
+  "arch_mat": "Gauged",
+  "walls": {
+   "front": {
+    "infill": "Brick",
+    "windows": [[1.4, 2.6, 6.64, 8.22, 4, 4], [4.275, 5.475, 6.64, 8.22, 4, 4], [7.15, 8.35, 6.64, 8.22, 4, 4]],
+    "plates": [[0.0, 9.75, 9.0, 9.3, 0.11]],
+    "rails": [[4.725, 5.025, 9.3, 12.0], [2.7, 2.95, 9.3, 10.9], [6.8, 7.05, 9.3, 10.9], [1.36, 1.56, 9.3, 10.15], [8.19, 8.39, 9.3, 10.15]],
+    "braces": [[2.95, 10.75, 4.65, 9.35], [6.8, 10.75, 5.1, 9.35], [0.42, 8.45, 0.95, 9.0], [9.33, 8.45, 8.8, 9.0]],
+    "arches": [[1.33, 2.67, 8.22, 8.54], [4.205, 5.545, 8.22, 8.54], [7.08, 8.42, 8.22, 8.54]],
+    "blocks": [[1.3, 2.7, -0.09, 0.0, 6.5, 6.64, "Trim"], [4.175, 5.575, -0.09, 0.0, 6.5, 6.64, "Trim"], [7.05, 8.45, -0.09, 0.0, 6.5, 6.64, "Trim"]]
+   },
+   "back": {"mirror": "front"},
+   "right": {
+    "infill": "Brick",
+    "posts": [[3.21, 3.61], [6.6, 7.0]],
+    "plates": [[0.0, 10.21, 8.96, 9.14, 0.1]],
+    "braces": [[0.42, 8.45, 0.9, 8.96], [3.21, 8.45, 2.73, 8.96], [3.61, 8.45, 4.09, 8.96], [6.6, 8.45, 6.12, 8.96], [7.0, 8.45, 7.48, 8.96], [9.79, 8.45, 9.31, 8.96]],
+    "windows": [[1.175, 2.435, 6.68, 8.22, 4, 4], [4.475, 5.735, 6.68, 8.22, 4, 4], [7.775, 9.035, 6.68, 8.22, 4, 4]],
+    "arches": [[1.105, 2.505, 8.22, 8.54], [4.405, 5.805, 8.22, 8.54], [7.705, 9.105, 8.22, 8.54]],
+    "blocks": [[1.075, 2.535, -0.09, 0.0, 6.54, 6.68, "Trim"], [4.375, 5.835, -0.09, 0.0, 6.54, 6.68, "Trim"], [7.675, 9.135, -0.09, 0.0, 6.54, 6.68, "Trim"]]
+   },
+   "left": {
+    "infill": "Brick",
+    "posts": [[3.21, 3.61], [6.6, 7.0]],
+    "plates": [[0.0, 10.21, 8.96, 9.14, 0.1]],
+    "braces": [[0.42, 8.45, 0.9, 8.96], [3.21, 8.45, 2.73, 8.96], [3.61, 8.45, 4.09, 8.96], [6.6, 8.45, 6.12, 8.96], [7.0, 8.45, 7.48, 8.96], [9.79, 8.45, 9.31, 8.96]],
+    "windows": [[1.175, 2.435, 6.0, 7.54, 3, 4], [4.475, 5.735, 6.68, 8.22, 4, 4], [7.775, 9.035, 6.68, 8.22, 4, 4]],
+    "arches": [[1.105, 2.505, 7.54, 7.86], [4.405, 5.805, 8.22, 8.54], [7.705, 9.105, 8.22, 8.54]],
+    "blocks": [[1.075, 2.535, -0.09, 0.0, 5.86, 6.0, "Trim"], [4.375, 5.835, -0.09, 0.0, 6.54, 6.68, "Trim"], [7.675, 9.135, -0.09, 0.0, 6.54, 6.68, "Trim"]]
+   }
+  }
+ },
+ "window_style": {"frame": "Metal", "rec": 0.18, "depth": 0.06, "fw": 0.07, "reveal": "Brick"},
+ "roof": {"mat": "Roof", "overhang": 0.37, "thick": 0.15, "pitch": 0.26, "step": 0.03, "ridge_cap": [0.08, 0.06], "barge": [0.04, 0.08, 0.12],
+          "profile": [[2.25, 9.25], [7.575, 12.25], [12.9, 9.25]]},
+ "chimneys": [
+  {"x": [5.71, 6.99], "y": [3.7, 4.9], "z0": 10.9, "top": 12.25, "cap": [0.15, 0.06], "mat": "Clay", "flue": "Metal", "flue_r": 0.52,
+   "shaft": [[0.47, 12.4], [0.43, 14.25], [0.48, 14.5], [0.63, 14.85], [0.69, 15.05], [0.69, 15.2]]},
+  {"x": [8.16, 9.44], "y": [3.7, 4.9], "z0": 10.9, "top": 12.25, "cap": [0.15, 0.06], "mat": "Clay", "flue": "Metal", "flue_r": 0.52,
+   "shaft": [[0.47, 12.4], [0.43, 14.25], [0.48, 14.5], [0.63, 14.85], [0.69, 15.05], [0.69, 15.2]]}
+ ],
+ "meshy_front": {"file": "C:/Users/Lenovo/Documents/Unreal Projects/ZSurvivalGame/Saved/HouseCheck/BlacksmithsSteamWorkshop/measure/m_front.png", "col0": 52.5, "row0": 785.8, "ppm": 50},
+ "place": {"location": [28200, 2000, 1300], "yaw": 90, "delete": [], "hide": [], "nav_bounds": false},
+ "materials": {
+  "Stone": {"tex": "ashlar", "target": [0.272, 0.264, 0.229], "gain": 1.1, "ta": 0.7, "normal": 0.8, "dirt": 0.5, "streak": 0.3, "variation": 0.1},
+  "Brick": {"tex": "brick", "target": [0.257, 0.108, 0.059], "gain": 1.1, "ta": 0.7, "normal": 0.8, "dirt": 0.4, "streak": 0.2, "variation": 0.08},
+  "Gauged": {"tex": "brick", "target": [0.29, 0.13, 0.075], "gain": 1.1, "ta": 0.6, "normal": 0.7, "dirt": 0.3, "variation": 0.08},
+  "Trim": {"tex": "ashlar", "target": [0.295, 0.287, 0.251], "gain": 1.1, "ta": 0.6, "normal": 0.7, "dirt": 0.4, "streak": 0.2, "variation": 0.06},
+  "Door": {"tex": "timber", "target": [0.042, 0.045, 0.049], "gain": 1.1, "ta": 0.8, "normal": 0.8, "dirt": 0.3},
+  "Metal": {"tex": "slate", "target": [0.03, 0.034, 0.038], "gain": 1.0, "ta": 0.3, "normal": 0.4, "rough": 0.5, "metal": 0.4},
+  "Glass": {"glass": true, "target": [0.027, 0.035, 0.043], "gain": 1.0, "emissive": 0.0},
+  "Brass": {"tex": "plaster", "target": [0.42, 0.3, 0.13], "gain": 1.1, "ta": 0.3, "normal": 0.3, "rough": 0.45, "metal": 0.85, "dirt": 0.3},
+  "Dial": {"tex": "ashlar", "target": [0.063, 0.066, 0.068], "gain": 1.1, "ta": 0.6, "normal": 0.7, "dirt": 0.5, "streak": 0.3},
+  "Clay": {"tex": "brick", "target": [0.244, 0.106, 0.059], "gain": 1.1, "ta": 0.7, "normal": 0.8, "dirt": 0.4, "streak": 0.3, "variation": 0.08},
+  "Roof": {"tex": "slate", "target": [0.047, 0.046, 0.049], "gain": 1.1, "ta": 0.5, "normal": 0.5, "rough": 0.6, "dirt": 0.3, "streak": 0.3},
+  "Plaster": {"tex": "plaster", "target": [0.647, 0.587, 0.472], "gain": 1.05, "ta": 0.45, "normal": 0.5, "dirt": 0.0, "streak": 0.1, "variation": 0.04, "macro": 0.15},
+  "Timber": {"tex": "slate", "target": [0.049, 0.054, 0.058], "gain": 1.0, "ta": 0.3, "normal": 0.4, "rough": 0.5, "metal": 0.4},
+  "Bronze": {"tex": "slate", "target": [0.022, 0.023, 0.026], "gain": 1.0, "ta": 0.3, "normal": 0.4, "rough": 0.5, "metal": 0.4},
+  "Lamp": {"glass": true, "target": [0.954, 0.915, 0.722], "gain": 1.0, "emissive": 1.5, "rough": 0.3}
+ }
+}

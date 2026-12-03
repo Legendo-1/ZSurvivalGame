@@ -1,0 +1,13 @@
+[
+ {
+  "mesh": "SM_House_BlacksmithsSteamWorkshop_Door",
+  "component": "Door",
+  "location_cm": [
+   36.000000000000014,
+   -843.5,
+   0.5
+  ],
+  "yaw": 90.0,
+  "open_yaw_delta": -90.0
+ }
+]
