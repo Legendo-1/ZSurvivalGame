@@ -1,0 +1,24 @@
+[
+ {
+  "mesh": "SM_House_TannersTiledTenement_Door",
+  "component": "Door",
+  "location_cm": [
+   217.49999999999997,
+   -280.0,
+   2.0
+  ],
+  "yaw": -0.0,
+  "open_yaw_delta": -90.0
+ },
+ {
+  "mesh": "SM_House_TannersTiledTenement_Door_1",
+  "component": "Door_1",
+  "location_cm": [
+   950.4999999999999,
+   -173.0,
+   2.0
+  ],
+  "yaw": -0.0,
+  "open_yaw_delta": 90.0
+ }
+]
