@@ -1,0 +1,24 @@
+[
+ {
+  "mesh": "SM_House_BankVaultGuardhouse_Door",
+  "component": "Door",
+  "location_cm": [
+   351.49999999999994,
+   -32.0,
+   2.0
+  ],
+  "yaw": -0.0,
+  "open_yaw_delta": -90.0
+ },
+ {
+  "mesh": "SM_House_BankVaultGuardhouse_Door_1",
+  "component": "Door_1",
+  "location_cm": [
+   598.5,
+   -32.0,
+   2.0
+  ],
+  "yaw": -0.0,
+  "open_yaw_delta": 90.0
+ }
+]
