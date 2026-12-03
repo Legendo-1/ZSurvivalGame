@@ -1087,6 +1087,35 @@ def plank_leaf(B, w, h, mat, iron, t=0.06, planks=5, straps=(0.2, 0.8), strap_h=
                iron if ring_mat is None else ring_mat, sides=6, closed=True, var=var)
 
 
+def braced_leaf(B, w, h, mat, iron, t=0.08, planks=8, frame=0.14, brace=0.16, diag="/", handle="r", hangers=(0.30, 0.30), hang_h=0.32,
+                frame_mat=None, var=0.5):
+    """Sliding barn-door leaf in leaf space (x 0..w, y 0..t, z 0..h, its face on y = 0 towards -y): vertical planks
+    with shallow joints, a frame of stiles and rails 2.5 cm proud, one diagonal brace ("/" bottom-left to top-right,
+    "\\" top-left to bottom-right) between the rails, a ring pull on the `handle` side ("l"/"r") at mid height, and
+    two iron hanger straps (`hangers` in from each end) running `hang_h` up past the top into the track. (House #26.)"""
+    fm = frame_mat or mat
+    block(B, 0.0, w, 0.0, t, 0.0, h, mat, var=var)
+    for k in range(1, planks):
+        x = w * k / planks
+        block(B, x - 0.006, x + 0.006, -0.003, 0.0, frame, h - frame, mat, faces="xXy", var=var)
+    p = -0.025
+    block(B, 0.0, frame, p, 0.0, 0.0, h, fm, faces="xXyzZ", var=var)
+    block(B, w - frame, w, p, 0.0, 0.0, h, fm, faces="xXyzZ", var=var)
+    block(B, frame, w - frame, p, 0.0, 0.0, frame, fm, faces="yzZ", var=var)
+    block(B, frame, w - frame, p, 0.0, h - frame, h, fm, faces="yzZ", var=var)
+    a, b = ((frame, frame + 0.02), (w - frame, h - frame - 0.02)) if diag == "/" else ((frame, h - frame - 0.02), (w - frame, frame + 0.02))
+    gk.bar(B, fm, a, b, brace, 0.0, p + 0.002, var=var)
+    xr = w - frame - 0.10 if handle == "r" else frame + 0.10
+    zr = h * 0.48
+    block(B, xr - 0.045, xr + 0.045, p - 0.012, p, zr - 0.03, zr + 0.11, iron, faces="xXyzZ", var=var)
+    B.tube([(xr + 0.07 * math.sin(q), p - 0.03, zr - 0.07 * math.cos(q)) for q in np.linspace(0, 2 * math.pi, 13)], 0.012, iron,
+           sides=6, closed=True, var=var)
+    for x in (hangers[0], w - hangers[1]):
+        block(B, x - 0.04, x + 0.04, p - 0.015, p, h - 0.45, h + hang_h, iron, faces="xXyzZ", var=var)
+        for zb in (h - 0.35, h - 0.12):
+            block(B, x - 0.014, x + 0.014, p - 0.027, p - 0.015, zb - 0.014, zb + 0.014, iron, faces="xXyzZ", var=var)
+
+
 def hoist_crane(B, xc, y_wall, y_tip, z_beam, beam_h, foot, wheel_r, block_c, block_r, hook_z, iron, rope, var=0.5):
     """A gable hoist (house coordinates; the gable faces -y on the plane y = y_wall): a square iron beam (top at z_beam,
     beam_h deep, 12 cm wide) out of the gable towards -y, two cheek plates carrying a pulley wheel of radius wheel_r on
@@ -1660,3 +1689,160 @@ def flower_box(B, x0, x1, z0, out, h, box_mat, leaf_mat, flower_mat, y=0.0, seed
         fr = 0.03
         B.lathe([[(0.001, fz - fr * 0.4), (fr, fz), (0.001, fz + fr * 0.5)]], flower_mat, segs=5, center=(fx, fy, 0.0),
                 smooth=False, var=var)
+
+
+# ---------------------------------------------------------------------------------------------
+# House #29 (DocksideTollhouse): plan polygons (bands round an octagonal tower), roofs of plane facets with ribs
+# (a polygonal cone, a hipped roof), a lantern hanging from a wall bracket
+# ---------------------------------------------------------------------------------------------
+def poly_offset(plan, d):
+    """The closed plan polygon [(x, y), ...] (anticlockwise seen from above: outside on the right of each edge)
+    moved out by d (negative = in): every edge shifted along its outward normal, corners where neighbours meet."""
+    P = [np.asarray(p, dtype=np.float64) for p in plan]
+    n = len(P)
+    lines = []
+    for k in range(n):
+        e = P[(k + 1) % n] - P[k]
+        e = e / np.linalg.norm(e)
+        lines.append((P[k] + np.array([e[1], -e[0]]) * d, e))
+    out = []
+    for k in range(n):
+        (p0, e0), (p1, e1) = lines[k - 1], lines[k]
+        M = np.array([e0, -e1]).T
+        if abs(np.linalg.det(M)) < 1e-9:
+            out.append((float(p1[0]), float(p1[1])))
+            continue
+        s, _ = np.linalg.solve(M, p1 - p0)
+        q = p0 + s * e0
+        out.append((float(q[0]), float(q[1])))
+    return out
+
+
+def poly_band(B, plan, z0, z1, mat, out, top_in=None, bot_in=None, breaks=(), var=0.5):
+    """A band round the plan polygon (a plinth, a string course, a cornice; house coordinates): its outer face on the
+    polygon moved out by `out`, from z0 to z1; a top at z1 from there in to the polygon moved out by top_in, a bottom
+    at z0 in to bot_in (None: left out). breaks [(k, u0, u1), ...]: the band is left out along edge k (plan[k] ->
+    plan[k + 1]) from u0 to u1 (metres from plan[k] along the edge), with end faces back to top_in (or the polygon)."""
+    n = len(plan)
+    O = poly_offset(plan, out)
+    rings = [(z1, top_in, (0, 0, 1)), (z0, bot_in, (0, 0, -1))]
+    inner = {d: poly_offset(plan, d) for _, d, _ in rings if d is not None}
+    for k in range(n):
+        j = (k + 1) % n
+        a, b = np.asarray(plan[k], dtype=np.float64), np.asarray(plan[j], dtype=np.float64)
+        e = (b - a) / np.linalg.norm(b - a)
+        no = np.array([e[1], -e[0]])
+        uo0, uo1 = float(np.dot(np.asarray(O[k]) - a, e)), float(np.dot(np.asarray(O[j]) - a, e))
+        cuts = sorted((u0, u1) for kk, u0, u1 in breaks if kk == k)
+        keep, start = [], uo0
+        for u0, u1 in cuts:
+            keep.append((start, u0))
+            start = u1
+        keep.append((start, uo1))
+
+        def at(u, d):
+            return a + e * u + no * d
+        for ua, ub in keep:
+            if ub - ua < 1e-6:
+                continue
+            pa, pb = at(ua, out), at(ub, out)
+            rect(B, (pa[0], pa[1], z0), (pb[0], pb[1], z0), (pb[0], pb[1], z1), (pa[0], pa[1], z1), mat, (no[0], no[1], 0.0), var)
+            for z, din, want in rings:
+                if din is None:
+                    continue
+                ia = np.asarray(inner[din][k]) if abs(ua - uo0) < 1e-9 else at(ua, din)
+                ib = np.asarray(inner[din][j]) if abs(ub - uo1) < 1e-9 else at(ub, din)
+                rect(B, (pa[0], pa[1], z), (pb[0], pb[1], z), (ib[0], ib[1], z), (ia[0], ia[1], z), mat, want, var)
+        for u0, u1 in cuts:
+            for u, s in ((u0, 1.0), (u1, -1.0)):
+                p, q = at(u, out), at(u, top_in if top_in is not None else 0.0)
+                rect(B, (p[0], p[1], z0), (q[0], q[1], z0), (q[0], q[1], z1), (p[0], p[1], z1), mat, (e[0] * s, e[1] * s, 0.0), var)
+
+
+def rib_box(B, p0, p1, w, h, up, mat, sink=0.0, var=0.5):
+    """A straight rib (a standing seam, a hip roll, a batten) from p0 to p1 (house coordinates): w wide, standing h
+    on the side `up`, sunk `sink` below the line p0 -> p1."""
+    p0, p1 = np.asarray(p0, dtype=np.float64), np.asarray(p1, dtype=np.float64)
+    d = (p1 - p0) / np.linalg.norm(p1 - p0)
+    s = np.cross(d, np.asarray(up, dtype=np.float64))
+    s = s / np.linalg.norm(s)
+    u = np.cross(s, d)
+    c = [p + s * sx * w / 2 + u * (uz - sink) for p in (p0, p1) for sx, uz in ((-1, 0.0), (1, 0.0), (1, h), (-1, h))]
+    mid = p0 + u * (h / 2 - sink)
+    for i in range(4):
+        j = (i + 1) % 4
+        rect(B, tuple(c[i]), tuple(c[j]), tuple(c[4 + j]), tuple(c[4 + i]), mat, tuple((c[i] + c[j]) / 2 - mid), var)
+    rect(B, *(tuple(c[i]) for i in range(4)), mat, tuple(-d), var)
+    rect(B, *(tuple(c[4 + i]) for i in range(4)), mat, tuple(d), var)
+
+
+def facet_roof(B, eave, top, z_e, z_t, mat, rib_mat=None, ribs=0, rib=(0.08, 0.05), wall=None, soffit_z=None, fascia=None,
+               skip=(), var=0.5):
+    """A roof of plane facets (house coordinates): a hipped roof, a pyramid, a polygonal cone. Facet k runs from the
+    eave edge eave[k] -> eave[k + 1] at z_e up to top[k] -> top[k + 1] at z_t (two equal top points: a triangle; all
+    equal: an apex). ribs: ribs per facet, one up each hip and ribs - 1 between, each from the eave to the matching
+    point of the top edge; `rib` [w, h] in rib_mat. wall (the walls' outer polygon) with soffit_z: a fascia from the
+    eave down to soffit_z (in `fascia`, default mat) and a soffit from there in to the walls. Facets in `skip` (one
+    buried in a taller wall) get no ribs, fascia or soffit. Returns the collision hull's points."""
+    n = len(eave)
+    E = [np.array([x, y, z_e], dtype=np.float64) for x, y in eave]
+    T = [np.array([x, y, z_t], dtype=np.float64) for x, y in top]
+    for k in range(n):
+        j = (k + 1) % n
+        a, b, c, d = E[k], E[j], T[j], T[k]
+        nrm = np.cross(b - a, (c + d) / 2 - a)
+        nrm = nrm / np.linalg.norm(nrm) * (1 if nrm[2] > 0 else -1)
+        if np.linalg.norm(c - d) < 1e-6:
+            B.fan([tuple(a), tuple(b), tuple(c)], mat, tuple(nrm), var=var)
+        else:
+            rect(B, tuple(a), tuple(b), tuple(c), tuple(d), mat, tuple(nrm), var)
+        if k in skip:
+            continue
+        w, h = rib
+        for i in range(ribs):
+            f = i / ribs
+            p0, p1 = a + (b - a) * f, d + (c - d) * f
+            if np.linalg.norm(p1 - p0) > 1e-6:
+                rib_box(B, p0, p1, w, h, (0.0, 0.0, 1.0) if i == 0 else nrm, rib_mat or mat, sink=h * 0.3, var=var)
+    hull = [tuple(p) for p in T]
+    if wall is not None and soffit_z is not None:
+        W = [np.array([x, y, soffit_z], dtype=np.float64) for x, y in wall]
+        for k in range(n):
+            if k in skip:
+                continue
+            j = (k + 1) % n
+            a, b = E[k], E[j]
+            la, lb = np.array([a[0], a[1], soffit_z]), np.array([b[0], b[1], soffit_z])
+            rect(B, tuple(la), tuple(lb), tuple(b), tuple(a), fascia or mat, (b[1] - a[1], -(b[0] - a[0]), 0.0), var)
+            rect(B, tuple(la), tuple(lb), tuple(W[j]), tuple(W[k]), mat, (0, 0, -1), var)
+        hull += [(p[0], p[1], soffit_z) for p in E]
+    else:
+        hull += [tuple(p) for p in E]
+    return hull
+
+
+def hanging_lantern(B, cx, y_wall, z_arm, out, iron, glass, var=0.5):
+    """A lantern hanging from a wrought-iron wall bracket (wall coordinates, the wall facing -y at y_wall): a wall
+    plate, a square arm `out` long at z_arm, a curved stay under it from the plate, a scroll in the corner, and a
+    six-sided lantern hung on a rod near the arm's end: a pyramid cap over a rim, a flared glazed body with iron
+    corner posts, a tapered foot; its foot about 1.1 m under the arm."""
+    block(B, cx - 0.06, cx + 0.06, y_wall - 0.04, y_wall, z_arm - 0.75, z_arm + 0.12, iron, faces="xXyzZ", var=var)
+    block(B, cx - 0.025, cx + 0.025, y_wall - out - 0.04, y_wall - 0.04, z_arm - 0.025, z_arm + 0.025, iron, faces="xXyzZ", var=var)
+    reach = out * 0.75
+    q = np.radians(np.linspace(0.0, 90.0, 10))
+    B.tube([(cx, y_wall - 0.04 - reach * (1 - math.cos(a)), z_arm - 0.65 + 0.65 * math.sin(a)) for a in q], 0.018, iron, sides=6, var=var)
+    r = 0.09
+    B.tube([(cx, y_wall - 0.04 - r * 1.2 + r * math.cos(a), z_arm - 0.03 - r * 1.2 + r * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 12, endpoint=False)],
+           0.012, iron, sides=5, closed=True, var=var)
+    yc = y_wall - out + 0.08
+    zb = z_arm - 1.1
+    block(B, cx - 0.012, cx + 0.012, yc - 0.012, yc + 0.012, zb + 0.86, z_arm - 0.025, iron, faces="xXyYz", var=var)
+    c = (cx, yc, zb)
+    B.lathe([[(0.001, 0.0), (0.05, 0.06), (0.11, 0.16), (0.12, 0.22)]], iron, segs=6, center=c, smooth=False, var=var)
+    B.lathe([[(0.12, 0.22), (0.15, 0.66)]], glass, segs=6, center=c, smooth=False, var=var)
+    B.lathe([[(0.15, 0.66), (0.19, 0.68), (0.19, 0.73), (0.15, 0.75), (0.05, 0.84), (0.03, 0.88), (0.001, 0.88)]], iron, segs=6,
+            center=c, smooth=False, var=var)
+    for k in range(6):
+        a = math.radians(60.0 * k)
+        e = np.array([math.cos(a), math.sin(a), 0.0])
+        B.tube([np.array(c) + e * 0.125 + (0, 0, 0.22), np.array(c) + e * 0.155 + (0, 0, 0.66)], 0.012, iron, sides=5, var=var)

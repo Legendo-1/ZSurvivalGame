@@ -3,7 +3,7 @@
 Run through SourceArt/Houses/tools/ue_house.py (it sets HOUSE_NAME). Reads SourceArt/Houses/specs/<Folder>.json,
 section "materials": one entry per FBX slot (house_kit.MATERIALS), e.g.
   "Brick": {"tex": "brick", "target": [0.082, 0.041, 0.027], "gain": 1.25, "ta": 0.9, "normal": 1.0}
-  tex       the CC0 set (/Game/CityArt/Textures/CC0/T_Gothic_<tex>_CC0_*): ashlar brick cobble plaster slate timber
+  tex       the CC0 set (/Game/CityArt/Textures/CC0/T_Gothic_<tex>_CC0_*): ashlar brick cobble plaster slate timber rooftile
   target    the surface's mean linear base colour measured on the Meshy model (tools/color_match.py)
   gain      a correction found by comparing SCS_BASE_COLOR captures with the Meshy picture (weathering darkens a
             surface; the gain makes up for it), one number or [r, g, b]. AlbedoTint = target * gain / (texture mean)
@@ -29,7 +29,8 @@ TEX = "/Game/CityArt/Textures/CC0/T_Gothic_{}_CC0_{}"
 # again: Unreal exports these sRGB textures as 16-bit PNGs that hold LINEAR values (take the raw mean), but plaster
 # as an 8-bit TGA holding sRGB values (decode it first). Checked against SCS_BASE_COLOR captures of house #1.
 TEX_MEAN = {"brick": (0.5094, 0.3878, 0.3123), "plaster": (0.59, 0.4442, 0.2933), "cobble": (0.4216, 0.387, 0.3447),
-            "timber": (0.3132, 0.2644, 0.2302), "slate": (0.4428, 0.4331, 0.4071), "ashlar": (0.5766, 0.4692, 0.372)}
+            "timber": (0.3132, 0.2644, 0.2302), "slate": (0.4428, 0.4331, 0.4071), "ashlar": (0.5766, 0.4692, 0.372),
+            "rooftile": (0.3778, 0.1191, 0.0624)}  # rooftile (house #27): ambientCG RoofingTiles012A, sRGB-decoded mean of its 8-bit colour PNG
 PARAMS = {"ta": "TextureAmount", "normal": "NormalStrength", "rough": "RoughnessScale", "metal": "Metallic", "dirt": "DirtAmount",
           "streak": "StreakAmount", "variation": "VariationAmount", "macro": "MacroAmount", "tiling": "Tiling"}
 

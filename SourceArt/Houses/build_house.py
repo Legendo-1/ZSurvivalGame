@@ -214,10 +214,11 @@ def build_townhouse_flat(spec):
 # zones at their own depths (a recessed rusticated ground floor), swept mouldings, architrave windows with sills,
 # brackets and hoods, a grand double door, wall lanterns and an empty shell inside (spec "interior": "shell")
 # ---------------------------------------------------------------------------------------------
-def separate_leaf(E, hinge_x, left, w, h, y_front, z0, t, make, seed):
+def separate_leaf(E, hinge_x, left, w, h, y_front, z0, t, make, seed, slide=None):
     """One closed door leaf as its own mesh (DOORS), in hinge space: origin on the hinge axis at the foot, the leaf
     along +x (left hinge) or -x (right hinge), its thickness t on -y, so that it fills y_front..y_front + t when
-    closed. make(B) builds the leaf in leaf space (x 0..w, y 0..t, z 0..h)."""
+    closed. make(B) builds the leaf in leaf space (x 0..w, y 0..t, z 0..h). slide (house #26): a sliding leaf; the
+    distance (m, signed along the wall's x) it moves to open, written to doors.json instead of a yaw."""
     hinge = (hinge_x, y_front + t, z0)
     shift = gk.translate(0.0 if left else -w, -t, 0.0)
     D, P = hk.Builder(hk.MATERIALS, seed=seed), hk.Builder(hk.MATERIALS, seed=seed)
@@ -229,6 +230,8 @@ def separate_leaf(E, hinge_x, left, w, h, y_front, z0, t, make, seed):
     m = E.stack[-1]
     DOORS.append({"builder": D, "preview": P, "hull": hk.box_pts(0.0 if left else -w, w if left else 0.0, -t, 0.0, 0.0, h),
                   "hinge": xf(E, [hinge])[0], "facade_yaw": math.degrees(math.atan2(m[1, 0], m[0, 0])), "left": left})
+    if slide is not None:
+        DOORS[-1]["slide"] = slide
 
 
 def gable_outline(spec):
@@ -811,6 +814,7 @@ def mansard_roof(E, spec, prof, hulls):
     W, D = spec["width"], spec["depth"]
     rf = spec["roof"]
     X0, X1, th = -rf["overhang"], W + rf["overhang"], rf["thick"]
+    X0, X1 = -rf.get("over_lo", -X0), W + rf.get("over_hi", X1 - W)     # house #27: an overhang per end (optional)
     mat = rf["mat"]
     pts = list(prof)
     for yc in (0.0, D):                                         # split the line at the walls
@@ -3186,6 +3190,12 @@ def keep_oriel(E, spec, hulls):
             holes = [(ew + j * (lw + mw), ew + j * (lw + mw) + lw, g0, g1) for j in range(n)]
         hk.flat_face(E, 0.0, L, zb, zt, mat, holes=holes)
         hk.flat_face(E, 0.0, L, zb, c1, mat, y=0.10, inward=True)    # the dark backing behind the glass
+        if o.get("square"):                      # house #28: square-headed lights, panes per face [cols, rows]
+            for a, b, _, _ in holes:
+                hk.reveal(E, (a, b, g0, g1), 0.0, 0.03, mat)
+                pc, pr = o["panes_face"][k]
+                hk.sash_window(E, a, b, g0, g1, "Metal", "Glass", pc, pr, y=0.03, depth=0.05, fw=0.05, bar=0.022, meeting=False)
+            holes = []
         for a, b, _, _ in holes:
             r = (b - a) / 2
             zs = g1 - r
@@ -3206,12 +3216,23 @@ def keep_oriel(E, spec, hulls):
             for x_a, x_b, z_a, z_b in ((a, b, p0 + 0.08, p0 + 0.13), (a, b, p1 - 0.13, p1 - 0.08), (a, a + 0.05, p0 + 0.08, p1 - 0.08),
                                        (b - 0.05, b, p0 + 0.08, p1 - 0.08)):
                 hk.block(E, x_a, x_b, -0.035, 0.0, z_a, z_b, mat, faces="xXyzZ")
-            hk.lattice_bars(E, a + 0.05, b - 0.05, p0 + 0.13, p1 - 0.13, o["lattice"], 0.02, 0.0, -0.02, mat)
+            if o["lattice"]:                     # house #28: 0 = plain framed plates, no lattice
+                hk.lattice_bars(E, a + 0.05, b - 0.05, p0 + 0.13, p1 - 0.13, o["lattice"], 0.02, 0.0, -0.02, mat)
         for x in ((0.0,) if k > 0 else ()) + ((L,) if k < len(P) - 2 else ()):
             hk.block(E, x - 0.05, x + 0.05, -0.05, 0.02, zb + 0.06, c0, mat, faces="xXyzZ")              # colonettes
         E.pop()
     # floor plate under the bay and the soffit under the cornice's eave
     E.fan([(x, y, zb - 0.08) for x, y in P], mat, (0, 0, -1))
+    tp = o.get("taper")                          # house #28: a tapered iron underside {z, k [along, out]} down to a
+    if tp:                                       # smaller copy of the plan instead of brackets
+        xm = (P[0][0] + P[-1][0]) / 2
+        Q = [(xm + (x - xm) * tp["k"][0], y * tp["k"][1]) for x, y in P]
+        for k in range(len(P) - 1):
+            (xa, ya), (xb, yb) = P[k], P[k + 1]
+            hk.rect(E, (xa, ya, zb - 0.08), (xb, yb, zb - 0.08), (Q[k + 1][0], Q[k + 1][1], tp["z"]), (Q[k][0], Q[k][1], tp["z"]), mat,
+                    (yb - ya, -(xb - xa), -0.4))
+        E.fan([(x, y, tp["z"]) for x, y in Q], mat, (0, 0, -1))
+        hulls.append([(x, y, zb - 0.08) for x, y in P] + [(x, y, tp["z"]) for x, y in Q])
     eave = [tuple(p) for p in obs_offset(P, co, closed=False)]
     eave[0] = (eave[0][0], 0.0)
     eave[-1] = (eave[-1][0], 0.0)
@@ -6257,6 +6278,590 @@ def shots_sawtooth(spec):
             ("back", (W / 2 - 6.0, D + 24.0, 9.0), (W / 2, D / 2, 5.0), 40, 1300, 1300)]
 
 
+# ---------------------------------------------------------------------------------------------
+# townhouse_barn (house #26, CooperageBarrelStorehouse): a plain ashlar barn (house space x 0..W, y 0..D) under one
+# slate gable roof whose ridge runs along x, the gables on the sides. A riveted iron frame: L-shaped corner posts
+# (one plate on each face) with triangular gussets at their feet, bands round the walls; small windows in plain stone
+# surrounds, barred vents; two plank leaves on a track over a wide doorway (sliding, separate leaves, built closed);
+# a raised clerestory (monitor) along the ridge with louvre panels front and back, plank-clad gable ends and its own
+# slate roof. One empty room inside under a flat ceiling.
+# ---------------------------------------------------------------------------------------------
+def barn_verge(E, X, prof, th, side, bg):
+    """Bargeboards along a roof's verge at house x = X: a board on the verge edge face under each slope (barge = {w, t,
+    mat}); side "left" faces -x, "right" faces +x."""
+    m = gk.wall_frame((X, 100.0), (X, -100.0))[0] if side == "left" else gk.wall_frame((X, -100.0), (X, 100.0))[0]
+    E.push(m)
+    for (ya, za), (yb, zb) in zip(prof, prof[1:]):
+        ua, ub = (100.0 - ya, 100.0 - yb) if side == "left" else (ya + 100.0, yb + 100.0)
+        off = bg["w"] / 2 - 0.02
+        gk.bar(E, bg["mat"], (ua, za - off), (ub, zb - off), bg["w"], 0.0, -bg["t"])
+    E.pop()
+
+
+def barn_rivets(E, x0, x1, z0, z1, y, mat, pitch, along):
+    """A row of square rivet heads on an iron plate's face at the plane y (wall coordinates): along "x" at the middle
+    height of z0..z1, or along "z" up the middle of x0..x1."""
+    s = 0.025
+    if along == "x":
+        n = max(1, int((x1 - x0) // pitch))
+        zc = (z0 + z1) / 2
+        for k in range(n):
+            xc = x0 + (x1 - x0) * (k + 0.5) / n
+            hk.block(E, xc - s, xc + s, y - 0.02, y, zc - s, zc + s, mat, faces="xXyzZ")
+    else:
+        n = max(1, int((z1 - z0) // pitch))
+        xc = (x0 + x1) / 2
+        for k in range(n):
+            zc = z0 + (z1 - z0) * (k + 0.5) / n
+            hk.block(E, xc - s, xc + s, y - 0.02, y, zc - s, zc + s, mat, faces="xXyzZ")
+
+
+def barn_window(E, I, w, t, kind, st):
+    """A small window or a barred vent in a wall face (wall coordinates): a flat stone surround `fw` wide standing
+    `proud`, reveals; a window gets two-sided dark glass at `rec` (the core and inner face are cut), a vent a dark back
+    plate at `rec` and flat iron bars in front of it (the wall stays whole behind)."""
+    x0, x1, z0, z1 = w
+    fw, pr, rec, mat = st["fw"], st["proud"], st["rec"], st["mat"]
+    for a, b, c, d in ((x0 - fw, x1 + fw, z0 - fw, z0), (x0 - fw, x1 + fw, z1, z1 + fw), (x0 - fw, x0, z0, z1), (x1, x1 + fw, z0, z1)):
+        hk.block(E, a, b, -pr, 0.0, c, d, mat, faces="xXyzZ")
+    hk.reveal(E, w, 0.0, rec, mat)
+    if kind == "window":
+        for yy, want in ((rec - 0.001, (0, -1, 0)), (rec + 0.001, (0, 1, 0))):
+            hk.rect(E, (x0, yy, z0), (x1, yy, z0), (x1, yy, z1), (x0, yy, z1), "Glass", want)
+        hk.reveal(I, w, rec, t, "Plaster")
+    else:
+        hk.rect(E, (x0, rec, z0), (x1, rec, z0), (x1, rec, z1), (x0, rec, z1), st["back"], (0, -1, 0))
+        n, bw = st["bars"], st["bar"]
+        for k in range(n):
+            xc = x0 + (x1 - x0) * (k + 0.5) / n
+            hk.block(E, xc - bw / 2, xc + bw / 2, 0.02, 0.05, z0, z1, st["iron"], faces="xXy")
+
+
+def barn_monitor(E, spec, hulls):
+    """The clerestory along the ridge: louvred long faces front and back (posts = the face, louvre panels with a
+    middle stile, a sill), plank-clad gable ends with battens from the main roof up, its own slate gable roof with a
+    ridge cap and bargeboards."""
+    mo = spec["monitor"]
+    rf = spec["roof"]
+    prof = sorted(tuple(p) for p in rf["profile"])
+    xl, xr = mo["x"]
+    yf, yb = mo["y"]
+    t, z0 = mo["t"], mo["z0"]
+    mr = mo["roof"]
+    mprof = sorted(tuple(p) for p in mr["profile"])
+    mth = mr["thick"]
+
+    def under(y):
+        return roof_z(mprof, y) - mth
+    lv = mo["louvre"]
+    for front in (True, False):
+        m, L = gk.wall_frame((xl, yf), (xr, yf)) if front else gk.wall_frame((xr, yb), (xl, yb))
+        ztop = under(yf if front else yb)
+        posts = [[a - xl, b - xl] for a, b in mo["posts"]] if front else [[L - (b - xl), L - (a - xl)] for a, b in mo["posts"]]
+        posts.sort()
+        panels = [(b, c, lv["z"][0], lv["z"][1]) for (_, b), (c, _) in zip(posts, posts[1:])]
+        E.push(m)
+        hk.flat_face(E, 0.0, L, z0, ztop, mo["mat"], holes=panels, cell=0.8)
+        hk.flat_face(E, 0.0, L, z0, ztop, mo["inner"], y=t, inward=True)
+        hk.rect(E, (0.0, 0.0, ztop), (L, 0.0, ztop), (L, t, ztop), (0.0, t, ztop), mo["mat"], (0, 0, 1))
+        for p0, p1, pz0, pz1 in panels:
+            hk.louvres(E, p0, p1, pz0, pz1, lv["mat"], lv["mat"], depth=lv["rec"], pitch=lv["pitch"])
+            xc = (p0 + p1) / 2
+            hk.block(E, xc - lv["stile"] / 2, xc + lv["stile"] / 2, -0.01, lv["rec"], pz0, pz1, mo["mat"], faces="xXy")
+        sl = mo["sill"]
+        hk.block(E, -0.03, L + 0.03, -sl["proud"], 0.0, sl["z"][0], sl["z"][1], mo["mat"], faces="xXyzZ")
+        E.pop()
+    # gable ends: plank cladding from z0 up under the monitor roof, battens from the main roof's slates up
+    D = yb - yf
+    for left in (True, False):
+        m, L = gk.wall_frame((xl, yb), (xl, yf)) if left else gk.wall_frame((xr, yf), (xr, yb))
+
+        def hy(u, left=left):
+            return yb - u if left else yf + u
+        us = sorted({0.0, L} | {(yb - p[0]) if left else (p[0] - yf) for p in mprof if yf < p[0] < yb})
+        outline = [(u, under(hy(u))) for u in us]
+        E.push(m)
+        hk.outline_face(E, outline, z0, mo["planks"]["mat"])
+        hk.outline_face(E, [(u, z - 0.01) for u, z in outline], z0, mo["inner"], y=t, inward=True)
+        pb = mo["planks"]
+        n = int(L // pb["pitch"])
+        for k in range(1, n + 1):
+            u = L * k / (n + 1)
+            zb = roof_z(prof, hy(u)) - 0.02
+            zt = hk.outline_at(outline, u) - 0.01
+            if zt > zb:
+                hk.block(E, u - pb["w"] / 2, u + pb["w"] / 2, -pb["proud"], 0.0, zb, zt, pb["mat"], faces="xXyZ")
+        E.pop()
+    # the monitor's roof
+    E.push(gk.translate(xl, yf, 0.0))
+    n = len(hulls)
+    mansard_roof(E, {"width": xr - xl, "depth": D, "ceiling": z0 + 0.3, "roof": mr}, [(y - yf, z) for y, z in mprof], hulls)
+    hulls[n:] = [xf(E, h) for h in hulls[n:]]
+    E.pop()
+    rc = mr.get("ridge_cap")
+    yr, zr = max(mprof, key=lambda p: p[1])
+    if rc:
+        hk.block(E, xl - mr["overhang"] - 0.01, xr + mr["overhang"] + 0.01, yr - rc[0], yr + rc[0], zr - rc[0] * 1.2, zr + rc[1], mr["mat"],
+                 faces="xXyYZ")
+    if mr.get("barge"):
+        barn_verge(E, xl - mr["overhang"], mprof, mth, "left", mr["barge"])
+        barn_verge(E, xr + mr["overhang"], mprof, mth, "right", mr["barge"])
+
+
+def build_townhouse_barn(spec):
+    W, D, F0, CEIL = spec["width"], spec["depth"], spec["floor"], spec["ceiling"]
+    wl = spec["wall"]
+    t, mat = wl["t"], wl["mat"]
+    rf = spec["roof"]
+    th = rf["thick"]
+    prof = sorted(tuple(p) for p in rf["profile"])
+
+    def under(y):
+        return roof_z(prof, y) - th
+    E, I = hk.Builder(hk.MATERIALS, seed=11), hk.Builder(hk.MATERIALS, seed=12)
+    hulls = []
+    fr = spec["frame"]
+    imat = fr["mat"]
+    ws = spec["window_style"]
+    dr = spec["door"]
+    for side in ("front", "right", "back", "left"):
+        m, L = hk.facade_frame(side, W, D)
+        sd = spec["sides"].get(side, {})
+        gable = side in ("right", "left")
+        ztop = under(0.0)                                         # the eave line (front and back alike)
+        outline = [(0.0, ztop), (L / 2, under(D / 2)), (L, ztop)] if gable else None
+        wins = [tuple(w) for w in sd.get("windows", [])]
+        vents = [tuple(w) for w in sd.get("vents", [])]
+        door = dr if dr["side"] == side else None
+        cut = [(*door["x"], 0.0, door["h"])] if door else []
+        E.push(m)
+        I.push(m)
+        # outer face, core, inner face; a gable's sloping part starts 0.30 below the eave line (outline_face drops a
+        # strip whose top meets its foot at one end, as it would at the eave corners)
+        zf = ztop - 0.30 if gable else ztop
+        lo_holes = [h for h in wins + vents + cut if h[2] < zf]
+        hk.flat_face(E, 0.0, L, 0.0, zf, mat, holes=lo_holes, cell=0.8)
+        hk.wall_core(E, L, 0.0, zf, t, holes=[h for h in wins + cut if h[2] < zf])
+        hk.flat_face(I, t, L - t, F0, zf, "Plaster", holes=[(h[0], h[1], max(h[2], F0), h[3]) for h in wins + cut if h[2] < zf],
+                     y=t, inward=True)
+        if gable:
+            hi = [h for h in wins + vents if h[2] >= zf]
+            hk.outline_face(E, outline, zf, mat, holes=hi)
+            for yc, inward in ((t / 2 - 0.001, False), (t / 2 + 0.001, True)):
+                hk.outline_face(E, outline, zf, "Plaster", holes=[h for h in wins if h[2] >= zf], y=yc, inward=inward, var=0.2)
+            hk.outline_face(I, [(x, z - 0.03) for x, z in outline], zf, "Plaster", holes=[h for h in wins if h[2] >= zf], y=t,
+                            inward=True)
+        for w in wins:
+            barn_window(E, I, w, t, "window", ws)
+        for w in vents:
+            barn_window(E, I, w, t, "vent", ws)
+        # the iron frame: corner plates, gussets, bands, rivets
+        cw, pr = (fr["side_w"], fr["side_proud"]) if gable else (fr["post_w"], fr["post_proud"])
+        x_ext = 0.0 if gable else fr["side_proud"]                 # the front/back plates cover the corner's end
+        pz1 = fr["side_top"] if gable else fr["post_top"]
+        for a, b in ((-x_ext, cw), (L - cw, L + x_ext)):
+            hk.block(E, a, b, -pr, 0.0, 0.0, pz1, imat, faces="xXyzZ")
+            barn_rivets(E, max(a, 0.0), min(b, L), 0.25, pz1 - 0.1, -pr, imat, fr["rivet_pitch"][0], "z")
+        gu, gh = fr["gusset"]
+        gp = pr - 0.02
+        hk.ring_plate(E, [(cw, 0.0), (cw + gu, 0.0), (cw, gh)], None, -gp, 0.0, imat)
+        hk.ring_plate(E, [(L - cw - gu, 0.0), (L - cw, 0.0), (L - cw, gh)], None, -gp, 0.0, imat)
+        for bd in fr["bands"]:
+            if side in bd["sides"]:
+                bz0, bz1 = bd["z"]
+                hk.block(E, cw, L - cw, -bd["proud"], 0.0, bz0, bz1, imat, faces="yzZ")
+                barn_rivets(E, cw, L - cw, bz0, bz1, -bd["proud"], imat, fr["rivet_pitch"][1], "x")
+        # the doorway: reveals, threshold, the track, two sliding leaves (built closed, meeting at `meet`)
+        if door:
+            x0, x1 = door["x"]
+            zh = door["h"]
+            hk.reveal(E, (x0, x1, 0.0, zh), 0.0, t, mat, sides="lrt")
+            lf = door["leaf"]
+            ly, lt = lf["y"], lf["t"]
+            hk.block(E, x0, x1, ly, t, 0.0, F0, mat, faces="xXyZ")
+            tr = door["track"]
+            hk.block(E, tr["x"][0], tr["x"][1], tr["y"][0], tr["y"][1], tr["z"][0], tr["z"][1], tr["mat"], faces="xXyYzZ")
+            for bx in tr["brackets"]:
+                hk.block(E, bx - 0.04, bx + 0.04, tr["y"][1], -door.get("band_proud", 0.08), tr["z"][0] + 0.02, tr["z"][1] - 0.02, imat,
+                         faces="xXzZ")
+            mt, w, h = lf["meet"], lf["w"], lf["h"]
+            for left in (True, False):
+                hx = mt - w if left else mt + w
+
+                def make(B, w=w, h=h, left=left):
+                    hk.braced_leaf(B, w, h, lf["mat"], lf["iron"], t=lt, planks=lf["planks"], frame=lf["frame"], brace=lf["brace"],
+                                   diag="\\" if left else "/", handle="r" if left else "l", hang_h=lf["hang_h"])
+                separate_leaf(E, hx, left, w, h, ly, F0, lt, make, seed=31 + len(DOORS), slide=-lf["slide"] if left else lf["slide"])
+            hulls += [xf(E, hk.box_pts(0.0, x0, 0.0, t, 0.0, ztop)), xf(E, hk.box_pts(x1, L, 0.0, t, 0.0, ztop)),
+                      xf(E, hk.box_pts(x0, x1, 0.0, t, zh, ztop))]
+        else:
+            hulls.append(xf(E, hk.box_pts(0.0, L, 0.0, t, 0.0, ztop)))
+        if gable:
+            hulls.append(xf(E, [(x, y, z) for x, z in outline for y in (0.0, t)]))
+        E.pop()
+        I.pop()
+    # the main roof, its ridge cap and bargeboards
+    n = len(hulls)
+    mansard_roof(E, {"width": W, "depth": D, "ceiling": CEIL, "roof": rf}, prof, hulls)
+    rc = rf.get("ridge_cap")
+    yr, zr = max(prof, key=lambda p: p[1])
+    ov = rf["overhang"]
+    if rc:
+        hk.block(E, -ov - 0.01, W + ov + 0.01, yr - rc[0], yr + rc[0], zr - rc[0] * 1.2, zr + rc[1], rf["mat"], faces="xXyYZ")
+    if rf.get("barge"):
+        barn_verge(E, -ov, prof, th, "left", rf["barge"])
+        barn_verge(E, W + ov, prof, th, "right", rf["barge"])
+    barn_monitor(E, spec, hulls)
+    for bl in spec.get("blocks", []):
+        hk.block(E, *bl[:7], faces=bl[7] if len(bl) > 7 else "xXyYzZ")
+    # inside: one empty room under a flat ceiling
+    hk.rect(I, (t, t, F0), (W - t, t, F0), (W - t, D - t, F0), (t, D - t, F0), "Timber", (0, 0, 1))
+    hk.rect(I, (t, t, CEIL), (W - t, t, CEIL), (W - t, D - t, CEIL), (t, D - t, CEIL), "Plaster", (0, 0, -1))
+    hulls.append(hk.box_pts(t, W - t, t, D - t, -0.3, F0))
+    return E, I, hulls
+
+
+def audit_setup_barn(spec):
+    """Outside eyes only (street, low at the doors, the sides, the back, high up, above, level with the louvres);
+    planes in the room four ways, in the attic along the ridge and across, in the monitor."""
+    W, D, F0, CEIL = spec["width"], spec["depth"], spec["floor"], spec["ceiling"]
+    t = spec["wall"]["t"]
+    th = spec["roof"]["thick"]
+    prof = sorted(tuple(p) for p in spec["roof"]["profile"])
+    yr, zr = max(prof, key=lambda p: p[1])
+    mo = spec["monitor"]
+    mx0, mx1 = mo["x"]
+    my0, my1 = mo["y"]
+    mprof = sorted(tuple(p) for p in mo["roof"]["profile"])
+    mzr = max(z for _, z in mprof)
+    dx0, dx1 = spec["door"]["x"]
+    dc = (dx0 + dx1) / 2
+    lz = sum(mo["louvre"]["z"]) / 2
+    street = [("street left", (1.5, -9.0, 1.7)), ("street mid", (W / 2, -10.0, 1.7)), ("street right", (W - 1.5, -9.0, 1.7)),
+              ("door low", (dc, -2.0, 0.2)), ("door edge left", (dx0 - 1.5, -0.6, 1.6)), ("door edge right", (dx1 + 1.5, -0.6, 1.6)),
+              ("door top", (dc, -1.0, 4.6)), ("street high", (W / 2, -14.0, 12.0)), ("street very high", (W / 2, -12.0, 18.0)),
+              ("street window", (2.5, -4.0, 5.3)), ("street vent", (7.0, -3.0, 5.3))]
+    sides = [("left", (-8.0, D / 2, 1.7)), ("left high", (-10.0, D / 2, 9.0)), ("left vent", (-3.0, D / 2, 8.0)),
+             ("right", (W + 8.0, D / 2, 1.7)), ("right high", (W + 10.0, D / 2, 10.0)), ("right vent", (W + 3.0, D / 2, 8.0))]
+    back = [("back", (W / 2, D + 8.0, 1.7)), ("back high", (W / 2, D + 10.0, 10.0)), ("back window", (3.0, D + 4.0, 5.3))]
+    above = [("above", (W / 2, D / 2, 20.0)), ("above front", (W / 2, -6.0, 16.0)), ("above back", (W / 2, D + 6.0, 16.0)),
+             ("above left", (-6.0, D / 2, 15.0)), ("above right", (W + 6.0, D / 2, 15.0))]
+    louv = [("louvres front", (W / 2, -10.0, lz)), ("louvres front near", (4.0, my0 - 1.2, lz + 0.3)),
+            ("louvres back", (W / 2, D + 10.0, lz)), ("monitor end left", (mx0 - 1.5, D / 2, 11.0)), ("monitor end right", (mx1 + 1.5, D / 2, 11.0))]
+    outside = street + sides + back + above + louv
+    zt = CEIL - 0.05
+    return [("room front", (0.0, t + 0.05, 0.0), (1, 0, 0), (t + 0.05, W - t - 0.05, F0 + 0.05, zt), 0.08, outside),
+            ("room back", (0.0, D - t - 0.05, 0.0), (1, 0, 0), (t + 0.05, W - t - 0.05, F0 + 0.05, zt), 0.08, outside),
+            ("room left", (t + 0.05, 0.0, 0.0), (0, 1, 0), (t + 0.05, D - t - 0.05, F0 + 0.05, zt), 0.08, outside),
+            ("room right", (W - t - 0.05, 0.0, 0.0), (0, 1, 0), (t + 0.05, D - t - 0.05, F0 + 0.05, zt), 0.08, outside),
+            ("attic", (0.0, yr, 0.0), (1, 0, 0), (0.3, W - 0.3, CEIL + 0.05, zr - th - 0.1), 0.08, outside),
+            ("attic front", (0.0, 1.0, 0.0), (1, 0, 0), (0.3, W - 0.3, CEIL + 0.05, roof_z(prof, 1.0) - th - 0.1), 0.08, outside),
+            ("attic across", (W / 2, 0.0, 0.0), (0, 1, 0), (t + 0.05, D - t - 0.05, CEIL + 0.05, roof_z(prof, t + 0.05) - th - 0.05), 0.08, outside),
+            ("attic ridge across", (W / 2, 0.0, 0.0), (0, 1, 0), (yr - 1.2, yr + 1.2, CEIL + 0.05, roof_z(prof, yr - 1.2) - th - 0.05), 0.08, outside),
+            ("monitor", (0.0, (my0 + my1) / 2, 0.0), (1, 0, 0), (mx0 + 0.2, mx1 - 0.2, zr + 0.05, mzr - mo["roof"]["thick"] - 0.1), 0.08, outside),
+            ("monitor across", (W / 2 + 0.37, 0.0, 0.0), (0, 1, 0), (my0 + mo["t"] + 0.05, my1 - mo["t"] - 0.05, roof_z(prof, my0 + 0.3) + 0.1,
+                                                               roof_z(mprof, my0 + mo["t"] + 0.05) - mo["roof"]["thick"] - 0.05), 0.08, outside)]
+
+
+def shots_barn(spec):
+    W, D = spec["width"], spec["depth"]
+    H = max(p[1] for p in spec["monitor"]["roof"]["profile"])
+    dc = sum(spec["door"]["x"]) / 2
+    return [("iso", (W + 14.0, -18.0, 13.0), (W / 2, D / 2, H / 2), 35, 1400, 1300),
+            ("iso_left", (-14.0, -16.0, 11.0), (W / 2, D / 2, H / 2), 35, 1400, 1300),
+            ("front", (W / 2, -50.0, H / 2), (W / 2, 0.0, H / 2), 25, 1400, 1100),
+            ("right", (W + 45.0, D / 2, H / 2), (W, D / 2, H / 2), 25, 1000, 1100),
+            ("door", (dc, -7.0, 2.0), (dc, 0.0, 2.0), 30, 1200, 1000),
+            ("monitor", (W / 2 + 3.0, -5.0, 12.0), (W / 2, D / 2 - 1.0, 9.8), 30, 1300, 1000),
+            ("back", (W / 2 - 6.0, D + 24.0, 9.0), (W / 2, D / 2, 5.0), 35, 1300, 1300)]
+
+
+# ---------------------------------------------------------------------------------------------
+# townhouse_cluster (house #27, TannersTiledTenement): joined blocks of different heights, built from free lists in
+# house space. `walls`: each one a jetty_wall (stone or framed, windows, `holes`, `panels`, posts, rails, plates,
+# braces) standing on the plan line a -> b (outside on the right of a -> b), from z0 up to a height `top` or under
+# the highest of the named `roofs`; optional plank `doors` in stone surrounds (separate leaves), window `dress` (sill
+# and head stones), wall `blocks`, a `lid` on its top. `roofs`: gable roofs (mansard_roof) with the ridge along house
+# x or y, a free profile across, an overhang per end, ridge caps, bargeboards. Jetty `soffits`, `joists` (rows of
+# joist ends), `braces3d` (jetty brackets), `chimneys` (house_kit.chimney), free `blocks`, the inside floors and
+# ceilings, `hull_boxes`; audit eyes and planes and the clay-render shots come from the spec too.
+# ---------------------------------------------------------------------------------------------
+def cluster_roof_under(rf, x, y):
+    """Underside of the roof rf at house (x, y), or None outside it (along the ridge with its overhangs, across its
+    profile)."""
+    along, across = (x, y) if rf["axis"] == "x" else (y, x)
+    a0, a1 = rf["walls"]
+    ol, oh = rf["overhang"]
+    if along < a0 - ol - 1e-9 or along > a1 + oh + 1e-9:
+        return None
+    prof = sorted(tuple(p) for p in rf["profile"])
+    if across < prof[0][0] - 1e-9 or across > prof[-1][0] + 1e-9:
+        return None
+    return roof_z(prof, across) - rf["thick"]
+
+
+def cluster_top(spec, wl, L, a, b):
+    """A wall's top: its height `top`, or (with "roofs": [names]) an outline [(u, z), ...] under the highest of those
+    roofs, with points at every profile point, extent end and crossing of two roofs along the wall."""
+    if "roofs" not in wl:
+        return wl["top"]
+    rfs = [spec["roofs"][n] for n in wl["roofs"]]
+    d = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+
+    def at(u):
+        return a[0] + d[0] * u, a[1] + d[1] * u
+
+    def vals(u):
+        return [(v, i) for i, v in enumerate(cluster_roof_under(rf, *at(u)) for rf in rfs) if v is not None]
+    us = {0.0, L}
+    for rf in rfs:
+        k = 0 if rf["axis"] == "y" else 1                  # the coordinate across the ridge: x for axis y, y for axis x
+        for c, _ in rf["profile"]:
+            if abs(d[k]) > 1e-9 and 0.0 < (c - a[k]) / d[k] < L:
+                us.add((c - a[k]) / d[k])
+        if abs(d[1 - k]) > 1e-9:
+            for e in (rf["walls"][0] - rf["overhang"][0], rf["walls"][1] + rf["overhang"][1]):
+                if 0.0 < (e - a[1 - k]) / d[1 - k] < L:
+                    us.add((e - a[1 - k]) / d[1 - k])
+    us = sorted(us)
+    extra = []
+    for ua, ub in zip(us, us[1:]):
+        va, vb = vals(ua + 1e-6), vals(ub - 1e-6)
+        if va and vb and max(va)[1] != max(vb)[1]:          # another roof is highest at the far end: find the crossing
+            lo, hi, ia = ua + 1e-6, ub - 1e-6, max(va)[1]
+            for _ in range(50):
+                mid = (lo + hi) / 2
+                lo, hi = (mid, hi) if max(vals(mid))[1] == ia else (lo, mid)
+            extra.append((lo + hi) / 2)
+    out = []
+    for u in sorted(set(us) | set(extra)):
+        v = vals(min(max(u, 1e-6), L - 1e-6))
+        out.append((u, max(v)[0] if v else wl.get("top", 0.0)))
+    return out
+
+
+def cluster_span_hull(E, outline, u0, u1, zb, t):
+    """Collision hull of a wall's part u0..u1 from zb up to its top outline (wall coordinates, house space out)."""
+    pts = [(u0, hk.outline_at(outline, u0)), (u1, hk.outline_at(outline, u1))] + [(u, z) for u, z in outline if u0 < u < u1]
+    return xf(E, [(u, y, z) for u, z in pts for y in (0.0, t)] + [(u, y, zb) for u in (u0, u1) for y in (0.0, t)])
+
+
+def cluster_walls(E, I, spec, hulls):
+    ws0, F0 = spec["window_style"], spec["floor"]
+    for wl in spec["walls"]:
+        a, b = tuple(wl["a"]), tuple(wl["b"])
+        m, L = gk.wall_frame(a, b)
+        top = cluster_top(spec, wl, L, a, b)
+        outline = top if isinstance(top, list) else [(0.0, top), (L, top)]
+        ws = dict(ws0, **wl.get("ws", {}))
+        z0, t = wl["z0"], wl["t"]
+        drs = wl.get("doors", [])
+        bars = wl.get("barred", [])              # house #29: barred windows [[x0, x1, z0, z1, cols, rows], ...]
+        w2 = dict(wl, holes=wl.get("holes", []) + [[d["x"][0], d["x"][1], z0, d["h"]] for d in drs] + [b[:4] for b in bars])
+        E.push(m)
+        I.push(m)
+        n = len(hulls)
+        jetty_wall(E, I, w2, L, z0, top, t, ws, hulls)
+        if drs:                                  # the doorways stay open in the collision: the wall beside and over them
+            del hulls[n:]
+            cuts = sorted((d["x"][0], d["x"][1], d["h"]) for d in drs)
+            u = 0.0
+            for x0, x1, zh in cuts:
+                hulls.append(cluster_span_hull(E, outline, u, x0, z0, t))
+                hulls.append(cluster_span_hull(E, outline, x0, x1, zh, t))
+                u = x1
+            hulls.append(cluster_span_hull(E, outline, u, L, z0, t))
+            for d in drs:                        # house #28: a raised doorway's threshold blocks below its sill
+                if d.get("sill", F0) > z0 + 0.05:
+                    hulls.append(xf(E, hk.box_pts(d["x"][0], d["x"][1], 0.0, t, z0, d["sill"])))
+        for d in drs:                            # a plank door in a stone surround (as saw_ground's), its leaf separate
+            x0, x1, zh = d["x"][0], d["x"][1], d["h"]
+            fw, fp, fmat = d["frame"][0], d["frame"][1], d["frame_mat"]
+            ly, lt = d["leaf_y"], d["leaf_t"]
+            ds = d.get("sill", F0)               # house #28: the leaf's foot and the threshold's top (a raised door)
+            if d.get("arch"):                    # house #29: a round-headed doorway (radius half the width, its top at h):
+                r = (x1 - x0) / 2                # jambs and an arch ring `frame` [w, proud] round it, spandrels in the
+                zs, xc = zh - r, (x0 + x1) / 2   # wall's infill, reveals and soffit back past the leaf, an arched leaf
+                hk.arched_opening(E, I, xc, z0, zs, r, t, ly, fmat, trim=fmat, ring_w=fw, proud=fp, sill_h=0.0,
+                                  inner_from=ly + lt, spandrel=wl.get("infill", "Plaster"))
+                hk.block(E, x0, x1, -fp, t, z0, ds, fmat, faces="yZ")            # threshold
+                w, h = x1 - x0 - 0.01, zh - ds - 0.005
+                left = d.get("hinge", "left") == "left"
+
+                def make(B, w=w, h=h, left=left, d=d, hs=zs - ds):
+                    loft_arched_leaf(B, w, h, hs, d, left)
+                separate_leaf(E, (x0 + 0.005) if left else (x1 - 0.005), left, w, h, ly, ds, lt, make, seed=31 + len(DOORS))
+                continue
+            for ua, ub in ((x0 - fw, x0), (x1, x1 + fw)):
+                hk.block(E, ua, ub, -fp, 0.0, z0, zh, fmat, faces="xXyZ")
+            hk.block(E, x0 - fw, x1 + fw, -fp, 0.0, zh, zh + fw, fmat, faces="xXyzZ")
+            hk.reveal(E, (x0, x1, z0, zh), -fp, ly, fmat, sides="lrt")
+            hk.reveal(I, (x0, x1, ds, zh), ly + lt, t, "Plaster", sides="lrt")
+            hk.block(E, x0, x1, -fp, t, z0, ds, fmat, faces="yZ")                # threshold
+            h = zh - ds - 0.005
+            # house #28: "pair" = two leaves meeting in the middle, hinged at both jambs
+            leaves = [(x0, x1, d.get("hinge", "left") == "left")] if not d.get("pair") else \
+                [(x0, (x0 + x1) / 2, True), ((x0 + x1) / 2, x1, False)]
+            for la, lb, left in leaves:
+                w = lb - la - (0.01 if not d.get("pair") else 0.005)
+
+                def make(B, w=w, h=h, left=left, d=d):
+                    hk.plank_leaf(B, w, h, d["mat"], d["iron"], t=d["leaf_t"], planks=d["planks"], straps=tuple(d["straps"]),
+                                  hinge="l" if left else "r", ring=d.get("ring", 0.45))
+                separate_leaf(E, (la + 0.005) if left else (lb - 0.005), left, w, h, ly, ds, lt, make, seed=31 + len(DOORS))
+        dr = wl.get("dress")                     # sill and head stones round the windows: [h, proud, ext] each
+        if dr:
+            for x0, x1, wz0, wz1, _, _ in wl.get("windows", []):
+                sh, sp, se = dr["sill"]
+                hk.block(E, x0 - se, x1 + se, -sp, 0.0, wz0 - sh, wz0, dr["mat"], faces="xXyzZ")
+                hh, hp, he = dr["head"]
+                hk.block(E, x0 - he, x1 + he, -hp, 0.0, wz1, wz1 + hh, dr["mat"], faces="xXyzZ")
+                if dr.get("jamb"):               # house #28: jamb stones [w, proud] between sill and head
+                    jw, jp = dr["jamb"]
+                    for ja, jb in ((x0 - jw, x0), (x1, x1 + jw)):
+                        hk.block(E, ja, jb, -jp, 0.0, wz0, wz1, dr["mat"], faces="xXy")
+        for bx0, bx1, wz0, wz1, c, r in bars:     # house #29: a flat frame round the hole, glass and iron bars at `depth`
+            hk.barred_window(E, bx0, bx1, wz0, wz1, wl.get("bar_depth", 0.14), ws.get("reveal", "Trim"), wl.get("bar_frame", "Trim"),
+                             "Glass", ws["frame"], cols=c, rows=r, fw=wl.get("bar_fw", 0.09))
+            hk.reveal(I, (bx0, bx1, wz0, wz1), wl.get("bar_depth", 0.14), t, "Plaster")
+        for bx0, bx1, by0, by1, bz0, bz1, bmat in wl.get("blocks", []):
+            hk.block(E, bx0, bx1, by0, by1, bz0, bz1, bmat, faces="xXyzZ")
+        if wl.get("lid"):                        # the top of a ground storey where the storey above stands back
+            zt = top
+            hk.rect(E, (0.0, 0.0, zt), (L, 0.0, zt), (L, t, zt), (0.0, t, zt), wl["lid"], (0, 0, 1))
+        if wl.get("closed"):                     # house #28: the wall's top along its outline closed across its
+            for (ua, za), (ub, zb) in zip(outline, outline[1:]):     # thickness (a crow-stepped gable's treads and risers)
+                if ub - ua < 1e-9 and abs(zb - za) < 1e-9:
+                    continue
+                hk.rect(E, (ua, 0.0, za), (ub, 0.0, zb), (ub, t, zb), (ua, t, za), wl["closed"], (-(zb - za), 0.0, ub - ua))
+        E.pop()
+        I.pop()
+
+
+def cluster_roofs(E, spec, hulls):
+    """Every roof: mansard_roof in a frame whose local x runs along the ridge from the first wall and local y across
+    from the first wall line (axis x: house x, from the front wall; axis y: house y, from the right-hand wall)."""
+    for rf in spec.get("roofs", {}).values():
+        prof = sorted(tuple(p) for p in rf["profile"])
+        a0, a1 = rf["walls"]
+        c0, c1 = rf["across"]
+        ol, oh = rf["overhang"]
+        if rf["axis"] == "x":
+            m, lp = gk.translate(a0, c0, 0.0), [(c - c0, z) for c, z in prof]
+        else:
+            m, lp = gk.translate(c1, a0, 0.0) @ gk.rot_z(90.0), sorted((c1 - c, z) for c, z in prof)
+        W, D = a1 - a0, c1 - c0
+        E.push(m)
+        n = len(hulls)
+        mansard_roof(E, {"width": W, "depth": D, "ceiling": rf["ceiling"], "roof": dict(rf, overhang=max(ol, oh), over_lo=ol, over_hi=oh)},
+                     lp, hulls)
+        hulls[n:] = [xf(E, h) for h in hulls[n:]]
+        rc = rf.get("ridge_cap")
+        if rc:
+            yr, zr = max(lp, key=lambda p: p[1])
+            hk.block(E, -ol - 0.01, W + oh + 0.01, yr - rc[0], yr + rc[0], zr - rc[0] * 1.2, zr + rc[1], rf.get("cap_mat", rf["mat"]),
+                     faces="xXyYZ")
+        bg = rf.get("barge")
+        if bg:
+            for end in bg.get("ends", ["lo", "hi"]):
+                barn_verge(E, -ol if end == "lo" else W + oh, lp, rf["thick"], "left" if end == "lo" else "right", bg)
+        E.pop()
+
+
+def build_townhouse_cluster(spec):
+    E, I = hk.Builder(hk.MATERIALS, seed=11), hk.Builder(hk.MATERIALS, seed=12)
+    hulls = []
+    cluster_walls(E, I, spec, hulls)
+    cluster_roofs(E, spec, hulls)
+    for x0, x1, y0, y1, z, mat in spec.get("soffits", []):
+        hk.rect(E, (x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z), mat, (0, 0, -1))
+    for j in spec.get("joists", []):             # a row of joist ends along x or y, `pitch` apart, `w` wide
+        (x0, x1), (y0, y1), (z0, z1) = j["x"], j["y"], j["z"]
+        along_x = j["along"] == "x"
+        a, b = (x0, x1) if along_x else (y0, y1)
+        n = max(1, int((b - a) // j["pitch"]))
+        for k in range(n):
+            c = a + (b - a) * (k + 0.5) / n
+            bx = (c - j["w"] / 2, c + j["w"] / 2) if along_x else (x0, x1)
+            by = (y0, y1) if along_x else (c - j["w"] / 2, c + j["w"] / 2)
+            hk.block(E, *bx, *by, z0, z1, j["mat"], faces="xXyYz")
+    for br in spec.get("braces3d", []):          # a straight timber bracket between two house points
+        (ax, ay, az), (bx, by, bz) = br["a"], br["b"]
+        m, L = gk.wall_frame((ax, ay), (bx, by))
+        E.push(m)
+        gk.bar(E, br["mat"], (0.0, az), (L, bz), br["w"], -br["t"] / 2, br["t"] / 2)
+        E.pop()
+    for ch in spec.get("chimneys", []):
+        hulls += hk.chimney(E, *ch["x"], *ch["y"], ch["z0"], ch["z1"], ch["mat"], ch["cap_mat"], "Clay", pots=ch["pots"],
+                            cap_h=ch.get("cap_h", 0.26), pot_h=ch.get("pot_h", 0.73), pot_r=ch.get("pot_r", 0.13))
+    for bl in spec.get("blocks", []):
+        hk.block(E, *bl[:7], faces=bl[7] if len(bl) > 7 else "xXyYzZ")
+    for o in spec.get("oriels", []):             # house #28: keep_oriel bays on a wall line "wall" [a, b] (its plan in
+        m, _ = gk.wall_frame(tuple(o["wall"][0]), tuple(o["wall"][1]))       # that wall's coordinates, out = -y)
+        E.push(m)
+        n = len(hulls)
+        keep_oriel(E, {"oriel": o}, hulls)
+        hulls[n:] = [xf(E, h) for h in hulls[n:]]
+        E.pop()
+    for lt in spec.get("lathes", []):            # house #28: turned pieces about an upright axis at "c" [x, y]: "runs"
+        E.lathe([[tuple(p) for p in lt["runs"]]], lt["mat"], segs=lt.get("segs", 24), center=(lt["c"][0], lt["c"][1], 0.0),
+                smooth=lt.get("smooth", True))   # [[r, z], ...] bottom to top; optional "hull" [r, z0, z1] as a box
+        if lt.get("hull"):
+            r, hz0, hz1 = lt["hull"]
+            hulls.append(hk.box_pts(lt["c"][0] - r, lt["c"][0] + r, lt["c"][1] - r, lt["c"][1] + r, hz0, hz1))
+    if spec.get("props"):                        # house #28: kiln_props (barrels, pots, blocks, wedges, logs)
+        kiln_props(E, spec, hulls)
+    for tb in spec.get("tubes", []):             # house #30: round pipes along a polyline {pts, r, mat, sides}: one straight
+        P = [np.asarray(p, dtype=np.float64) for p in tb["pts"]]      # tube per leg, its ends run on by r at every bend
+        r = tb["r"]                              # so the joints close (a single bent tube can turn its normals inwards)
+        for k, (pa, pb) in enumerate(zip(P, P[1:])):
+            dv = (pb - pa) / max(np.linalg.norm(pb - pa), 1e-9)
+            qa = pa - dv * r * (1 if k > 0 else 0)
+            qb = pb + dv * r * (1 if k < len(P) - 2 else 0)
+            E.tube([tuple(qa), tuple(qb)], r, tb["mat"], sides=tb.get("sides", 12))
+    # house #29: bands round plan polygons (plinths, string courses, cornices), roofs of plane facets (a polygonal
+    # cone, a hipped roof) with ribs, fascia and soffit, lanterns hanging from wall brackets, polygon floors and ceilings
+    for bd in spec.get("bands", []):
+        hk.poly_band(E, bd["plan"], bd["z"][0], bd["z"][1], bd["mat"], bd["out"], top_in=bd.get("top_in"), bot_in=bd.get("bot_in"),
+                     breaks=[tuple(b) for b in bd.get("breaks", [])])
+        if bd.get("hull"):
+            hulls.append([(x, y, z) for x, y in hk.poly_offset(bd["plan"], bd["out"]) for z in bd["z"]])
+    for fr in spec.get("facet_roofs", []):
+        h = hk.facet_roof(E, fr["eave"], fr["top"], fr["z"], fr["zt"], fr["mat"], rib_mat=fr.get("rib_mat"), ribs=fr.get("ribs", 0),
+                          rib=tuple(fr.get("rib", (0.08, 0.05))), wall=fr.get("wall"), soffit_z=fr.get("soffit_z"),
+                          fascia=fr.get("fascia"), skip=tuple(fr.get("skip", ())))
+        if fr.get("hull", True):
+            hulls.append(h)
+    for ln in spec.get("lanterns", []):          # {wall [a, b], u, out, z (the arm), iron, glass}
+        m, _ = gk.wall_frame(tuple(ln["wall"][0]), tuple(ln["wall"][1]))
+        E.push(m)
+        hk.hanging_lantern(E, ln["u"], 0.0, ln["z"], ln["out"], ln.get("iron", "Metal"), ln.get("glass", "Lamp"))
+        E.pop()
+    for plan, z in spec.get("poly_floors", []):
+        I.fan([(x, y, z) for x, y in plan], "Timber", (0, 0, 1))
+    for plan, z in spec.get("poly_ceilings", []):
+        I.fan([(x, y, z) for x, y in plan], "Plaster", (0, 0, -1))
+    for x0, x1, y0, y1, z in spec.get("floors", []):
+        hk.rect(I, (x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z), "Timber", (0, 0, 1))
+    for x0, x1, y0, y1, z in spec.get("ceilings", []):
+        hk.rect(I, (x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z), "Plaster", (0, 0, -1))
+    for box in spec.get("hull_boxes", []):
+        hulls.append(hk.box_pts(*box))
+    return E, I, hulls
+
+
+def audit_setup_cluster(spec):
+    """Eyes and planes straight from the spec's "audit": {"eyes": [[name, [x, y, z]]], "planes": [[name, origin, u
+    direction, [u0, u1, z0, z1], step]]}; every plane is checked against every eye."""
+    au = spec["audit"]
+    eyes = [(n, tuple(p)) for n, p in au["eyes"]]
+    return [(n, tuple(o), tuple(u), tuple(r), s, eyes) for n, o, u, r, s in au["planes"]]
+
+
+def shots_cluster(spec):
+    return [(n, tuple(p), tuple(a), f, w, h) for n, p, a, f, w, h in spec["shots"]]
+
+
 BUILDERS = {"townhouse_flat": build_townhouse_flat, "townhouse_gable": build_townhouse_gable, "townhouse_terrace": build_townhouse_terrace,
             "townhouse_mansard": build_townhouse_mansard, "townhouse_zinc": build_townhouse_zinc, "townhouse_jetty": build_townhouse_jetty,
             "townhouse_loft": build_townhouse_loft, "townhouse_stack": build_townhouse_stack, "townhouse_tavern": build_townhouse_tavern,
@@ -6265,7 +6870,8 @@ BUILDERS = {"townhouse_flat": build_townhouse_flat, "townhouse_gable": build_tow
             "townhouse_temple": build_townhouse_temple, "townhouse_library": build_townhouse_library,
             "townhouse_canal": build_townhouse_canal, "townhouse_forge": build_townhouse_forge,
             "townhouse_foundry": build_townhouse_foundry, "townhouse_bakery": build_townhouse_bakery,
-            "townhouse_sawtooth": build_townhouse_sawtooth}
+            "townhouse_sawtooth": build_townhouse_sawtooth, "townhouse_barn": build_townhouse_barn,
+            "townhouse_cluster": build_townhouse_cluster}
 
 
 # ---------------------------------------------------------------------------------------------
@@ -6726,6 +7332,10 @@ def shots_observatory(spec):
 
 
 def audit_setup(spec):
+    if spec["type"] == "townhouse_cluster":
+        return audit_setup_cluster(spec)
+    if spec["type"] == "townhouse_barn":
+        return audit_setup_barn(spec)
     if spec["type"] == "townhouse_sawtooth":
         return audit_setup_sawtooth(spec)
     if spec["type"] == "townhouse_bakery":
@@ -6808,6 +7418,10 @@ def shots_stack(spec):
 
 
 def shots(spec):
+    if spec["type"] == "townhouse_cluster":
+        return shots_cluster(spec)
+    if spec["type"] == "townhouse_barn":
+        return shots_barn(spec)
     if spec["type"] == "townhouse_sawtooth":
         return shots_sawtooth(spec)
     if spec["type"] == "townhouse_bakery":
@@ -7003,6 +7617,9 @@ def main():
         # -90 (left hinge) or +90 (right hinge) degrees of yaw on the Door component
         doors.append({"mesh": name, "component": name.replace(f"SM_House_{FOLDER}_", ""), "location_cm": [100 * hx, -100 * hy, 100 * hz],
                       "yaw": -d["facade_yaw"], "open_yaw_delta": -90.0 if d["left"] else 90.0})
+        if "slide" in d:                  # a sliding leaf (house #26): it opens by moving along the component's local X
+            doors[-1]["open_yaw_delta"] = 0.0
+            doors[-1]["open_slide_cm"] = [100 * d["slide"], 0.0, 0.0]
         previews.append(d["preview"].to_object(name + "_preview", hk.COLORS))
     with open(os.path.join(OUT, "doors.json"), "w", encoding="utf-8") as f:
         json.dump(doors, f, indent=1)
