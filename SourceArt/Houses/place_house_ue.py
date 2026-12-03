@@ -1,7 +1,8 @@
 """Places one house in the open level (Lvl_CathedralDistrict_Art) and hides the old houses it replaces.
 
 Run through SourceArt/Houses/tools/ue_house.py (it sets HOUSE_NAME). Reads "place" from the house spec:
-  "place": {"location": [x, y, z], "yaw": deg, "hide": ["<old actor label>", ...]}
+  "place": {"location": [x, y, z], "yaw": deg, "delete": ["<old actor label>", ...], "hide": [...]}
+"delete" (from house #21 on) removes the old actors from the level; "hide" (houses #1-#20) only hides them.
 location is the world position (cm) of the house-space origin (front-left corner at street level); yaw follows the
 rule in the ledger, section 3 (yaw = the direction the front faces - 90).
 
@@ -33,6 +34,23 @@ def log(msg):
 
 
 actors = {a.get_actor_label(): a for a in eas.get_all_level_actors()}
+# "delete" (the user, 2026-12-03, from house #21 on): old houses the new one replaces are deleted from the level,
+# not hidden. Their labels stay in the spec and the ledger; HOUSE_UNDO cannot bring them back.
+for lab in ([] if UNDO else pl.get("delete", [])):
+    if lab.startswith("House_"):                                   # never one of the houses this project builds
+        log(f"REFUSED to delete '{lab}': it is one of our houses")
+        continue
+    a = actors.pop(lab, None)
+    if a is None:
+        log(f"no actor '{lab}' to delete (already gone)")
+        continue
+    o, e = a.get_actor_bounds(False)
+    loc, rot = a.get_actor_location(), a.get_actor_rotation()
+    meshes = sorted({c.static_mesh.get_path_name() for c in a.get_components_by_class(unreal.StaticMeshComponent) if c.static_mesh})
+    log(f"deleting {lab}: location ({loc.x:.0f}, {loc.y:.0f}, {loc.z:.0f}), yaw {rot.yaw:.1f}, bounds x {o.x - e.x:.0f}..{o.x + e.x:.0f} "
+        f"y {o.y - e.y:.0f}..{o.y + e.y:.0f} z {o.z - e.z:.0f}..{o.z + e.z:.0f}, meshes {meshes}")
+    eas.destroy_actor(a)
+    log(f"deleted {lab}")
 for lab in pl.get("hide", []):
     a = actors.get(lab)
     if a is None:

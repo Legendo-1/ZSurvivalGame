@@ -1217,14 +1217,16 @@ def tie_rod(B, pts, mat, r=0.04, knuckle=0.07, var=0.5):
 # ---------------------------------------------------------------------------------------------
 # House #9 (HighSpireTavern): round-headed openings in a wall, turned spike finials, a hipped bell-cast spire
 # ---------------------------------------------------------------------------------------------
-def arched_opening(B, I, xc, z0, zs, r, t, rec, stone, trim=None, ring_w=0.20, proud=0.05, sill_h=0.14, inner_from=None, var=0.5):
+def arched_opening(B, I, xc, z0, zs, r, t, rec, stone, trim=None, ring_w=0.20, proud=0.05, sill_h=0.14, inner_from=None, var=0.5,
+                   spandrel=None):
     """A round-headed opening in a wall (wall coordinates) whose face, core and inner face were cut with the rectangle
     (xc - r, xc + r, z0, zs + r): spandrels closing the corners over the arch, jamb reveals and the arch soffit from the
     face back to `rec` (where the caller puts a window or a door), the inner reveals (I, Plaster) from inner_from
     (default rec + 0.08) to t; with trim, a stone surround: jamb blocks and an arch ring `ring_w` wide standing `proud`
-    of the face, and a sill under the opening."""
+    of the face, and a sill under the opening. spandrel (house #17): the material of the spandrels over the arch
+    (a plaster infill round a timber reveal); default `stone`, as before."""
     x0, x1 = xc - r, xc + r
-    arch_spandrels(B, xc, zs, r, x0, x1, zs + r, 0.0, stone, var=var)
+    arch_spandrels(B, xc, zs, r, x0, x1, zs + r, 0.0, stone if spandrel is None else spandrel, var=var)
     y0 = -proud if trim else 0.0
     yi = rec + 0.08 if inner_from is None else inner_from
     reveal(B, (x0, x1, z0, zs), y0, yi, stone, sides="lr" if trim else "lrb", var=var)
@@ -1399,3 +1401,262 @@ def grate_window(B, x0, x1, z0, z1, rec, stone, glass, iron, bars=6, rails=(0.22
     for fr in rails:
         z = z0 + (z1 - z0) * fr
         block(B, x0 - ext, x1 + ext, -0.022, 0.0, z - 0.025, z + 0.025, iron, faces="xXyzZ", var=var)
+
+
+def fluted_shaft(B, cx, cy, z0, z1, r0, r1, mat, flutes=24, depth=0.035, fillet=0.22, stop=0.18, rows=12, var=0.5):
+    """A fluted column shaft (house #16) standing on (cx, cy, z0) up to z1: radius r0 at the foot, straight for the
+    lower third, tapering to r1 at the top (entasis); `flutes` concave flutes `depth` deep, separated by flat fillets
+    (`fillet` = the fillet's share of one flute pitch), dying out over `stop` metres at both ends; plain rings closing
+    the foot and the top (apophyge and astragal are left to the base and the capital)."""
+    m = 6                                            # points across one flute's hollow
+    th = []
+    pitch = 2 * math.pi / flutes
+    for k in range(flutes):
+        a = k * pitch
+        th.append((a, 0.0))
+        for i in range(m + 1):
+            f = i / m
+            th.append((a + pitch * (fillet + (1 - fillet) * f), math.sin(math.pi * f)))
+    th.append((2 * math.pi, 0.0))
+    H = z1 - z0
+    zs = [z0 + H * j / rows for j in range(rows + 1)]
+    zs = sorted(set(zs + [z0 + stop, z1 - stop]))
+    P = np.empty((len(th), len(zs), 3))
+    for j, z in enumerate(zs):
+        t = (z - z0) / H
+        tt = max(0.0, (t - 0.33) / 0.67)
+        R = r0 - (r0 - r1) * tt ** 1.6
+        fade = min(1.0, (z - z0) / stop, (z1 - z) / stop) if stop > 0 else 1.0
+        for i, (a, s) in enumerate(th):
+            r = R - depth * s * max(0.0, fade)
+            P[i, j] = (cx + r * math.cos(a), cy + r * math.sin(a), z)
+    su = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(P[:, 0, :2], axis=0), axis=1))])
+    sv = np.array(zs) - z0
+    B.grid(P, mat, want=("from", (cx, cy, (z0 + z1) / 2)), var=var, su=su, sv=sv)
+
+
+# ---------------------------------------------------------------------------------------------
+# House #17 (ShipwrightsMoldLoft): a round-headed casement in a timber wall, a battered wall buttress
+# ---------------------------------------------------------------------------------------------
+def arched_sash(B, xc, z0, zs, r, y, frame, glass, cols, rows, depth=0.06, fw=0.08, bar=0.024, var=0.5):
+    """Round-headed timber casement filling the opening xc - r .. xc + r, z0 .. zs + r in the plane y..y + depth
+    (wall coordinates, seen from -y): two stiles up to the spring, a bottom rail, an arched head ring fw wide,
+    two-sided glass in the middle of the frame, and glazing bars making cols x rows panes, clipped to the arch."""
+    x0, x1 = xc - r, xc + r
+    yb, yc = y + depth, y + depth / 2
+    ri = r - fw
+    block(B, x0, x0 + fw, y, yb, z0, zs, frame, faces="XyY", var=var)
+    block(B, x1 - fw, x1, y, yb, z0, zs, frame, faces="xyY", var=var)
+    gz0 = z0 + fw * 1.3
+    block(B, x0 + fw, x1 - fw, y, yb, z0, gz0, frame, faces="yYZ", var=var)
+    a, b = arc_pts(xc, zs, ri), arc_pts(xc, zs, r)
+    for k in range(len(a) - 1):
+        for yy, want in ((y, (0, -1, 0)), (yb, (0, 1, 0))):
+            rect(B, (a[k][0], yy, a[k][1]), (b[k][0], yy, b[k][1]), (b[k + 1][0], yy, b[k + 1][1]), (a[k + 1][0], yy, a[k + 1][1]),
+                 frame, want, var)
+    arch_intrados(B, xc, zs, ri, y, yb, frame, var=var)
+    gx0, gx1 = x0 + fw, x1 - fw
+    for yy, want in ((yc - 0.001, (0, -1, 0)), (yc + 0.001, (0, 1, 0))):
+        rect(B, (gx0, yy, gz0), (gx1, yy, gz0), (gx1, yy, zs), (gx0, yy, zs), glass, want, var)
+        B.fan([(x, yy, z) for x, z in a], glass, want, var=var)
+    top = zs + ri
+    for i in range(1, cols):
+        x = gx0 + (gx1 - gx0) * i / cols
+        zt = zs + math.sqrt(max(ri * ri - (x - xc) ** 2, 0.0))
+        block(B, x - bar / 2, x + bar / 2, yc - 0.018, yc + 0.018, gz0, zt, frame, faces="xXyY", var=var)
+    for j in range(1, rows):
+        z = gz0 + (top - gz0) * j / rows
+        hw = ri if z <= zs else math.sqrt(max(ri * ri - (z - zs) ** 2, 0.0))
+        if hw > 0.05:
+            block(B, xc - hw, xc + hw, yc - 0.018, yc + 0.018, z - bar / 2, z + bar / 2, frame, faces="yYzZ", var=var)
+
+
+def wall_buttress(B, u0, u1, prof, mat, var=0.5):
+    """A battered buttress against a wall face on the plane y = 0 (wall coordinates, outside towards -y), from u0 to
+    u1 along the wall; prof [(z, out), ...] bottom up: at height z its front stands `out` in front of the wall
+    (sloping between points). Faces: the front, both ends, a top where the last `out` is not 0. Returns hull points."""
+    for (za, oa), (zb, ob) in zip(prof, prof[1:]):
+        rect(B, (u0, -oa, za), (u1, -oa, za), (u1, -ob, zb), (u0, -ob, zb), mat, (0.0, -(zb - za), oa - ob), var)
+        for u, want in ((u0, (-1, 0, 0)), (u1, (1, 0, 0))):
+            pts = [(u, 0.0, za), (u, -oa, za), (u, -ob, zb), (u, 0.0, zb)]
+            uniq = [q for i, q in enumerate(pts) if math.dist(q, pts[i - 1]) > 1e-6]
+            if len(uniq) >= 3:
+                B.fan(uniq, mat, want, var=var)
+    z, o = prof[-1]
+    if o > 1e-6:
+        rect(B, (u0, -o, z), (u1, -o, z), (u1, 0.0, z), (u0, 0.0, z), mat, (0, 0, 1), var)
+    return [(u, y, z) for z, o in prof for u in (u0, u1) for y in (0.0, -max(o, 0.01))]
+
+
+def downpipe(B, x, z0, z1, off, r, mat, collars=(), low=None, shoe=0.22, var=0.5):
+    """A cast-iron rainwater downpipe (house #18) against a wall face on the plane y = 0 (wall coordinates, outside
+    towards -y): a round pipe of radius r with its axis `off` in front of the wall at x, from z0 up to z1 (run z1 into
+    the cornice above); low = (z, off_low) bends it further out below z (over a plinth: straight at off_low below z,
+    a sloping offset over the next 0.3 m); a shoe at the foot kicking `shoe` out from the pipe; a socket collar and a
+    wall bracket at each height in `collars`."""
+    o0 = off if low is None else low[1]
+    pts = [(x, -o0 - shoe, z0), (x, -o0, z0 + shoe)]
+    if low is not None:
+        pts += [(x, -o0, low[0]), (x, -off, low[0] + 0.3)]
+    pts.append((x, -off, z1))
+    B.tube(pts, r, mat, sides=12, var=var)
+    for zc in collars:
+        oc = off if low is None or zc > low[0] + 0.3 else o0
+        B.lathe([[(r, zc - 0.05), (r + 0.018, zc - 0.05), (r + 0.018, zc + 0.05), (r, zc + 0.05)]], mat, segs=12,
+                center=(x, -oc, 0.0), smooth=False, var=var)
+        block(B, x - 0.02, x + 0.02, -oc + r - 0.01, 0.0, zc - 0.03, zc + 0.03, mat, faces="xXzZ", var=var)
+
+
+# ---------------------------------------------------------------------------------------------
+# House #20 (ScholarsCornerLibrary): cut geometry away round an upright cylinder (a corner turret)
+# ---------------------------------------------------------------------------------------------
+def _clip_half(poly, n, d, keep_out):
+    """Sutherland-Hodgman: the part of a polygon [(pos, uv, var), ...] with dot(pos.xy, n) >= d (keep_out) or <= d."""
+    def side(p):
+        s = p[0][0] * n[0] + p[0][1] * n[1] - d
+        return s if keep_out else -s
+    out = []
+    k = len(poly)
+    for i in range(k):
+        a, b = poly[i], poly[(i + 1) % k]
+        sa, sb = side(a), side(b)
+        if sa >= 0.0:
+            out.append(a)
+        if (sa >= 0.0) != (sb >= 0.0):
+            f = sa / (sa - sb)
+            out.append((a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f))
+    return out
+
+
+def _poly_area(poly):
+    if len(poly) < 3:
+        return 0.0
+    p = np.array([q[0] for q in poly])
+    return 0.5 * float(np.linalg.norm(np.cross(p[1:-1] - p[0], p[2:] - p[0]).sum(axis=0)))
+
+
+def clip_cylinder(B, cx, cy, r, n=72, start=0):
+    """Cut away every face (of the chunks B added from index `start` on) inside the upright cylinder round (cx, cy) of
+    radius r (an inscribed n-gon), so a roof, band or cornice built straight through a round corner turret stops at the
+    turret's wall. See clip_convex; returns the number of faces split."""
+    ang = np.linspace(0.0, 2 * math.pi, n, endpoint=False)
+    return clip_convex(B, np.stack([cx + r * np.cos(ang), cy + r * np.sin(ang)], axis=1), start=start)
+
+
+def clip_convex(B, Q, start=0):
+    """Cut away every face (of the chunks B added from index `start` on) inside the upright prism over the convex
+    plan polygon Q [(x, y), ...] (anticlockwise). Faces clear of it are kept as they are; the faces it crosses are split
+    along its sides (positions, UVs and vertex values interpolated, winding kept) and only their parts outside are
+    kept, as triangle fans. Returns the number of faces split."""
+    Q = np.asarray(Q, dtype=np.float64)
+    n = len(Q)
+    (qx0, qy0), (qx1, qy1) = Q.min(axis=0), Q.max(axis=0)
+    edges = []
+    for k in range(n):
+        a, b = Q[k], Q[(k + 1) % n]
+        nn = np.array([b[1] - a[1], a[0] - b[0]])
+        nn /= np.linalg.norm(nn)
+        edges.append((nn, float(np.dot(nn, a))))
+    split = 0
+    new_chunks = []
+    for ci, (v, F, mat, uv, sm, var) in enumerate(B.chunks):
+        if ci < start:
+            new_chunks.append((v, F, mat, uv, sm, var))
+            continue
+        P = v[F]
+        lo, hi = P[:, :, :2].min(axis=1), P[:, :, :2].max(axis=1)
+        near = (hi[:, 0] > qx0) & (lo[:, 0] < qx1) & (hi[:, 1] > qy0) & (lo[:, 1] < qy1)
+        keep = np.ones(len(F), dtype=bool)
+        tv, tuv, tvar = [], [], []
+        for fi in np.nonzero(near)[0]:
+            poly = [(v[j].astype(np.float64), uv[fi, c].astype(np.float64), float(var[j])) for c, j in enumerate(F[fi])]
+            area = _poly_area(poly)
+            inside = poly
+            for nn, d in edges:
+                inside = _clip_half(inside, nn, d, False)
+                if len(inside) < 3:
+                    break
+            if len(inside) < 3 or _poly_area(inside) < 1e-7 * max(area, 1e-9):
+                continue                                         # clear of the cylinder: keep it whole
+            keep[fi] = False
+            split += 1
+            rest = poly
+            for nn, d in edges:
+                piece = _clip_half(rest, nn, d, True)
+                rest = _clip_half(rest, nn, d, False)
+                if len(piece) >= 3 and _poly_area(piece) > 1e-9:
+                    for t in range(1, len(piece) - 1):
+                        for q in (piece[0], piece[t], piece[t + 1]):
+                            tv.append(q[0])
+                            tuv.append(q[1])
+                            tvar.append(q[2])
+                if len(rest) < 3:
+                    break
+        if keep.all():
+            new_chunks.append((v, F, mat, uv, sm, var))
+            continue
+        if keep.any():
+            used = np.unique(F[keep])
+            remap = np.full(len(v), -1, dtype=np.int64)
+            remap[used] = np.arange(len(used))
+            new_chunks.append((v[used], remap[F[keep]], mat, uv[keep], sm, var[used]))
+        if tv:
+            m = len(tv) // 3
+            new_chunks.append((np.asarray(tv, dtype=np.float32), np.arange(3 * m, dtype=np.int64).reshape(m, 3), mat,
+                               np.asarray(tuv, dtype=np.float32).reshape(m, 3, 2), sm, np.asarray(tvar, dtype=np.float32)))
+    B.chunks = new_chunks
+    return split
+
+
+# ---------------------------------------------------------------------------------------------
+# House #21 (CanalSideMerchantHouse): a terrace railing with a band of rings under its top rail
+# ---------------------------------------------------------------------------------------------
+def ring_railing(B, x0, x1, y, z0, h, mat, pitch=0.14, band=0.20, rail=0.05, bar=0.024, var=0.5):
+    """Iron terrace railing along wall x in the plane y (wall or house coordinates): a bottom rail, a flat top rail,
+    a second rail `band` below it with a row of round rings between the two, and square bars every ~pitch from the
+    bottom rail up to the band's lower rail. The rings sit one per bar gap, on the plane y (the posts are the caller's)."""
+    zt = z0 + h
+    zb = zt - rail - band                                     # the band's lower rail (its top face)
+    for za, zz in ((z0 + 0.05, z0 + 0.05 + rail), (zt - rail, zt), (zb - 0.03, zb)):
+        block(B, x0, x1, y - 0.025, y + 0.025, za, zz, mat, faces="yYzZ", var=var)
+    n = max(1, int(round((x1 - x0) / pitch)))
+    xs = [x0 + (x1 - x0) * (k + 0.5) / n for k in range(n)]
+    for x in xs:
+        block(B, x - bar / 2, x + bar / 2, y - bar / 2, y + bar / 2, z0 + 0.05 + rail, zb - 0.03, mat, faces="xXyY", var=var)
+    r = min(band, (x1 - x0) / n) / 2 - 0.012
+    zc = zb + band / 2
+    a = np.radians(np.linspace(0.0, 360.0, 13)[:-1])
+    for k in range(n):
+        xc = x0 + (x1 - x0) * (k + 0.5) / n
+        B.tube([(xc + r * math.cos(q), y, zc + r * math.sin(q)) for q in a], 0.011, mat, sides=6, closed=True, var=var)
+
+
+def flower_box(B, x0, x1, z0, out, h, box_mat, leaf_mat, flower_mat, y=0.0, seed=1, var=0.5):
+    """A window flower box (house #24) against a wall face on the plane y (wall coordinates, outside towards -y): a
+    plank trough x0..x1, `out` deep, z0..z0 + h, on two small brackets; low mounds of leaves along its top and small
+    flowers dotted over them."""
+    rng = np.random.default_rng(seed)
+    yf, yb = y - out, y
+    block(B, x0, x1, yf, yb, z0, z0 + h, box_mat, faces="xXyzZ", var=var)
+    for xb in (x0 + 0.08, x1 - 0.12):
+        block(B, xb, xb + 0.04, yf + 0.05, yb, z0 - 0.14, z0, box_mat, faces="xXyz", var=var)
+    n = max(2, int(round((x1 - x0) / 0.20)))
+    r = min(out * 0.55, (x1 - x0) / n * 0.75)
+    zt = z0 + h - 0.03
+    tops = []
+    for k in range(n):
+        cx = x0 + (x1 - x0) * (k + 0.5) / n
+        cy = (yf + yb) / 2 + rng.uniform(-0.02, 0.02)
+        rr = r * rng.uniform(0.85, 1.1)
+        hh = rr * rng.uniform(0.75, 1.0)
+        B.lathe([[(rr, zt), (rr * 0.92, zt + hh * 0.4), (rr * 0.6, zt + hh * 0.8), (0.001, zt + hh)]], leaf_mat, segs=8,
+                center=(cx, cy, 0.0), smooth=True, var=var)
+        tops.append((cx, cy, rr, hh))
+    for k in range(int((x1 - x0) / 0.06)):
+        cx, cy, rr, hh = tops[int(rng.integers(len(tops)))]
+        a, s = rng.uniform(0.0, 2 * math.pi), rng.uniform(0.0, 0.8)
+        fx, fy = cx + rr * s * math.cos(a), cy + rr * s * math.sin(a)
+        fz = zt + hh * (1.0 - s * s) * 0.95
+        fr = 0.03
+        B.lathe([[(0.001, fz - fr * 0.4), (fr, fz), (0.001, fz + fr * 0.5)]], flower_mat, segs=5, center=(fx, fy, 0.0),
+                smooth=False, var=var)

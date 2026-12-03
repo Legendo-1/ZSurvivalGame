@@ -1247,6 +1247,8 @@ def jetty_mirror(wl, L):
     out["plates"] = [[L - b, L - a, c, d, p] for a, b, c, d, p in wl.get("plates", [])]
     out["braces"] = [[L - xa, za, L - xb, zb] for xa, za, xb, zb in wl.get("braces", [])]
     out["windows"] = [[L - b, L - a, c, d, n, m] for a, b, c, d, n, m in wl.get("windows", [])]
+    if "arched" in wl:                                            # house #17
+        out["arched"] = [[L - b, L - a, c, d, n, m] for a, b, c, d, n, m in wl["arched"]]
     return out
 
 
@@ -1261,6 +1263,9 @@ def jetty_wall(E, I, wl, L, z0, top, t, ws, hulls):
     # "louvres" are louvre boards in the outer face (closed at their back, so core and inner face stay whole),
     # "infill" is the outer face's material (a timber-clad wall)
     wins += [tuple(h[:4]) for h in wl.get("holes", [])]
+    # house #17: "arched" [[x0, x1, z0, zs, cols, rows], ...] round-headed casements (radius (x1 - x0) / 2, spring zs)
+    arched = wl.get("arched", [])
+    wins += [(a[0], a[1], a[2], a[3] + (a[1] - a[0]) / 2) for a in arched]
     louv = [tuple(h[:4]) for h in wl.get("louvres", [])]
     infill = wl.get("infill", "Plaster")
     # house #14: "panels" [[x0, x1, z0, z1, mat], ...] are parts of the outer face in another material (a brick bay
@@ -1292,6 +1297,10 @@ def jetty_wall(E, I, wl, L, z0, top, t, ws, hulls):
             g, w = sh["gap"], sh["w"]
             hk.plank_shutter(E, x0 - g - w, x0 - g, wz0, wz1, -0.08, sh["mat"], sh["iron"], hinge="r")
             hk.plank_shutter(E, x1 + g, x1 + g + w, wz0, wz1, -0.08, sh["mat"], sh["iron"], hinge="l")
+    for x0, x1, wz0, zs, c, r in arched:
+        rr, xc = (x1 - x0) / 2, (x0 + x1) / 2
+        hk.arched_opening(E, I, xc, wz0, zs, rr, t, ws["rec"], ws.get("reveal", "Timber"), inner_from=ws["rec"], spandrel=infill)
+        hk.arched_sash(E, xc, wz0, zs, rr, ws["rec"], ws["frame"], "Glass", c, r, depth=ws["depth"], fw=ws.get("arch_fw", ws["fw"]))
     hulls.append(xf(E, [(x, y, z) for x, z in outline for y in (0.0, t)] + [(x, y, z0) for x in (0.0, L) for y in (0.0, t)]))
 
 
@@ -1538,6 +1547,24 @@ def loft_roof_frame(spec):
     return gk.translate(xr, yf, 0.0) @ gk.rot_z(90.0)
 
 
+def loft_arched_leaf(B, w, h, hs, dr, left):
+    """A plank leaf with an elliptical head (house #17) in leaf space (x 0..w, face on y = 0): plank_leaf up to the
+    spring hs, then a half-ellipse board (half width w / 2, rise h - hs) on top."""
+    lt = dr["leaf_t"]
+    hk.plank_leaf(B, w, hs, dr["mat"], dr["iron"], t=lt, planks=dr["planks"], straps=tuple(dr["straps"]),
+                  hinge="l" if left else "r", ring=dr.get("ring", 0.45))
+    arc = hk.arc_pts(w / 2, hs, w / 2, n=24, rz=h - hs)
+    for y, want in ((0.0, (0, -1, 0)), (lt, (0, 1, 0))):
+        B.fan([(x, y, z) for x, z in arc], dr["mat"], want, hub=(w / 2, y, hs))
+    for (xa, za), (xb, zb) in zip(arc, arc[1:]):
+        hk.rect(B, (xa, 0.0, za), (xb, 0.0, zb), (xb, lt, zb), (xa, lt, za), dr["mat"], ((xa + xb) / 2 - w / 2, 0.0, (za + zb) / 2 - hs))
+    for k in range(1, dr["planks"]):                              # the plank joints carried up into the head
+        x = w * k / dr["planks"]
+        zt = hs + (h - hs) * math.sqrt(max(1.0 - ((x - w / 2) / (w / 2)) ** 2, 0.0)) - 0.02
+        if zt > hs + 0.02:
+            hk.block(B, x - 0.006, x + 0.006, -0.003, 0.0, hs, zt, dr["mat"], faces="xXy")
+
+
 def loft_ground(E, I, spec, hulls):
     """The rubble ground floor: four rubble faces, the door (jambs, lintel, reveals, threshold, a separate plank
     leaf), cores and inner faces up to the timber, collision."""
@@ -1551,25 +1578,54 @@ def loft_ground(E, I, spec, hulls):
         face_holes, core_holes, inner_holes, cut = [], [], [], None
         if side == dr["side"]:
             x0, x1 = dr["x"]
-            zh = dr["z1"]
             jw, jp, jm = dr["jamb"]["w"], dr["jamb"]["proud"], dr["jamb"]["mat"]
-            ln = dr["lintel"]
-            lx0, lx1 = ln["x"]
             ly, lt = dr["leaf_y"], dr["leaf_t"]
-            for a, b in ((x0 - jw, x0), (x1, x1 + jw)):
-                hk.block(E, a, b, -jp, 0.0, 0.0, zh, jm, faces="xXy")
-            hk.block(E, lx0, lx1, -ln["proud"], 0.0, zh, ln["z1"], jm, faces="xXyzZ")
-            hk.reveal(E, (x0, x1, 0.0, zh), 0.0, ly, jm, sides="lrt")
+            left = dr.get("hinge", "left") == "left"
+            ar = dr.get("arch")
+            if ar:      # house #17: a round-headed (elliptical) doorway: jambs to the spring, an arch ring, an arched leaf
+                zs, rz, rw = ar["spring"], ar["rz"], ar["ring"]
+                rr, xc = (x1 - x0) / 2, (x0 + x1) / 2
+                zh = zs + rz
+                ztop = zh + rw
+                for a, b in ((x0 - jw, x0), (x1, x1 + jw)):
+                    hk.block(E, a, b, -jp, 0.0, 0.0, zs, jm, faces="xXy")
+                # the rubble is cut in steps round the ring; the notches are closed at the joint plane behind the
+                # blocks, and the ring's extrados runs back to that plane
+                yj = rb["chamfer"] + 0.002
+                E.push(gk.translate(0.0, yj, 0.0))
+                hk.arch_ring(E, xc, zs, rr, rr + rw, -jp - yj, jm, rz0=rz, rz1=rz + rw)
+                E.pop()
+                hk.arch_spandrels(E, xc, zs, rr + rw, x0 - jw, x1 + jw, ztop, yj, stone, rz=rz + rw)
+                steps = []
+                n = 8
+                for k in range(n):
+                    za, zb = zs + (ztop - zs) * k / n, zs + (ztop - zs) * (k + 1) / n
+                    hw = (rr + rw) * math.sqrt(max(1.0 - ((za - zs) / (rz + rw)) ** 2, 0.0))
+                    steps.append((xc - hw, xc + hw, za - 0.001, zb))
+                hk.reveal(E, (x0, x1, 0.0, zs), -jp, ly, jm, sides="lr")
+                hk.arch_intrados(E, xc, zs, rr, -jp, ly, jm, rz=rz)
+                w, h = x1 - x0 - 0.01, zh - F0 - 0.005
+
+                def make(B, w=w, h=h, left=left):
+                    loft_arched_leaf(B, w, h, zs - F0, dr, left)
+                face_holes = [(x0 - jw, x1 + jw, 0.0, zs)] + steps
+            else:
+                zh = dr["z1"]
+                ln = dr["lintel"]
+                lx0, lx1 = ln["x"]
+                for a, b in ((x0 - jw, x0), (x1, x1 + jw)):
+                    hk.block(E, a, b, -jp, 0.0, 0.0, zh, jm, faces="xXy")
+                hk.block(E, lx0, lx1, -ln["proud"], 0.0, zh, ln["z1"], jm, faces="xXyzZ")
+                hk.reveal(E, (x0, x1, 0.0, zh), 0.0, ly, jm, sides="lrt")
+                w, h = x1 - x0 - 0.01, zh - F0 - 0.005
+
+                def make(B, w=w, h=h, left=left):
+                    hk.plank_leaf(B, w, h, dr["mat"], dr["iron"], t=lt, planks=dr["planks"], straps=tuple(dr["straps"]),
+                                  hinge="l" if left else "r", ring=dr.get("ring", 0.45))
+                face_holes = [(x0 - jw, x1 + jw, 0.0, zh), (lx0, lx1, zh, ln["z1"])]
             hk.reveal(I, (x0, x1, F0, zh), ly + lt, t, "Plaster", sides="lrt")
             hk.block(E, x0, x1, -jp, t, 0.0, F0, jm, faces="yZ")                     # threshold
-            w, h = x1 - x0 - 0.01, zh - F0 - 0.005
-            left = dr.get("hinge", "left") == "left"
-
-            def make(B, w=w, h=h, left=left):
-                hk.plank_leaf(B, w, h, dr["mat"], dr["iron"], t=lt, planks=dr["planks"], straps=tuple(dr["straps"]),
-                              hinge="l" if left else "r", ring=dr.get("ring", 0.45))
             separate_leaf(E, (x0 + 0.005) if left else (x1 - 0.005), left, w, h, ly, F0, lt, make, seed=31 + len(DOORS))
-            face_holes = [(x0 - jw, x1 + jw, 0.0, zh), (lx0, lx1, zh, ln["z1"])]
             core_holes = [(x0, x1, 0.0, zh)]
             inner_holes = [(x0, x1, F0, zh)]
             cut = (x0, x1, zh)
@@ -1583,8 +1639,18 @@ def loft_ground(E, I, spec, hulls):
                 face_holes = face_holes + [(wx0, wx1, wz0, wz1)]
                 core_holes = core_holes + [(wx0, wx1, wz0, wz1)]
                 inner_holes = inner_holes + [(wx0, wx1, wz0, wz1)]
+        # house #21: "clad" {side: [[u0, u1, mat], ...]} parts of a side faced with flat boards (planks) instead of
+        # rubble, flush with the rubble's joint plane; the rubble is cut out there, core and inner face stay whole
+        for cu0, cu1, cmat in g.get("clad", {}).get(side, []):
+            hk.flat_face(E, cu0, cu1, 0.0, Z1, cmat, holes=list(face_holes), cell=0.6)
+            face_holes = face_holes + [(cu0, cu1, 0.0, Z1)]
         hk.rubble_face(E, 0.0, L, 0.0, Z1, stone, holes=face_holes, course=rb["course"], length=tuple(rb["length"]),
                        chamfer=rb["chamfer"], jitter=rb["jitter"], seed=7 + 101 * k)
+        for bt in g.get("buttresses", []):  # house #17: battered buttresses, "y" [y0, y1] in house y on the "sides"
+            if side in bt["sides"]:
+                y0, y1 = bt["y"]
+                u0, u1 = (y0, y1) if side == "right" else (L - y1, L - y0)
+                hulls.append(xf(E, hk.wall_buttress(E, u0, u1, [tuple(p) for p in bt["prof"]], bt.get("mat", stone))))
         hk.wall_core(E, L, 0.0, ZT, t, holes=core_holes)
         hk.flat_face(I, t, L - t, F0, ZT, "Plaster", holes=inner_holes, y=t, inward=True)
         if cut:
@@ -1674,8 +1740,11 @@ def build_townhouse_loft(spec):
     if ho:
         hk.hoist_crane(E, ho["x"], ho["y_wall"], ho["y_tip"], ho["z_beam"], ho["beam_h"], tuple(ho["foot"]), ho["wheel_r"],
                        tuple(ho["block"]), ho["block_r"], ho["hook_z"], ho["iron"], ho["rope"])
-    for x0, x1, y0, y1, z0, z1, mat in spec.get("blocks", []):   # house #13: free blocks (joist ends under the jetty)
-        hk.block(E, x0, x1, y0, y1, z0, z1, mat, faces="xXyz")
+    for bl in spec.get("blocks", []):   # house #13: free blocks (joist ends under the jetty); house #17: optional faces
+        hk.block(E, *bl[:7], faces=bl[7] if len(bl) > 7 else "xXyz")
+    for cb in spec["ground"].get("corners", []):   # house #17: battered clasping blocks round stone corners
+        hulls.append(hk.corner_block(E, cb["at"][0], cb["at"][1], cb["s"][0], cb["s"][1], [tuple(p) for p in cb["prof"]], cb["a"],
+                                     cb.get("mat", spec["ground"]["stone"])))
     # inside: one empty room from the floor up to a ceiling under the roof
     t = spec["ground"]["t"]
     hk.rect(I, (t, t, F0), (W - t, t, F0), (W - t, D - t, F0), (t, D - t, F0), "Timber", (0, 0, 1))
@@ -2727,16 +2796,160 @@ def keep_door(E, I, spec, L, t, hulls):
             hk.grille_leaf(B, w, h, "Door", "Metal", t=lt, pitch=dr["pitch"], rails=tuple(dr["rails"]), hinge="l" if left else "r",
                            ring=dr["ring_pull"])
         separate_leaf(E, x0 + 0.005 if left else x1 - 0.005, left, w, h, ly, F0, lt, make, seed=31 + len(DOORS))
-    hulls += [xf(E, hk.box_pts(-sp, x0, 0.0, t, 0.0, spec["frieze"]["z"][0])),
-              xf(E, hk.box_pts(x1, L + sp, 0.0, t, 0.0, spec["frieze"]["z"][0])),
-              xf(E, hk.box_pts(x0, x1, 0.0, t, zs + 0.5 * rz, spec["frieze"]["z"][0]))]
+    Z1 = keep_wall_top(spec)
+    hulls += [xf(E, hk.box_pts(-sp, x0, 0.0, t, 0.0, Z1)),
+              xf(E, hk.box_pts(x1, L + sp, 0.0, t, 0.0, Z1)),
+              xf(E, hk.box_pts(x0, x1, 0.0, t, zs + 0.5 * rz, Z1))]
     return (x0, x1, 0.0, zs + rz)
+
+
+def keep_wall_top(spec):
+    """Top of the walls' faces: the frieze foot (house #12), the battlement's cornice foot (house #18) or the
+    crowning cornice's foot (house #19, "top")."""
+    if "top" in spec:
+        return spec["top"]["z"]
+    return spec["frieze"]["z"][0] if "frieze" in spec else spec["battlement"]["cornice"]["z"][0]
+
+
+def keep_height(spec):
+    """Top of the house: the coping (house #12), the merlon caps (house #18) or the railing posts (house #19)."""
+    if "top" in spec:
+        rl = spec["top"]["railing"]
+        return spec["deck"] + rl["post"]["h"] + rl["post"]["finial"]
+    if "coping" in spec:
+        return spec["coping"]["z"][1]
+    m = spec["battlement"]["merlons"]
+    return m["top"] + m["cap"][0]
+
+
+def keep_gate(E, spec, L, t, hulls):
+    """House #18's front gate (front wall coordinates, door "kind": "square"): a rectangular doorway w x h in a flat
+    surround (jambs and a head `jamb` wide, `proud` out), reveals back through the wall, a threshold, and two
+    iron-gated leaves (grille_leaf, DOORS) at leaf_y. Returns the hole cut in the wall."""
+    dr = spec["door"]
+    xc, w, H = dr.get("xc", L / 2), dr["w"], dr["h"]
+    x0, x1 = xc - w / 2, xc + w / 2
+    sp, jw, sm = dr["proud"], dr["jamb"], dr["mat"]
+    F0, ly, lt = spec["floor"], dr["leaf_y"], dr["leaf_t"]
+    hk.block(E, x0 - jw, x0, -sp, 0.0, 0.0, H, sm, faces="xXy")
+    hk.block(E, x1, x1 + jw, -sp, 0.0, 0.0, H, sm, faces="xXy")
+    hk.block(E, x0 - jw, x1 + jw, -sp, 0.0, H, H + jw, sm, faces="xXyzZ")
+    hk.reveal(E, (x0, x1, 0.0, H), 0.0, t, sm, sides="lrt")
+    hk.reveal(E, (x0, x1, F0, H), -sp, t, sm, sides="b")                      # the threshold
+    hk.block(E, x0, x1, -sp, 0.0, 0.0, F0, sm, faces="y")
+    lw, lh = w / 2 - 0.005, H - F0 - 0.005
+    for left in (True, False):
+        def make(B, left=left):
+            hk.grille_leaf(B, lw, lh, "Door", "Metal", t=lt, pitch=dr["pitch"], rails=tuple(dr["rails"]), frame=dr.get("frame", 0.05),
+                           hinge="l" if left else "r", ring=dr["ring_pull"])
+        separate_leaf(E, x0 + 0.005 if left else x1 - 0.005, left, lw, lh, ly, F0, lt, make, seed=31 + len(DOORS))
+    Z1 = keep_wall_top(spec)
+    hulls += [xf(E, hk.box_pts(0.0, x0, 0.0, t, 0.0, Z1)), xf(E, hk.box_pts(x1, L, 0.0, t, 0.0, Z1)),
+              xf(E, hk.box_pts(x0, x1, 0.0, t, H, Z1))]
+    return (x0, x1, 0.0, H)
+
+
+def keep_framed_window(E, I, ws, x0, x1, z0, z1, t):
+    """House #18's window (kind "framed"): a barred window (grate_window) in a flat surround `frame` wide and `proud`
+    out, with rivet studs every `rivet` along the middle of the surround."""
+    b, p, fm = ws["frame"], ws["proud"], ws.get("mat", "Trim")
+    rec = ws["rec"]
+    hk.block(E, x0 - b, x0, -p, 0.0, z0 - b, z1 + b, fm, faces="xXyzZ")
+    hk.block(E, x1, x1 + b, -p, 0.0, z0 - b, z1 + b, fm, faces="xXyzZ")
+    hk.block(E, x0, x1, -p, 0.0, z1, z1 + b, fm, faces="yzZ")
+    hk.block(E, x0, x1, -p, 0.0, z0 - b, z0, fm, faces="yzZ")
+    hk.grate_window(E, x0, x1, z0, z1, rec, fm, "Glass", "Metal", bars=ws["bars"], rails=tuple(ws["rails"]), ext=0.0,
+                    bar=ws.get("bar", 0.032))
+    hk.reveal(E, (x0, x1, z0, z1), 0.0, rec, fm, sides="b")
+    hk.reveal(I, (x0, x1, z0, z1), rec, t, "Plaster")
+    s, rm, h = ws["rivet"], ws.get("rivet_mat", "Brass"), 0.016
+    ax, bx, az, bz = x0 - b / 2, x1 + b / 2, z0 - b / 2, z1 + b / 2
+    pts = []
+    for (pa, pb) in (((ax, az), (bx, az)), ((bx, az), (bx, bz)), ((bx, bz), (ax, bz)), ((ax, bz), (ax, az))):
+        n = max(2, int(round(math.dist(pa, pb) / s)))
+        pts += [(pa[0] + (pb[0] - pa[0]) * k / n, pa[1] + (pb[1] - pa[1]) * k / n) for k in range(n)]
+    for x, z in pts:
+        hk.block(E, x - h, x + h, -p - 0.02, -p, z - h, z + h, rm, faces="xXyzZ")
+
+
+def keep_corbels(E, spec, L):
+    """House #18: small corbels under the battlement's cornice along one wall (wall coordinates)."""
+    cb = spec["battlement"]["corbels"]
+    za, zb = cb["z"]
+    n = max(1, int(round((L - 2 * cb["end"]) / cb["pitch"])))
+    hw, pr = cb["w"] / 2, cb["proud"]
+    for c in np.linspace(cb["end"], L - cb["end"], n + 1):
+        hk.block(E, c - hw, c + hw, -pr, 0.0, za + 0.1, zb, "Trim", faces="xXyz")
+        hk.block(E, c - hw + 0.03, c + hw - 0.03, -pr * 0.55, 0.0, za, za + 0.1, "Trim", faces="xXyz")
+
+
+def keep_battlement(E, spec, hulls):
+    """House #18's top: a cornice round the house, a parapet over it (`proud` out of the walls, its inner face `in`
+    inside them) up to the embrasure sill, merlons with caps on every side (`n` per side, `w` wide per side, the
+    corner merlons flush with the corners; the side ones stop inside the front and back parapet), the paved deck."""
+    W, D, t = spec["width"], spec["depth"], spec["wall"]
+    bt = spec["battlement"]
+    cz0, cz1 = bt["cornice"]["z"]
+    cp = bt["cornice"]["proud"]
+    pa = bt["parapet"]
+    pp, pin, sill = pa["proud"], pa["in"], pa["sill"]
+    deck = spec["deck"]
+    loop = hk.plan_loop(W, D)
+    E.sweep([(x, y, cz0) for x, y in loop], [[(0.0, 0.0), (cp, 0.0), (cp, cz1 - cz0), (pp, cz1 - cz0)]], "Trim", closed=True)
+    E.sweep([(x, y, cz0) for x, y in loop], [[(pp, cz1 - cz0), (pp, sill - cz0), (-pin, sill - cz0), (-pin, deck - cz0)]], "Stone",
+            closed=True)
+    mr = bt["merlons"]
+    top, (ch, co), n = mr["top"], mr["cap"], mr["n"]
+    for side in ("front", "right", "back", "left"):
+        m, L = hk.facade_frame(side, W, D)
+        mw = mr["w"][side]
+        g = (L + 2 * pp - n * mw) / (n - 1)
+        clip = side in ("right", "left")
+        E.push(m)
+        for k in range(n):
+            a = -pp + k * (mw + g)
+            b = a + mw
+            ca, cb = a - co, b + co
+            fa, fb = "x", "X"
+            if clip and k == 0:
+                a, ca, fa = pin, pin + co, ""
+            if clip and k == n - 1:
+                b, cb, fb = L - pin, L - pin - co, ""
+            hk.block(E, a, b, -pp, pin, sill, top, "Stone", faces=fa + fb + "yY")
+            hk.block(E, ca, cb, -pp - co, pin + co, top, top + ch, "Trim", faces=fa + fb + "yYzZ")
+        E.pop()
+    n_, k_ = max(1, int(round((W - 2 * pin) / 1.0))), max(1, int(round((D - 2 * pin) / 1.0)))
+    xs, ys = np.linspace(pin, W - pin, n_ + 1), np.linspace(pin, D - pin, k_ + 1)
+    for i in range(n_):
+        for j in range(k_):
+            hk.rect(E, (xs[i], ys[j], deck), (xs[i + 1], ys[j], deck), (xs[i + 1], ys[j + 1], deck), (xs[i], ys[j + 1], deck), "Roof", (0, 0, 1))
+    hulls.append(hk.box_pts(t, W - t, t, D - t, deck - 0.3, deck))
+    for x0, x1, y0, y1 in ((-cp, W + cp, -cp, pin), (-cp, W + cp, D - pin, D + cp), (-cp, pin, pin, D - pin), (W - pin, W + cp, pin, D - pin)):
+        hulls.append(hk.box_pts(x0, x1, y0, y1, cz0, top))
+
+
+def keep_plinth(E, spec, hulls):
+    """House #18: a plinth round the house (`h` high, `proud` out, a sloping top back to the wall at `top`), broken at
+    the front door's surround."""
+    W, D = spec["width"], spec["depth"]
+    pl = spec["plinth"]
+    h, top, pp, mat = pl["h"], pl["top"], pl["proud"], pl.get("mat", "Gauged")
+    prof = [[(0.0, 0.0), (pp, 0.0), (pp, h), (0.0, top)]]
+    dr = spec["door"]
+    xc, half = dr.get("xc", W / 2), dr["w"] / 2 + dr["jamb"]
+    bx0, bx1 = xc - half, xc + half
+    E.sweep([(bx1, 0.0, 0.0), (W, 0.0, 0.0), (W, D, 0.0), (0.0, D, 0.0), (0.0, 0.0, 0.0), (bx0, 0.0, 0.0)], prof, mat,
+            ghost=((bx1 - 1.0, 0.0, 0.0), (bx0 + 1.0, 0.0, 0.0)))
+    for x, want in ((bx1, (-1, 0, 0)), (bx0, (1, 0, 0))):
+        E.fan([(x, 0.0, 0.0), (x, -pp, 0.0), (x, -pp, h), (x, 0.0, top)], mat, want)
+    for x0, x1, y0, y1 in ((-pp, bx0, -pp, 0.0), (bx1, W + pp, -pp, 0.0), (-pp, W + pp, D, D + pp), (-pp, 0.0, 0.0, D), (W, W + pp, 0.0, D)):
+        hulls.append(hk.box_pts(x0, x1, y0, y1, 0.0, top))
 
 
 def keep_walls(E, I, spec, hulls):
     """The four walls (wall coordinates per side): faces, core, inner faces, windows, the door and lantern, quoins."""
     W, D, t = spec["width"], spec["depth"], spec["wall"]
-    Z1 = spec["frieze"]["z"][0]
+    Z1 = keep_wall_top(spec)
     F0, CEIL = spec["floor"], spec["ceiling"]
     wins = spec["windows"]
     for side in ("front", "right", "back", "left"):
@@ -2749,7 +2962,11 @@ def keep_walls(E, I, spec, hulls):
                 holes.append((xc - ws["w"] / 2, xc + ws["w"] / 2, ws["z"][0], ws["z"][1], key))
         cut = [h[:4] for h in holes]
         if side == "front":
-            cut.append(keep_door(E, I, spec, L, t, hulls))
+            kind = spec["door"].get("kind")
+            if kind == "transom":                                   # house #19
+                cut.append(keep_transom_door(E, spec, L, t, hulls))
+            else:
+                cut.append(keep_gate(E, spec, L, t, hulls) if kind == "square" else keep_door(E, I, spec, L, t, hulls))
         else:
             hulls.append(xf(E, hk.box_pts(0.0, L, 0.0, t, 0.0, Z1)))
         hk.flat_face(E, 0.0, L, 0.0, Z1, "Stone", holes=cut, cell=0.6)
@@ -2758,6 +2975,12 @@ def keep_walls(E, I, spec, hulls):
         for x0, x1, z0, z1, key in holes:
             ws = wins[key]
             rec = ws["rec"]
+            if ws["kind"] == "framed":                              # house #18
+                keep_framed_window(E, I, ws, x0, x1, z0, z1, t)
+                continue
+            if ws["kind"] == "architrave":                          # house #19
+                keep_arch_window(E, I, ws, x0, x1, z0, z1, t)
+                continue
             sl, hd = ws["sill"], ws["head"]
             hk.sill(E, x0 - sl["ext"], x1 + sl["ext"], z0, "Trim", h=sl["h"], proud=sl["proud"], back=rec)
             hk.lintel(E, x0 - hd["ext"], x1 + hd["ext"], z1, z1 + hd["h"], "Trim", proud=hd["proud"])
@@ -2772,9 +2995,15 @@ def keep_walls(E, I, spec, hulls):
                 E.pop()
                 hk.reveal(I, (x0, x1, z0, z1), rec + ws["t"], t, "Plaster")
         # quoins up this face's left corner (the next face's right corner gets the other half)
-        q = spec["quoins"]
-        for k, (za, zb) in enumerate(q["zones"]):
+        q = spec.get("quoins")                                     # house #18 has none
+        for k, (za, zb) in enumerate(q["zones"] if q else []):
             hk.quoin_corner(E, za, zb, q["course"], q["long"], q["short"], q["proud"], "Stone", start_long=(k % 2 == 0))
+        if "battlement" in spec:
+            keep_corbels(E, spec, L)
+        for dp in spec.get("downpipes", []):
+            if dp["side"] == side:
+                hk.downpipe(E, dp["u"], 0.0, dp["z1"], dp["off"], dp["r"], "Metal", collars=dp.get("collars", ()),
+                            low=dp.get("low"), shoe=dp.get("shoe", 0.22))
         if side == "front" and spec.get("lantern"):
             ln = spec["lantern"]
             hk.wall_lantern(E, ln["x"], 0.0, ln["z"], ln["out"], "Metal", "Lamp")
@@ -2785,12 +3014,21 @@ def keep_walls(E, I, spec, hulls):
 def keep_top(E, spec, hulls):
     """Buttresses, string courses, the frieze course, the coping round the roof deck, the deck."""
     W, D, t = spec["width"], spec["depth"], spec["wall"]
-    bt = spec["buttress"]
-    prof = [tuple(p) for p in bt["profile"]]
-    for cx, cy, sx, sy in ((0.0, 0.0, -1, -1), (W, 0.0, 1, -1), (W, D, 1, 1), (0.0, D, -1, 1)):
-        hulls.append(hk.corner_block(E, cx, cy, sx, sy, prof, bt["a"], bt["mat"]))
-    for b in spec["bands"]:
+    bt = spec.get("buttress")                                      # house #18: none, a plinth instead
+    if bt:
+        prof = [tuple(p) for p in bt["profile"]]
+        for cx, cy, sx, sy in ((0.0, 0.0, -1, -1), (W, 0.0, 1, -1), (W, D, 1, 1), (0.0, D, -1, 1)):
+            hulls.append(hk.corner_block(E, cx, cy, sx, sy, prof, bt["a"], bt["mat"]))
+    if spec.get("plinth"):
+        keep_plinth(E, spec, hulls)
+    for b in spec.get("bands", []):
         hk.band_loop(E, W, D, b["z"][0], b["z"][1], b["proud"], "Trim")
+    if "battlement" in spec:
+        keep_battlement(E, spec, hulls)
+        return
+    if "top" in spec:                                              # house #19
+        keep_cornice_top(E, spec, hulls)
+        return
     loop = [(x, y, 0.0) for x, y in hk.plan_loop(W, D)]
     fz0, fz1 = spec["frieze"]["z"]
     fp = spec["frieze"]["proud"]
@@ -2811,11 +3049,199 @@ def keep_top(E, spec, hulls):
         hulls.append(hk.box_pts(x0, x1, y0, y1, fz0, cz1))
 
 
+def keep_arch_window(E, I, ws, x0, x1, z0, z1, t):
+    """House #19's window (kind "architrave"): a casement (sash_window, no meeting rail) at `rec`, reveals, an
+    architrave round it (frame_run, `arch` = [width, proud]), a sill under it, and with `cap` a frieze block over the
+    architrave and a moulded cornice cap (cap: z = [foot, top] above z1, out, ext past the architrave)."""
+    rec, fm = ws["rec"], ws.get("mat", "Trim")
+    aw, ap = ws["arch"]
+    prof = [(aw, 0.0), (aw, ap), (aw - 0.04, ap), (aw - 0.05, ap * 0.75), (0.05, ap * 0.75), (0.04, ap), (0.0, ap), (0.0, 0.0)]
+    hk.reveal(E, (x0, x1, z0, z1), 0.0, rec, fm, sides="lrt")
+    hk.sash_window(E, x0, x1, z0, z1, "Metal", "Glass", ws["panes"][0], ws["panes"][1], y=rec, depth=0.06, fw=0.065, meeting=False)
+    hk.reveal(I, (x0, x1, z0, z1), rec + 0.06, t, "Plaster")
+    hk.frame_run(E, x0, x1, z0, z1, prof, fm)
+    sl = ws["sill"]
+    hk.sill(E, x0 - aw - sl["ext"], x1 + aw + sl["ext"], z0, fm, h=sl["h"], proud=sl["proud"], back=rec)
+    cp = ws.get("cap")
+    if cp:
+        a, b = z1 + aw, z1 + cp["z"][0]
+        if b > a:
+            hk.block(E, x0 - aw, x1 + aw, -ap * 0.75, 0.0, a, b, fm, faces="xXyZ")
+        h, o = cp["z"][1] - cp["z"][0], cp["out"]
+        prof = [(0.0, 0.0), (o * 0.35, 0.0), (o * 0.35, h * 0.25), (o * 0.5, h * 0.4), (o * 0.75, h * 0.6), (o, h * 0.75), (o, h), (0.0, h)]
+        hk.moulding_run(E, x0 - aw - cp["ext"], x1 + aw + cp["ext"], b, prof, fm)
+
+
+def keep_transom_door(E, spec, L, t, hulls):
+    """House #19's front door (front wall coordinates, door "kind": "transom"): a rectangular doorway w x h in a flat
+    surround (jambs `jamb` wide from the top step, a head block up to `head`, a moulded cap), reveals back through the
+    wall, two steps in front, a threshold, a glazed transom with a diamond lattice over a transom bar, and two panelled
+    leaves (panel_leaf, DOORS) at leaf_y, the left one with a ring knocker. Returns the hole cut in the wall."""
+    dr = spec["door"]
+    xc, w, H = dr.get("xc", L / 2), dr["w"], dr["h"]
+    x0, x1 = xc - w / 2, xc + w / 2
+    sp, jw, sm = dr["proud"], dr["jamb"], dr["mat"]
+    F0, ly, lt, lz = spec["floor"], dr["leaf_y"], dr["leaf_t"], dr["leaf_top"]
+    for s in dr["steps"]:
+        hk.block(E, xc - s["half"], xc + s["half"], -s["out"], 0.0, s["z"][0], s["z"][1], s.get("mat", "Gauged"), faces="xXyZ")
+    hd = dr["head"]
+    hk.block(E, x0 - jw, x0, -sp, 0.0, F0, H, sm, faces="xXy")
+    hk.block(E, x1, x1 + jw, -sp, 0.0, F0, H, sm, faces="xXy")
+    hk.block(E, x0 - jw, x1 + jw, -sp, 0.0, H, hd, sm, faces="xXyZ")
+    cp = dr["cap"]
+    h, o = cp["h"], cp["out"]
+    prof = [(0.0, 0.0), (sp + o * 0.3, 0.0), (sp + o * 0.5, h * 0.35), (sp + o, h * 0.7), (sp + o, h), (0.0, h)]
+    hk.moulding_run(E, x0 - jw - cp["ext"], x1 + jw + cp["ext"], hd, prof, sm)
+    hk.reveal(E, (x0, x1, 0.0, H), 0.0, t, sm, sides="lrt")
+    hk.reveal(E, (x0, x1, F0, H), -sp, t, sm, sides="b")                      # the threshold
+    hk.block(E, x0, x1, -sp, 0.0, 0.0, F0, sm, faces="y")
+    hk.block(E, x0 - jw, x1 + jw, -sp, 0.0, 0.0, F0, sm, faces="xXy")         # the surround's foot on the top step
+    # the transom: a bar over the leaves, two-sided glass, a diamond lattice in front of it
+    hk.block(E, x0, x1, ly - 0.02, ly + lt, lz, lz + 0.07, "Door", faces="yYz")
+    g0 = lz + 0.07
+    hk.rect(E, (x0, ly + 0.03, g0), (x1, ly + 0.03, g0), (x1, ly + 0.03, H), (x0, ly + 0.03, H), "Glass", (0, -1, 0))
+    hk.rect(E, (x0, ly + 0.032, g0), (x1, ly + 0.032, g0), (x1, ly + 0.032, H), (x0, ly + 0.032, H), "Glass", (0, 1, 0))
+    hk.lattice_bars(E, x0, x1, g0, H, dr["lattice"], 0.022, ly + 0.025, ly, "Metal")
+    lw, lh = w / 2 - 0.005, lz - F0 - 0.005
+    for left in (True, False):
+        def make(B, left=left):
+            hk.panel_leaf(B, lw, lh, "Door", t=lt, cols=1, rows=len(dr["weights"]), frame=dr.get("frame", 0.11), weights=dr["weights"])
+            if left and dr.get("knocker"):
+                kz, kr = dr["knocker"]
+                cx = lw - 0.12
+                a = np.radians(np.linspace(0.0, 360.0, 17)[:-1])
+                B.tube([(cx + kr * math.cos(q), -0.03, kz + kr * math.sin(q)) for q in a], 0.012, "Metal", sides=6, closed=True)
+                hk.block(B, cx - 0.03, cx + 0.03, -0.02, 0.0, kz + kr - 0.02, kz + kr + 0.05, "Metal", faces="xXyzZ")
+        separate_leaf(E, x0 + 0.005 if left else x1 - 0.005, left, lw, lh, ly, F0, lt, make, seed=31 + len(DOORS))
+    Z1 = keep_wall_top(spec)
+    hulls += [xf(E, hk.box_pts(0.0, x0, 0.0, t, 0.0, Z1)), xf(E, hk.box_pts(x1, L, 0.0, t, 0.0, Z1)),
+              xf(E, hk.box_pts(x0, x1, 0.0, t, H, Z1))]
+    for s in dr["steps"]:
+        hulls.append(xf(E, hk.box_pts(xc - s["half"], xc + s["half"], -s["out"], 0.0, s["z"][0], s["z"][1])))
+    return (x0, x1, 0.0, H)
+
+
+def keep_cornice_top(E, spec, hulls):
+    """House #19's top: a moulded cornice swept round the house from the walls' top (`z`, `profile` [(out, up), ...]
+    from the wall at the foot round to the wall at the top), the flat deck over the whole house at `deck`, and an iron
+    railing round the cornice (`out` past the wall faces) with square posts (`n` bays per side) under acorn finials."""
+    W, D, t = spec["width"], spec["depth"], spec["wall"]
+    tp = spec["top"]
+    z0, deck = tp["z"], spec["deck"]
+    E.sweep([(x, y, z0) for x, y in hk.plan_loop(W, D)], [[tuple(p) for p in tp["profile"]]], tp.get("mat", "Trim"), closed=True)
+    n_, k_ = max(1, int(round(W / 1.0))), max(1, int(round(D / 1.0)))
+    xs, ys = np.linspace(0.0, W, n_ + 1), np.linspace(0.0, D, k_ + 1)
+    for i in range(n_):
+        for j in range(k_):
+            hk.rect(E, (xs[i], ys[j], deck), (xs[i + 1], ys[j], deck), (xs[i + 1], ys[j + 1], deck), (xs[i], ys[j + 1], deck), "Roof", (0, 0, 1))
+    hulls.append(hk.box_pts(t, W - t, t, D - t, deck - 0.3, deck))
+    co = max(p[0] for p in tp["profile"])
+    for x0, x1, y0, y1 in ((-co, W + co, -co, t), (-co, W + co, D - t, D + co), (-co, t, t, D - t), (W - t, W + co, t, D - t)):
+        hulls.append(hk.box_pts(x0, x1, y0, y1, z0, deck))
+    rl = tp["railing"]
+    ro, mat, po = rl["out"], rl.get("mat", "Metal"), rl["post"]
+    loop = [(-ro, -ro), (W + ro, -ro), (W + ro, D + ro), (-ro, D + ro)]
+    hw = po["w"] / 2
+    for k in range(4):
+        m, L = gk.wall_frame(loop[k], loop[(k + 1) % 4])
+        n = rl["n"][k % 2]
+        E.push(m)
+        for j in range(n):
+            a, b = L * j / n + hw, L * (j + 1) / n - hw
+            hk.iron_railing(E, a, b, 0.0, deck, rl["h"], mat, pitch=rl["pitch"], spear=rl.get("spear", 0.08))
+        for j in range(n):                                          # the posts (each corner once, from its side's start)
+            x = L * j / n
+            hk.block(E, x - hw, x + hw, -hw, hw, deck, deck + po["h"], mat, faces="xXyYZ")
+            hk.block(E, x - hw - 0.025, x + hw + 0.025, -hw - 0.025, hw + 0.025, deck + po["h"] - 0.06, deck + po["h"], mat)
+            f = po["finial"]
+            E.lathe([[(0.03, 0.0), (0.03, 0.05 * f / 0.3), (0.055, 0.12 * f / 0.3), (0.06, 0.18 * f / 0.3), (0.035, 0.25 * f / 0.3),
+                      (0.001, f)]], mat, segs=12, center=(x, 0.0, deck + po["h"]))
+        hulls.append(xf(E, hk.box_pts(0.0, L, -0.04, 0.04, deck, deck + rl["h"])))
+        E.pop()
+
+
+def keep_oriel(E, spec, hulls):
+    """House #19's iron-and-glass oriel (house coordinates): a bay on the `plan` polyline from the wall out and back
+    to it (outside on the right of the direction of travel), each face from `z` [foot, top]: a base moulding, a panel
+    zone with framed diamond-lattice panels, a rail, round-headed casements (`lights` per face, `panes` [cols, rows]),
+    a frieze between rails, a cornice, colonettes at the face joints, an iron backing inside the faces; a hipped metal
+    roof from the cornice's eaves up to a flat top on the wall; console brackets under it."""
+    o = spec["oriel"]
+    P = [tuple(p) for p in o["plan"]]
+    mat = o.get("mat", "Bronze")
+    zb, zt = o["z"]
+    p0, p1 = o["panels"]
+    g0, g1 = o["glass"]
+    f0, f1 = o["frieze"]
+    c0, c1, co = o["cornice"]
+    bo = o["base_out"]
+    for k in range(len(P) - 1):
+        m, L = gk.wall_frame(P[k], P[k + 1])
+        E.push(m)
+        n = o["lights"][k]
+        holes = []
+        if n:
+            ew, mw = o["end"], o["mullion"]
+            lw = (L - 2 * ew - (n - 1) * mw) / n
+            holes = [(ew + j * (lw + mw), ew + j * (lw + mw) + lw, g0, g1) for j in range(n)]
+        hk.flat_face(E, 0.0, L, zb, zt, mat, holes=holes)
+        hk.flat_face(E, 0.0, L, zb, c1, mat, y=0.10, inward=True)    # the dark backing behind the glass
+        for a, b, _, _ in holes:
+            r = (b - a) / 2
+            zs = g1 - r
+            hk.arch_spandrels(E, a + r, zs, r, a, b, g1, 0.0, mat)
+            hk.reveal(E, (a, b, g0, zs), 0.0, 0.03, mat, sides="lrb")
+            hk.arch_intrados(E, a + r, zs, r, 0.0, 0.03, mat)
+            hk.arched_sash(E, a + r, g0, zs, r, 0.03, "Metal", "Glass", o["panes"][0] if n > 1 else 1, o["panes"][1], depth=0.05,
+                           fw=0.05, bar=0.022)
+        ext = co if k not in (0, len(P) - 2) else 0.0
+        e0 = ext if k > 0 else 0.0
+        e1 = ext if k < len(P) - 2 else 0.0
+        hk.block(E, -e0 * 0.5, L + e1 * 0.5, -bo, 0.0, zb - 0.08, zb + 0.06, mat, faces="xXyzZ")      # base moulding
+        hk.block(E, -e0, L + e1, -co, 0.0, c0, c1, mat, faces="xXyzZ")                                    # cornice
+        for za, zc in ((p1, g0), (f0, f0 + 0.05), (f1 - 0.05, f1)):
+            hk.block(E, 0.0, L, -0.03, 0.0, za, zc, mat, faces="xXyzZ")                                    # rails
+        if o["panel_faces"][k]:
+            a, b = 0.1, L - 0.1
+            for x_a, x_b, z_a, z_b in ((a, b, p0 + 0.08, p0 + 0.13), (a, b, p1 - 0.13, p1 - 0.08), (a, a + 0.05, p0 + 0.08, p1 - 0.08),
+                                       (b - 0.05, b, p0 + 0.08, p1 - 0.08)):
+                hk.block(E, x_a, x_b, -0.035, 0.0, z_a, z_b, mat, faces="xXyzZ")
+            hk.lattice_bars(E, a + 0.05, b - 0.05, p0 + 0.13, p1 - 0.13, o["lattice"], 0.02, 0.0, -0.02, mat)
+        for x in ((0.0,) if k > 0 else ()) + ((L,) if k < len(P) - 2 else ()):
+            hk.block(E, x - 0.05, x + 0.05, -0.05, 0.02, zb + 0.06, c0, mat, faces="xXyzZ")              # colonettes
+        E.pop()
+    # floor plate under the bay and the soffit under the cornice's eave
+    E.fan([(x, y, zb - 0.08) for x, y in P], mat, (0, 0, -1))
+    eave = [tuple(p) for p in obs_offset(P, co, closed=False)]
+    eave[0] = (eave[0][0], 0.0)
+    eave[-1] = (eave[-1][0], 0.0)
+    E.fan([(x, y, c0) for x, y in eave], mat, (0, 0, -1))
+    # the hipped roof: facets from the eave (at the cornice top) up to a flat top against the wall
+    rf = o["roof"]
+    xc = (P[0][0] + P[-1][0]) / 2
+    hx, ty, top, rm = rf["half"], rf["y"], rf["top"], rf.get("mat", "Roof")
+    T = [(xc - hx, 0.0, top), (xc - hx, ty, top), (xc + hx, ty, top), (xc + hx, 0.0, top)]
+    Ez = [(x, y, c1) for x, y in eave]
+    hk.seam_facet(E, rm, Ez[1], Ez[0], T[0], T[1], pitch=rf["pitch"])
+    E.fan([Ez[1], Ez[2], T[1]], rm, (-0.5, -0.5, 1.0))
+    hk.seam_facet(E, rm, Ez[2], Ez[3], T[2], T[1], pitch=rf["pitch"])
+    E.fan([Ez[3], Ez[4], T[2]], rm, (0.5, -0.5, 1.0))
+    hk.seam_facet(E, rm, Ez[4], Ez[5], T[3], T[2], pitch=rf["pitch"])
+    E.fan(T, rm, (0, 0, 1))
+    hk.block(E, xc - hx - 0.02, xc + hx + 0.02, ty - 0.04, 0.0, top - 0.03, top + 0.04, rm, faces="xXyZ")    # ridge flashing
+    br = o["brackets"]
+    for x in br["x"]:
+        hk.console(E, x, 0.0, zb - 0.08, mat, out=br["out"], height=br["h"], width=br["w"])
+    hulls.append([(x, y, z) for x, y in eave for z in (zb - 0.08, c1)] + [(x, y, top) for x, y, _ in T])
+
+
 def build_townhouse_keep(spec):
     E, I = hk.Builder(hk.MATERIALS, seed=11), hk.Builder(hk.MATERIALS, seed=12)
     hulls = []
     keep_walls(E, I, spec, hulls)
     keep_top(E, spec, hulls)
+    if spec.get("oriel"):                                          # house #19
+        keep_oriel(E, spec, hulls)
     W, D, t = spec["width"], spec["depth"], spec["wall"]
     F0, CEIL = spec["floor"], spec["ceiling"]
     hk.rect(I, (t, t, F0), (W - t, t, F0), (W - t, D - t, F0), (t, D - t, F0), "Timber", (0, 0, 1))
@@ -3759,11 +4185,2087 @@ def build_townhouse_observatory(spec):
     return E, I, hulls
 
 
+# ---------------------------------------------------------------------------------------------
+# townhouse_temple (house #16, GuildsMeetingHall): a classical hall with a temple front. A plain ashlar block (plinth,
+# string course) under a deep entablature swept right round it, stepping forward over a row of free-standing giant
+# columns on the front (moulded pedestals, attic bases, fluted shafts, Corinthian capitals); pediments with raking
+# cornices on the front (its tympanum over the columns) and the back (in the wall plane), a slate gable roof between
+# them, ridge front to back. On the front: a round-arched doorway (jamb pilasters, imposts, archivolt, keystone) into
+# a deep vaulted passage closed at its end by two panelled leaves under a fixed sunburst lunette; blind round-headed
+# niches in surrounds; upper windows with architraves, sills and cornice caps; a sunk panel with a coat of arms over
+# the door. One empty shell inside.
+# ---------------------------------------------------------------------------------------------
+def temple_profile(k):
+    """gothic_kit's entablature profile squashed to k times its height."""
+    return [[(u, v * k) for u, v in run] for run in gk.entablature_profile()]
+
+
+def temple_pediment(spec):
+    """(bottom line of the raking cornice [(x, z), ...], slope angle, top of the slates as a function of x)."""
+    W = spec["width"]
+    en, pd, rf = spec["entablature"], spec["pediment"], spec["roof"]
+    zt = en["z"] + en["h"]
+    ce = gk.CORNICE_OUT + en["out"]["side"]                  # the cornice's outer edge past the side walls
+    line = [(-ce, zt), (W / 2, pd["apex"]), (W + ce, zt)]
+    th = math.atan2(pd["apex"] - zt, W / 2 + ce)
+    lift = (0.30 * pd["s"] + rf["above"]) / math.cos(th)     # raking cornice top + a little: where the slates lie
+
+    def top(x):
+        return zt + (min(x, W - x) + ce) * math.tan(th) + lift
+    return line, th, top
+
+
+def temple_columns(E, spec, hulls):
+    cl = spec["columns"]
+    yc, ped = cl["y"], cl["pedestal"]
+    zt = spec["entablature"]["z"]
+    sb, sc = cl["r0"] / 0.18, cl["r1"] / 0.153                # attic base and capital scaled up from the kit's sizes
+    for xc in cl["x"]:
+        E.push(gk.translate(xc, 0.0, 0.0))
+        gk.pedestal(E, "Gauged", ped["w"], ped["d"], ped["h"])
+        E.pop()
+        E.push(gk.translate(xc, yc, ped["h"]) @ np.diag([sb, sb, sb, 1.0]))
+        hb = gk.attic_base(E, "Gauged", r=0.18, plinth=cl["plinth"] / sb) * sb
+        E.pop()
+        z_cap = zt - cl["cap_h"]
+        hk.fluted_shaft(E, xc, yc, ped["h"] + hb, z_cap, cl["r0"], cl["r1"], "Gauged", flutes=cl["flutes"], depth=cl["flute"])
+        E.push(gk.translate(xc, yc, z_cap) @ np.diag([sc, sc, sc, 1.0]))
+        hc = gk.corinthian_capital(E, "Gauged", r=0.153, height=cl["cap_h"] / sc, abacus=cl["abacus"] / sc)
+        print(f"TEMPLE column {xc}: base {hb:.3f}, shaft {ped['h'] + hb:.3f}..{z_cap:.3f}, capital to {z_cap + (hc or 0) * sc:.3f}")
+        E.pop()
+        hulls.append(hk.box_pts(xc - ped["w"] / 2, xc + ped["w"] / 2, -ped["d"], 0.0, 0.0, ped["h"]))
+        hulls.append(hk.box_pts(xc - cl["r0"], xc + cl["r0"], yc - cl["r0"], 0.0, ped["h"], zt))
+
+
+def temple_entablature(E, spec, hulls):
+    """The entablature round the house (deep over the columns), its soffits and top; the string course and plinth."""
+    W, D = spec["width"], spec["depth"]
+    en = spec["entablature"]
+    z, h, o = en["z"], en["h"], en["out"]
+    k = h / gk.ENTABLATURE_H
+    x0, x1, y0, y1 = -o["side"], W + o["side"], -o["front"], D + o["back"]
+    loop = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    E.sweep([(x, y, z) for x, y in loop], temple_profile(k), "Trim", closed=True)
+    for a, b, c, d in (((x0, y0), (x1, y0), (x1, 0.0), (x0, 0.0)), ((x0, 0.0), (0.0, 0.0), (0.0, D), (x0, D)),
+                       ((W, 0.0), (x1, 0.0), (x1, D), (W, D)), ((x0, D), (x1, D), (x1, y1), (x0, y1))):
+        hk.rect(E, (*a, z), (*b, z), (*c, z), (*d, z), "Trim", (0, 0, -1))           # soffits
+    zt = z + h
+    ce = gk.CORNICE_OUT
+    xs = np.linspace(x0 - ce, x1 + ce, max(2, int((x1 - x0) / 1.0)) + 1)
+    ys = np.linspace(y0 - ce, y1 + ce, max(2, int((y1 - y0) / 1.0)) + 1)
+    P = np.stack(np.meshgrid(xs, ys, [zt], indexing="ij"), axis=-1)[:, :, 0]
+    E.grid(P, "Trim", want=(0, 0, 1))
+    # dentils along every side, under the corona
+    for (ax, ay), (bx, by) in zip(loop, loop[1:] + loop[:1]):
+        L = math.hypot(bx - ax, by - ay)
+        ux, uy = (bx - ax) / L, (by - ay) / L
+        nx, ny = uy, -ux                                                              # outwards
+        n = int(L / 0.12)
+        for i in range(n):
+            s = (i + 0.5) * L / n
+            if s < 0.1 or s > L - 0.1:
+                continue
+            cx, cy = ax + ux * s + nx * 0.075 * 1.0, ay + uy * s + ny * 0.075
+            pts = [(cx + ux * dx + nx * dn, cy + uy * dx + ny * dn) for dx, dn in ((-0.03, -0.025), (0.03, -0.025), (0.03, 0.03), (-0.03, 0.03))]
+            hk.rect(E, (*pts[3], z + 0.605 * k), (*pts[2], z + 0.605 * k), (*pts[2], z + 0.685 * k), (*pts[3], z + 0.685 * k), "Trim", (nx, ny, 0))
+            hk.rect(E, (*pts[0], z + 0.605 * k), (*pts[1], z + 0.605 * k), (*pts[2], z + 0.605 * k), (*pts[3], z + 0.605 * k), "Trim", (0, 0, -1))
+            for p, q in ((pts[0], pts[3]), (pts[1], pts[2])):
+                e = (p[0] - cx, p[1] - cy)
+                hk.rect(E, (*p, z + 0.605 * k), (*q, z + 0.605 * k), (*q, z + 0.685 * k), (*p, z + 0.685 * k), "Trim", (*e, 0))
+    hulls.append(hk.box_pts(x0 - ce, x1 + ce, y0 - ce, y1 + ce, z, zt))
+    sc = spec["string"]
+    hk.band_loop(E, W, D, sc["z"][0], sc["z"][1], sc["proud"], "Trim")
+    pl = spec["plinth"]
+    dr = spec["door"]
+    xa, xb = dr["xc"] - dr["r"] - dr["jamb"] + 0.2, dr["xc"] + dr["r"] + dr["jamb"] - 0.2     # ends inside the jamb bases
+    path = [(xb, 0.0), (W, 0.0), (W, D), (0.0, D), (0.0, 0.0), (xa, 0.0)]
+    E.sweep([(x, y, 0.0) for x, y in path], hk.band_profile(pl["z"], pl["proud"]), "Trim")
+
+
+def temple_pediments(E, spec, hulls):
+    """Front pediment (tympanum ahead of the wall, over the columns) and back pediment (in the back wall plane)."""
+    W, D = spec["width"], spec["depth"]
+    en, pd = spec["entablature"], spec["pediment"]
+    zt = en["z"] + en["h"]
+    line, th, top = temple_pediment(spec)
+    m_back, _ = hk.facade_frame("back", W, D)
+    for m, y in ((np.eye(4), pd["front_y"]), (m_back, 0.0)):
+        E.push(m @ gk.translate(0.0, y, 0.0))
+        # from just under the entablature's top: outline_face skips a strip whose top touches its foot, and both of
+        # the pediment's strips end at the foot; finer strips keep the dirt bake varied across the tympanum
+        fine = [(x, hk.outline_at(line, x)) for x in np.linspace(line[0][0], line[-1][0], 25)]
+        hk.outline_face(E, fine, zt - 0.04, "Stone")
+        gk.course(E, "Trim", line, s=pd["s"])
+        E.pop()
+
+
+def temple_roof(E, spec, hulls):
+    W, D = spec["width"], spec["depth"]
+    en, pd, rf = spec["entablature"], spec["pediment"], spec["roof"]
+    zt = en["z"] + en["h"]
+    line, th, top = temple_pediment(spec)
+    xe = -(gk.CORNICE_OUT + en["out"]["side"] + rf["eave"])
+    yf, yb = pd["front_y"] - rf["front"], D + rf["back"]
+    ze, zr, t = top(xe), top(W / 2), rf["thick"]
+    mat = rf["mat"]
+    for a, b, c, d, seed in (((xe, yf, ze), (xe, yb, ze), (W / 2, yb, zr), (W / 2, yf, zr), 61),
+                             ((W - xe, yb, ze), (W - xe, yf, ze), (W / 2, yf, zr), (W / 2, yb, zr), 62)):
+        gk.tile_facet(E, mat, a, b, c, d, pitch=rf["pitch"], step=rf["step"], seed=seed)
+    for xa in (xe, W - xe):
+        nx = -1.0 if xa < W / 2 else 1.0
+        hk.rect(E, (xa, yf, ze - t), (W / 2, yf, zr - t), (W / 2, yb, zr - t), (xa, yb, ze - t), mat, (0.3 * nx, 0, -1))   # underside
+        hk.rect(E, (xa, yf, ze - t), (xa, yb, ze - t), (xa, yb, ze + rf["step"]), (xa, yf, ze + rf["step"]), mat, (nx, 0, 0))   # eave edge
+        for y, ny in ((yf, -1.0), (yb, 1.0)):                                                 # verge edges
+            hk.rect(E, (xa, y, ze - t), (W / 2, y, zr - t), (W / 2, y, zr + rf["step"]), (xa, y, ze + rf["step"]), mat, (0, ny, 0))
+        # a plain frieze (blocking) on the side, from the cornice top up under the slates
+        xf_ = (gk.CORNICE_OUT + en["out"]["side"] - rf["fascia_in"]) * nx + (0.0 if nx < 0 else W)
+        hk.rect(E, (xf_, pd["front_y"], zt), (xf_, D, zt), (xf_, D, top(xf_) - 0.02), (xf_, pd["front_y"], top(xf_) - 0.02), "Trim", (nx, 0, 0))
+    rc = rf["ridge_cap"]
+    hk.block(E, W / 2 - rc[0], W / 2 + rc[0], yf - 0.01, yb + 0.01, zr - rc[0], zr + rc[1], mat, faces="xXyYZ")
+    hulls.append([(x, y, z) for y in (yf, yb) for x, z in ((xe, ze), (W / 2, zr + rc[1]), (W - xe, ze), (xe, zt), (W - xe, zt))])
+
+
+def temple_niche(E, xc, ns):
+    """A blind round-headed niche (front wall coordinates; the wall face is cut with its rectangle)."""
+    r, z0, zs, dp = ns["r"], ns["z0"], ns["spring"], ns["depth"]
+    x0, x1 = xc - r, xc + r
+    fw, fp = ns["frame"], ns["proud"]
+    hk.arch_spandrels(E, xc, zs, r, x0, x1, zs + r, 0.0, "Stone")
+    hk.reveal(E, (x0, x1, z0, zs), -fp, dp, "Trim", sides="lr")
+    hk.reveal(E, (x0, x1, z0, zs), 0.0, dp, "Trim", sides="b")
+    hk.arch_intrados(E, xc, zs, r, -fp, dp, "Trim")
+    hk.rect(E, (x0, dp, z0), (x1, dp, z0), (x1, dp, zs), (x0, dp, zs), "Trim", (0, -1, 0))
+    E.fan([(x, dp, z) for x, z in hk.arc_pts(xc, zs, r, n=24)], "Trim", (0, -1, 0))
+    hk.block(E, x0 - fw, x0, -fp, 0.0, z0, zs, "Trim", faces="xyZ")
+    hk.block(E, x1, x1 + fw, -fp, 0.0, z0, zs, "Trim", faces="XyZ")
+    hk.arch_ring(E, xc, zs, r, r + fw, -fp, "Trim")
+    sl = ns["sill"]
+    hk.block(E, x0 - fw - sl["ext"], x1 + fw + sl["ext"], -sl["proud"], 0.0, sl["z0"], z0, "Trim", faces="xXyzZ")
+
+
+def temple_window(E, I, xc, ws, t):
+    """An upper window (front wall coordinates): sash in the reveal, architrave, sill, frieze and cornice cap."""
+    x0, x1 = xc - ws["w"] / 2, xc + ws["w"] / 2
+    z0, z1 = ws["z"]
+    rec = ws["rec"]
+    hk.sash_window(E, x0, x1, z0, z1, "Metal", "Glass", ws["cols"], ws["rows"], y=rec, depth=0.08, meeting=False)
+    hk.reveal(E, (x0, x1, z0, z1), 0.0, rec, "Stone", sides="lrt")
+    hk.reveal(I, (x0, x1, z0, z1), rec, t, "Plaster")
+    sl = ws["sill"]
+    fw, fp = ws["frame"], ws["proud"]
+    hk.sill(E, x0 - fw - sl["ext"], x1 + fw + sl["ext"], z0, "Trim", h=sl["h"], proud=sl["proud"], back=rec)
+    chain = [q for run in gk.frame_profile(fw, fp) for q in run]
+    hk.frame_run(E, x0, x1, z0, z1, [q for k, q in enumerate(chain) if k == 0 or q != chain[k - 1]], "Trim")
+    cp = ws["cap"]
+    za = z1 + fw
+    hk.block(E, x0 - fw, x1 + fw, -fp * 0.8, 0.0, za, za + cp["frieze"], "Trim", faces="xXyZ")
+    zc = za + cp["frieze"]
+    h = cp["z1"] - zc
+    p = cp["proud"]
+    prof = [(0.0, 0.0), (p * 0.45, 0.0), (p * 0.45, h * 0.2), (p * 0.75, h * 0.45), (p, h * 0.6), (p, h), (0.0, h)]
+    hk.moulding_run(E, x0 - fw - cp["ext"], x1 + fw + cp["ext"], zc, prof, "Trim")
+
+
+def temple_panel(E, ps):
+    """The sunk panel over the door with a coat of arms in low relief (front wall coordinates; face cut with it)."""
+    x0, x1, z0, z1 = ps["x"][0], ps["x"][1], ps["z"][0], ps["z"][1]
+    sk = ps["sunk"]
+    hk.reveal(E, (x0, x1, z0, z1), 0.0, sk, "Trim")
+    hk.flat_face(E, x0, x1, z0, z1, "Trim", y=sk, cell=0.6)
+    fw, fp = ps["frame"], ps["proud"]
+    E.sweep([(x0, 0.0, z0), (x0, 0.0, z1), (x1, 0.0, z1), (x1, 0.0, z0)], gk.frame_profile(fw, fp), "Trim", b=(0, -1, 0), side=-1, closed=True)
+    cx, cz = ps["arms"]
+    y = sk
+    # oval wreath behind the shield
+    n = 40
+    outer = [(cx + 0.66 * math.cos(a), cz + 0.70 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, n, endpoint=False)]
+    inner = [(cx + 0.55 * math.cos(a), cz + 0.59 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, n, endpoint=False)]
+    hk.ring_plate(E, outer, inner, y - 0.05, y, "Trim")
+    # mantling: a scrolled leaf either side, out from the wreath
+    for sx in (-1.0, 1.0):
+        pts = []
+        for a in np.linspace(0.0, math.pi, 14):
+            rr = 0.32 + 0.06 * math.sin(4 * a)
+            pts.append((cx + sx * (0.95 + rr * math.sin(a) * 1.2), cz - 0.05 + rr * math.cos(a) * 1.1))
+        pts += [(cx + sx * 0.62, cz - 0.30), (cx + sx * 0.66, cz + 0.05), (cx + sx * 0.62, cz + 0.35)]
+        if sx > 0:
+            pts = pts[::-1]
+        c0 = (cx + sx * 0.95, cz - 0.05)
+        out = sorted(pts, key=lambda p: math.atan2(p[1] - c0[1], p[0] - c0[0]))
+        hk.ring_plate(E, out, None, y - 0.06, y, "Trim")
+    # the shield, quartered by a raised cross
+    sw, st, sm, sb = 0.40, cz + 0.45, cz - 0.1, cz - 0.52
+    shield = [(cx, sb)]
+    for a in np.linspace(-math.pi / 2, 0.0, 7)[1:]:
+        shield.append((cx + sw * math.cos(a), sm + (sm - sb) * math.sin(a)))
+    shield += [(cx + sw, st), (cx - sw, st)]
+    for a in np.linspace(math.pi, 1.5 * math.pi, 7)[:-1]:
+        shield.append((cx + sw * math.cos(a), sm + (sm - sb) * math.sin(a)))
+    hk.ring_plate(E, shield, None, y - 0.10, y, "Dial")
+    hk.block(E, cx - 0.025, cx + 0.025, y - 0.13, y - 0.10, sb + 0.08, st - 0.04, "Trim", faces="xXyzZ")
+    hk.block(E, cx - sw + 0.04, cx + sw - 0.04, y - 0.13, y - 0.10, cz + 0.06, cz + 0.11, "Trim", faces="xXyzZ")
+    # a crown over the shield: a band, five points with balls
+    hk.block(E, cx - 0.30, cx + 0.30, y - 0.12, y, st + 0.02, st + 0.12, "Trim", faces="xXyzZ")
+    for i in range(5):
+        px = cx - 0.26 + 0.13 * i
+        hz = 0.16 if i in (0, 4) else (0.26 if i == 2 else 0.2)
+        hk.block(E, px - 0.03, px + 0.03, y - 0.10, y, st + 0.12, st + 0.12 + hz, "Trim", faces="xXyZ")
+        E.push(gk.translate(px, y - 0.05, st + 0.12 + hz + 0.035))
+        gk.ball(E, "Trim", 0.04)
+        E.pop()
+
+
+def temple_door(E, I, spec, t, hulls):
+    """The arched doorway and its vaulted passage (front wall coordinates). Returns the hole cut through the wall."""
+    dr = spec["door"]
+    xc, r, zs, dp = dr["xc"], dr["r"], dr["spring"], dr["depth"]
+    x0, x1 = xc - r, xc + r
+    F0 = spec["floor"]
+    lt = dr["leaf_t"]
+    ye = dp + lt                                                        # the passage ends behind the leaves
+    jw, jp = dr["jamb"], dr["jamb_proud"]
+    ip = dr["impost"]
+    rw, rp = dr["ring"], dr["ring_proud"]
+    hk.arch_spandrels(E, xc, zs, r, x0, x1, zs + r, 0.0, "Stone")
+    hk.reveal(E, (x0, x1, 0.0, zs), -jp, ye, "Stone", sides="lr")
+    hk.reveal(E, (x0, x1, 0.0, spec["plinth"]["z"]), -jp - 0.09, -jp, "Trim", sides="lr")          # the jamb bases' inner sides
+    hk.reveal(E, (x0, x1, dr["impost"]["z"][0], dr["impost"]["z"][1]), -dr["impost"]["proud"], -jp, "Trim", sides="lr")
+    hk.arch_intrados(E, xc, zs, r, -rp, ye, "Stone")
+    hk.rect(E, (x0, -jp - 0.09, 0.0), (x1, -jp - 0.09, 0.0), (x1, ye, 0.0), (x0, ye, 0.0), "Gauged", (0, 0, 1))      # passage floor
+    pz = spec["plinth"]["z"]
+    for a, b, f in ((x0 - jw, x0, "xy"), (x1, x1 + jw, "Xy")):
+        hk.block(E, a, b, -jp, 0.0, pz, ip["z"][0], "Trim", faces=f)                                    # jamb pilasters
+        ext = 0.09
+        hk.block(E, a - ext if f == "xy" else a, b if f == "xy" else b + ext, -jp - ext, 0.0, 0.0, pz, "Trim", faces=f + "Z")   # bases
+        e2 = ip["ext"]
+        hk.block(E, a - e2 if f == "xy" else a, b if f == "xy" else b + e2, -ip["proud"], 0.0, ip["z"][0], ip["z"][1], "Trim",
+                 faces="xyzZ" if f == "xy" else "XyzZ")                                              # imposts
+    hk.arch_ring(E, xc, zs, r, r + rw, -rp, "Trim")
+    ks = dr["key"]
+    hk.block(E, xc - ks["w"] / 2, xc + ks["w"] / 2, -ks["proud"], 0.0, zs + r - 0.12, ks["z1"], "Trim", faces="xXyzZ")
+    # the passage's sides and lid seen from the room, its end round the lunette
+    pw = dr["wall"]
+    lid = zs + r + 0.3
+    hk.rect(I, (x0 - pw, t, F0), (x0 - pw, ye, F0), (x0 - pw, ye, lid), (x0 - pw, t, lid), "Plaster", (-1, 0, 0))
+    hk.rect(I, (x1 + pw, t, F0), (x1 + pw, ye, F0), (x1 + pw, ye, lid), (x1 + pw, t, lid), "Plaster", (1, 0, 0))
+    hk.rect(I, (x0 - pw, t, lid), (x1 + pw, t, lid), (x1 + pw, ye, lid), (x0 - pw, ye, lid), "Plaster", (0, 0, 1))
+    hk.rect(I, (x0 - pw, ye, F0), (x0, ye, F0), (x0, ye, zs), (x0 - pw, ye, zs), "Plaster", (0, 1, 0))
+    hk.rect(I, (x1, ye, F0), (x1 + pw, ye, F0), (x1 + pw, ye, zs), (x1, ye, zs), "Plaster", (0, 1, 0))
+    q = hk.arc_pts(xc, zs, r, n=24)
+    E.fan([(x1 + pw, ye, zs)] + [(x, ye, z) for x, z in q[:13]] + [(xc, ye, lid)], "Plaster", (0, 1, 0), hub=(x1 + pw, ye, lid))
+    E.fan([(xc, ye, lid)] + [(x, ye, z) for x, z in q[12:]] + [(x0 - pw, ye, zs)], "Plaster", (0, 1, 0), hub=(x0 - pw, ye, lid))
+    # the fixed lunette: boards both sides, a transom rail, a sunburst of ribs round a half hub
+    arc = hk.arc_pts(xc, zs, r - 0.005, n=24)
+    E.fan([(x, dp, z) for x, z in arc], "Door", (0, -1, 0))
+    E.fan([(x, ye, z) for x, z in arc], "Door", (0, 1, 0))
+    hk.block(E, x0, x1, dp - 0.04, ye, zs - 0.08, zs + 0.04, "Door", faces="yYzZ")
+    E.fan([(x, dp - 0.04, z) for x, z in hk.arc_pts(xc, zs + 0.04, 0.26, n=12)], "Door", (0, -1, 0))
+    for k in range(dr["spokes"]):
+        a = math.pi * (k + 0.5) / dr["spokes"]
+        p0 = (xc + 0.26 * math.cos(a), zs + 0.04 + 0.26 * math.sin(a))
+        p1 = (xc + (r - 0.08) * math.cos(a), zs + (r - 0.08) * math.sin(a))
+        gk.bar(E, "Door", p0, p1, 0.05, dp, dp - 0.035)
+    for k in range(25):
+        a0, a1 = math.pi * k / 25, math.pi * (k + 1) / 25
+        gk.bar(E, "Door", (xc + (r - 0.06) * math.cos(a0), zs + (r - 0.06) * math.sin(a0)),
+               (xc + (r - 0.06) * math.cos(a1), zs + (r - 0.06) * math.sin(a1)), 0.1, dp, dp - 0.035)
+    # two panelled leaves, hinged at the jambs, meeting in the middle
+    w, h = r - 0.005, zs - 0.08 - F0 - 0.005
+    for left in (True, False):
+        def make(B, w=w, h=h):
+            hk.panel_leaf(B, w, h, "Door", t=lt, cols=dr["cols"], rows=dr["rows"])
+        separate_leaf(E, x0 + 0.005 if left else x1 - 0.005, left, w, h, dp, F0, lt, make, seed=31 + len(DOORS))
+    Z1 = spec["entablature"]["z"]
+    hulls += [xf(E, h) for h in (hk.box_pts(-0.2, x0, -0.2, t, 0.0, Z1), hk.box_pts(x1, spec["width"] + 0.2, -0.2, t, 0.0, Z1),
+                                 hk.box_pts(x0, x1, -0.2, t, zs + r, Z1),
+                                 hk.box_pts(x0 - pw, x0, t, ye, 0.0, lid), hk.box_pts(x1, x1 + pw, t, ye, 0.0, lid),
+                                 hk.box_pts(x0, x1, t, ye, zs + r, lid))]
+    return (x0, x1, 0.0, zs + r)
+
+
+def temple_walls(E, I, spec, hulls):
+    W, D, t = spec["width"], spec["depth"], spec["wall"]
+    Z1 = spec["entablature"]["z"]
+    F0, CEIL = spec["floor"], spec["ceiling"]
+    for side in ("front", "right", "back", "left"):
+        m, L = hk.facade_frame(side, W, D)
+        E.push(m)
+        I.push(m)
+        face_holes, through = [], []
+        if side == "front":
+            ns = spec["niches"]
+            for xc in ns["x"]:
+                face_holes.append((xc - ns["r"], xc + ns["r"], ns["z0"], ns["spring"] + ns["r"]))
+                temple_niche(E, xc, ns)
+            ws = spec["windows"]
+            for xc in ws["x"]:
+                through.append((xc - ws["w"] / 2, xc + ws["w"] / 2, ws["z"][0], ws["z"][1]))
+                temple_window(E, I, xc, ws, t)
+            ps = spec["panel"]
+            face_holes.append((ps["x"][0], ps["x"][1], ps["z"][0], ps["z"][1]))
+            temple_panel(E, ps)
+            through.append(temple_door(E, I, spec, t, hulls))
+        else:
+            hulls.append(xf(E, hk.box_pts(-0.2, L + 0.2, -0.2, t, 0.0, Z1)))
+        hk.flat_face(E, 0.0, L, 0.0, Z1, "Stone", holes=face_holes + through, cell=0.6)
+        hk.wall_core(E, L, 0.0, Z1, t, holes=through)
+        hk.flat_face(I, 0.0, L, F0, CEIL, "Plaster", holes=through, y=t, inward=True)
+        E.pop()
+        I.pop()
+
+
+def build_townhouse_temple(spec):
+    E, I = hk.Builder(hk.MATERIALS, seed=11), hk.Builder(hk.MATERIALS, seed=12)
+    hulls = []
+    temple_walls(E, I, spec, hulls)
+    temple_columns(E, spec, hulls)
+    temple_entablature(E, spec, hulls)
+    temple_pediments(E, spec, hulls)
+    temple_roof(E, spec, hulls)
+    W, D, t = spec["width"], spec["depth"], spec["wall"]
+    F0, CEIL = spec["floor"], spec["ceiling"]
+    hk.rect(I, (t, t, F0), (W - t, t, F0), (W - t, D - t, F0), (t, D - t, F0), "Timber", (0, 0, 1))
+    hk.rect(I, (t, t, CEIL), (W - t, t, CEIL), (W - t, D - t, CEIL), (t, D - t, CEIL), "Plaster", (0, 0, -1))
+    hulls.append(hk.box_pts(t, W - t, t, D - t, F0 - 0.3, F0))
+    return E, I, hulls
+
+
+def audit_setup_temple(spec):
+    """Outside eyes only: the square (into the door passage, the windows, between the columns), both sides, the back,
+    high up and above. Planes inside the room (clear of the open door passage), in the attic, in the side wall cores."""
+    W, D, t = spec["width"], spec["depth"], spec["wall"]
+    F0, CEIL = spec["floor"], spec["ceiling"]
+    dr = spec["door"]
+    zt = spec["entablature"]["z"] + spec["entablature"]["h"]
+    xc, r = dr["xc"], dr["r"]
+    ye = dr["depth"] + dr["leaf_t"]
+    street = [("square door", (xc, -8.0, 1.7)), ("square door low", (xc + 0.5, -3.0, 0.4)), ("passage", (xc - 0.6, 1.2, 1.7)),
+              ("passage mouth", (xc + 0.8, -0.5, 2.5)), ("porch left", (2.3, -0.9, 1.7)), ("porch right", (W - 2.3, -0.9, 1.7)),
+              ("square left", (1.0, -7.0, 1.7)), ("square right", (W - 1.0, -7.0, 1.7)), ("square low left", (-2.0, -3.0, 0.6)),
+              ("square low right", (W + 2.0, -3.0, 0.6)), ("square mid", (xc - 2.0, -9.0, 7.5)), ("square top", (xc + 1.5, -10.0, 12.0)),
+              ("square high", (xc, -16.0, 18.0)), ("window", (2.3, -2.0, 8.0))]
+    sides = [("left", (-6.0, D / 2, 1.7)), ("left mid", (-6.0, D / 2 - 1.0, 7.0)), ("left top", (-8.0, D / 2 + 1.0, 12.0)),
+             ("right", (W + 6.0, D / 2, 1.7)), ("right mid", (W + 6.0, D / 2 + 1.0, 7.0)), ("right top", (W + 8.0, D / 2 - 1.0, 12.0))]
+    back = [("back", (W / 2, D + 6.0, 1.7)), ("back mid", (W / 2 - 1.0, D + 6.0, 7.0)), ("back top", (W / 2 + 1.0, D + 8.0, 13.0))]
+    above = [("above", (W / 2 + 0.5, D / 2 - 0.5, 24.0)), ("above front", (W / 2, -8.0, 20.0)), ("above left", (-7.0, D / 2, 19.0)),
+             ("above back", (W / 2, D + 7.0, 19.0)), ("eave left", (-2.0, D / 2, zt + 0.4)), ("eave right", (W + 2.0, D / 2, zt + 0.4))]
+    outside = street + sides + back + above
+    a, b = t + 0.05, W - t - 0.05
+    return [("room left", (2.6, 0.0, 0.0), (0, 1, 0), (t + 0.05, D - t - 0.05, F0 + 0.05, CEIL - 0.05), 0.07, outside),
+            ("room right", (W - 2.6, 0.0, 0.0), (0, 1, 0), (t + 0.05, D - t - 0.05, F0 + 0.05, CEIL - 0.05), 0.07, outside),
+            ("room behind door", (0.0, ye + 0.4, 0.0), (1, 0, 0), (a, b, F0 + 0.05, CEIL - 0.05), 0.07, outside),
+            ("room back", (0.0, D - t - 0.3, 0.0), (1, 0, 0), (a, b, F0 + 0.05, CEIL - 0.05), 0.07, outside),
+            ("room front left", (0.0, t + 0.3, 0.0), (1, 0, 0), (a, xc - r - dr["wall"] - 0.05, F0 + 0.05, CEIL - 0.05), 0.07, outside),
+            ("room front right", (0.0, t + 0.3, 0.0), (1, 0, 0), (xc + r + dr["wall"] + 0.05, b, F0 + 0.05, CEIL - 0.05), 0.07, outside),
+            ("room front top", (0.0, t + 0.3, 0.0), (1, 0, 0), (a, b, dr["spring"] + r + 0.35, CEIL - 0.05), 0.07, outside),
+            ("attic", (0.0, D / 2, 0.0), (1, 0, 0), (1.0, W - 1.0, zt + 0.05, zt + 0.9), 0.06, outside),
+            ("attic front", (0.0, spec["pediment"]["front_y"] + 0.3, 0.0), (1, 0, 0), (1.0, W - 1.0, zt + 0.05, zt + 0.9), 0.06, outside),
+            ("left core", (t / 2, 0.0, 0.0), (0, 1, 0), (0.05, D - 0.05, 0.05, spec["entablature"]["z"] - 0.05), 0.07, outside),
+            ("back core", (0.0, D - t / 2, 0.0), (1, 0, 0), (0.05, W - 0.05, 0.05, spec["entablature"]["z"] - 0.05), 0.07, outside)]
+
+
+def shots_temple(spec):
+    W, D = spec["width"], spec["depth"]
+    H = spec["pediment"]["apex"]
+    xc = spec["door"]["xc"]
+    return [("iso", (W + 16.0, -22.0, 16.0), (W / 2, D / 2, H / 2), 30, 1400, 1400),
+            ("iso_left", (-16.0, -20.0, 14.0), (W / 2, D / 2, H / 2), 30, 1400, 1400),
+            ("front_eye", (xc - 2.0, -16.0, 1.7), (xc, 0.0, 7.0), 18, 1400, 1400),
+            ("door_close", (xc + 0.8, -6.0, 1.6), (xc, 1.5, 2.6), 24, 1200, 1200),
+            ("column_close", (2.2, -3.5, 9.0), (0.7, -0.5, 10.2), 24, 1200, 1200),
+            ("panel_close", (xc, -5.0, 8.0), (xc, 0.0, 8.1), 24, 1200, 1200),
+            ("roof", (W + 6.0, -7.0, H + 7.0), (W / 2, D / 2, H - 2.0), 28, 1400, 1000),
+            ("back", (W / 2 - 5.0, D + 22.0, 7.0), (W / 2, D / 2, H / 2), 32, 1300, 1400)]
+
+
+# ---------------------------------------------------------------------------------------------
+# townhouse_library (house #20, ScholarsCornerLibrary): a two-storey stone block whose every side is mostly glass:
+# big shopfront bays (dark timber frames, stallriser panels, multi-pane casements, posts, a fascia board over each
+# bay) between stone piers, a stone string course with consoles on the piers, the upper storey a little proud of the
+# ground storey, a cornice and a hipped slate roof with a flat top. A round turret replaces the front-right corner: its
+# wall runs on round past the roof (bands, small windows, an arched slit), up to a cornice and a ribbed metal onion
+# dome with a spike finial. Walls are plan loops (obs_loop: corners and the turret arc); roof, string course and
+# cornice are built straight through the turret and cut away inside it (hk.clip_cylinder). One empty shell inside.
+# ---------------------------------------------------------------------------------------------
+def lib_segments(lp):
+    """obs_loop for a wall loop, plus per segment its side name (the straight walls named in the spec: a corner's
+    "side" names the segment starting at it, an arc's "side" the straight segment after its last point) and whether it
+    lies on the arc."""
+    wins = lp.get("windows", [])
+    pts, tops, arcs = obs_loop(lp["loop"], wins)
+    n = len(pts)
+    side, on_arc = [None] * n, [False] * n
+    cnt = 0
+    for k, en in enumerate(lp["loop"]):
+        c = len(obs_loop(lp["loop"][:k + 1], wins)[0])
+        if "p" in en:
+            side[cnt] = en.get("side")
+        else:
+            for i in range(cnt, c):
+                on_arc[i] = True
+            if not en.get("full"):
+                on_arc[c - 1] = False
+                side[c - 1] = en.get("side")
+        cnt = c
+    return pts, tops, arcs, side, on_arc
+
+
+def lib_u(p0, d, a):
+    """Distance along a straight segment (start p0, unit direction d) of the point of its line at house coordinate a
+    (x for a segment along x, y for one along y)."""
+    q = np.array([a, p0[1]]) if abs(d[0]) > abs(d[1]) else np.array([p0[0], a])
+    return float(np.dot(q - p0, d))
+
+
+def lib_door(E, ua, ub, st, dr):
+    """The shop door in a bay item (wall coordinates): reveals from the frame plane back to the leaf, a transom bar,
+    a glazed transom light and a glazed leaf (glazed_leaf, DOORS) at leaf_y."""
+    rec, dep, z0, zf = st["rec"], st["depth"], st["z0"], st["zf"]
+    H, bar, ly, lt = dr["h"], dr["bar"], dr["leaf_y"], dr["leaf_t"]
+    hk.reveal(E, (ua, ub, z0, H), rec, ly, "Door", sides="lr")
+    hk.block(E, ua, ub, rec, ly + lt, H, H + bar, "Door", faces="yz")
+    hk.sash_window(E, ua, ub, H + bar, zf, "Metal", "Glass", dr["transom"][0], dr["transom"][1], y=rec, depth=dep, fw=0.05, meeting=False)
+    hk.block(E, ua, ub, rec, ly, z0 - 0.04, z0, "Trim", faces="Z")              # the threshold in the recess
+    w, h = ub - ua - 0.01, H - z0 - 0.005
+    left = dr.get("hinge", "left") == "left"
+
+    def make(B):
+        hk.glazed_leaf(B, w, h, "Door", "Glass", "Metal", t=lt, frame=dr["frame"], light=tuple(dr["light"]), grid=tuple(dr["grid"]),
+                       panel_z=tuple(dr["panel_z"]))
+        kx = w - 0.1 if left else 0.1                                            # a knob on the latch side
+        hk.block(B, kx - 0.03, kx + 0.03, -0.05, 0.0, dr["knob"] - 0.03, dr["knob"] + 0.03, "Brass", faces="xXyzZ")
+    separate_leaf(E, ua + 0.005 if left else ub - 0.005, left, w, h, ly, z0, lt, make, seed=31 + len(DOORS))
+
+
+def lib_bay(E, I, st, items, holes, u0, u1, t, wall_mat, door):
+    """One shopfront bay (wall coordinates) from u0 to u1: reveals round its holes (the bay minus its stone piers),
+    the fascia board over the whole bay, and its items: "win" (a casement, `c` columns, with a stallriser panel under
+    it on the ground storey), "pair" (two casements side by side), "post" (a dark timber post), "door", "pier"."""
+    rec, dep, z0, zf, f1, fp, pz = st["rec"], st["depth"], st["z0"], st["zf"], st["fascia"], st["fproud"], st["panel"]
+    for ha, hb, hz0, hz1 in holes:
+        hk.reveal(E, (ha, hb, hz0, hz1), 0.0, rec, wall_mat, sides="lr")
+        hk.reveal(E, (ha, hb, hz0, hz1), 0.0, rec, "Door", sides="t")
+        if hz0 > 0.01:
+            hk.reveal(E, (ha, hb, hz0, hz1), 0.0, rec, "Trim", sides="b")
+        hk.reveal(I, (ha, hb, hz0, hz1), rec + dep, t, "Plaster")
+    hk.block(E, u0, u1, -fp, 0.0, zf, f1, "Door", faces="xXyzZ")
+    for ua, ub, it in items:
+        k = it["k"]
+        if k == "pier":
+            continue
+        if k == "post":
+            hk.block(E, ua, ub, rec - st["post"], rec + dep, z0, zf, "Door", faces="xXyY")
+            continue
+        if k == "door":
+            lib_door(E, ua, ub, st, door)
+            continue
+        zw = z0 + pz
+        if pz > 0.0:                                                             # stallriser with a raised frame
+            hk.block(E, ua, ub, rec, rec + dep, z0, zw, "Door", faces="yYZ")
+            m, s = 0.09, 0.035
+            for a, b, c, d in ((ua + m, ub - m, z0 + m, z0 + m + s), (ua + m, ub - m, zw - m - s, zw - m),
+                               (ua + m, ua + m + s, z0 + m + s, zw - m - s), (ub - m - s, ub - m, z0 + m + s, zw - m - s)):
+                hk.block(E, a, b, rec - 0.018, rec, c, d, "Door", faces="xXyzZ")
+        rows = it.get("r", st["rows"])
+        if k == "win":
+            hk.sash_window(E, ua, ub, zw, zf, "Metal", "Glass", it["c"], rows, y=rec, depth=dep, fw=st["fw"], meeting=False)
+        else:
+            um = (ua + ub) / 2
+            for a, b in ((ua, um), (um, ub)):
+                hk.sash_window(E, a, b, zw, zf, "Metal", "Glass", it["c"] // 2, rows, y=rec, depth=dep, fw=st["fw"], meeting=False)
+
+
+def lib_window(E, J, u, w, t):
+    """A small turret window (wall coordinates) centred at u: rectangular (z [z0, z1], half width r, a casement of
+    cols x rows panes at rec, stone reveals) or round-headed ("arch": r, z0, zs; a stone surround, two-sided glass)."""
+    rec = w["rec"]
+    if w.get("arch"):
+        r, z0, zs = w["r"], w["z0"], w["zs"]
+        hk.arched_opening(E, J, u, z0, zs, r, t, rec, w.get("mat", "Brick"), trim="Trim", ring_w=w["ring"], proud=w["proud"],
+                          sill_h=w["sill"], inner_from=rec)
+        arched_glass(E, u, z0, zs, r, rec)
+        return
+    x0, x1, (z0, z1) = u - w["r"], u + w["r"], w["z"]
+    hk.reveal(E, (x0, x1, z0, z1), 0.0, rec, "Trim")
+    hk.sash_window(E, x0, x1, z0, z1, "Metal", "Glass", w["cols"], w["rows"], y=rec, depth=0.05, fw=0.05, meeting=False)
+    hk.reveal(J, (x0, x1, z0, z1), rec + 0.05, t, "Plaster")
+
+
+def lib_walls(E, I, spec, key, hulls, junk):
+    """One wall loop (spec["loops"][key]: loop, t, z0, mat, arc_mat, optional storey, inner [z0, z1], windows, hull):
+    per segment its outer face, core, top and inner face, with the storey's bays on the named straight walls (from
+    spec["bays"][storey][side]: openings {"a": [a0, a1] in house coordinates, "items": [{"a", "k", "c"}]}) and the
+    windows on the arc. Returns (points, inner points)."""
+    lp = spec["loops"][key]
+    pts, tops, arcs, side, on_arc = lib_segments(lp)
+    wins = lp.get("windows", [])
+    n = len(pts)
+    t, zb = lp["t"], lp["z0"]
+    inner = obs_offset(pts, -t)
+    holes = {i: [] for i in range(n)}
+    for w in wins:
+        i, u = obs_place(pts, arcs, w)
+        holes[i].append((u, w))
+    st = spec["storeys"].get(lp.get("storey")) if lp.get("storey") else None
+    bays = spec["bays"].get(lp.get("storey"), {}) if st else {}
+    door_seg = None
+    J = I if "inner" in lp else junk
+    for i in range(n):
+        p0, p1 = pts[i], pts[(i + 1) % n]
+        m, L = gk.wall_frame(p0, p1)
+        d = (p1 - p0) / L
+        top = tops[i]
+        mat = lp["arc_mat"] if on_arc[i] else lp["mat"]
+        cut, icut, ops = [], [], []
+        for op in bays.get(side[i], []) if side[i] else []:
+            u0, u1 = sorted(lib_u(p0, d, a) for a in op["a"])
+            items = sorted([tuple(sorted(lib_u(p0, d, a) for a in it["a"])) + (it,) for it in op["items"]], key=lambda q: q[0])
+            hs, cur = [], u0
+            for ua, ub, it in items:                                            # the bay minus its stone piers
+                if it["k"] == "pier":
+                    if ua > cur + 1e-6:
+                        hs.append((cur, ua, st["z0"], st["zf"]))
+                    cur = ub
+            if u1 > cur + 1e-6:
+                hs.append((cur, u1, st["z0"], st["zf"]))
+            cut += hs
+            icut += hs
+            ops.append((u0, u1, items, hs))
+            if any(it["k"] == "door" for _, _, it in items):
+                door_seg = i
+                dz = spec["door"]["h"]
+                dts = [(ua, ub) for ua, ub, it in items if it["k"] == "door"]
+                hulls += [xf(E, hk.box_pts(0.0, dts[0][0], 0.0, t, zb, top)), xf(E, hk.box_pts(dts[0][1], L, 0.0, t, zb, top)),
+                          xf(E, hk.box_pts(dts[0][0], dts[0][1], 0.0, t, dz, top))]
+        for u, w in holes[i]:
+            h = (u - w["r"], u + w["r"], w["z0"], w["zs"] + w["r"]) if w.get("arch") else (u - w["r"], u + w["r"], *w["z"])
+            cut.append(h)
+            icut.append(h)
+        E.push(m)
+        I.push(m)
+        junk.push(m)
+        hk.flat_face(E, 0.0, L, zb, top, mat, holes=cut, cell=0.6)
+        hk.wall_core(E, L, zb, top, t, holes=cut)
+        xa, xb = (float(np.dot(q - p0, d)) for q in (inner[i], inner[(i + 1) % n]))
+        hk.rect(E, (0.0, 0.0, top), (L, 0.0, top), (xb, t, top), (xa, t, top), mat, (0, 0, 1))
+        if "inner" in lp:
+            hk.flat_face(I, xa, xb, lp["inner"][0], lp["inner"][1], "Plaster", holes=icut, y=t, inward=True)
+        for u0, u1, items, hs in ops:
+            lib_bay(E, J, st, items, hs, u0, u1, t, mat, spec.get("door"))
+        for u, w in holes[i]:
+            lib_window(E, J, u, w, t)
+        E.pop()
+        I.pop()
+        junk.pop()
+    mode = lp.get("hull", 3.0)
+    if mode == "solid":
+        hulls.append([(float(p[0]), float(p[1]), z) for p in pts for z in (zb, max(tops))])
+    elif mode != "none":
+        hulls += obs_chunks(pts, inner, zb, tops, mode, True, skip=() if door_seg is None else (door_seg,))
+    return pts, inner
+
+
+def lib_consoles(E, spec):
+    """Stone consoles under the string course: clasping blocks round the block's corners (corner_block) and corbels on
+    the stone piers between the bays (spec "consoles": {"profile" [(z, out), ...], "a", "corners" [[x, y, sx, sy]],
+    "piers" [[side, a0, a1]] in house coordinates of the ground loop's straight walls})."""
+    cs = spec["consoles"]
+    prof = [tuple(p) for p in cs["profile"]]
+    for cx, cy, sx, sy in cs["corners"]:
+        hk.corner_block(E, cx, cy, sx, sy, prof, cs["a"], "Trim")
+    pts, _, _, side, _ = lib_segments(spec["loops"]["ground"])
+    n = len(pts)
+    z0 = prof[0][0]
+    mp = [(0.0, 0.0)] + [(o, z - z0) for z, o in prof] + [(0.0, prof[-1][0] - z0)]
+    for sd, a0, a1 in cs["piers"]:
+        i = side.index(sd)
+        p0, p1 = pts[i], pts[(i + 1) % n]
+        m, L = gk.wall_frame(p0, p1)
+        d = (p1 - p0) / L
+        u0, u1 = sorted((lib_u(p0, d, a0), lib_u(p0, d, a1)))
+        E.push(m)
+        hk.moulding_run(E, u0, u1, z0, mp, "Trim")
+        E.pop()
+
+
+def lib_bands(S, spec):
+    """String course and cornice (S, cut round the turret afterwards): swept along each loop's straight walls from the
+    turret round to the turret, carried `run_in` on into the turret at both ends. spec "sweeps": [{"loop", "z",
+    "profile" [(out, up), ...] from the wall at the foot round to the wall at the top, "mat"}]."""
+    for sw in spec["sweeps"]:
+        pts, _, _, side, on_arc = lib_segments(spec["loops"][sw["loop"]])
+        n = len(pts)
+        k0 = max(i for i in range(n) if on_arc[i]) + 1                       # the first straight point after the arc
+        k1 = min(i for i in range(n) if on_arc[i])                            # the arc's first point
+        idx = [(k0 + j) % n for j in range((k1 - k0) % n + 1)]
+        path = [np.array(pts[i], dtype=np.float64) for i in idx]
+        ri = sw.get("run_in", 0.5)
+        a = path[0] - (path[1] - path[0]) / np.linalg.norm(path[1] - path[0]) * ri
+        b = path[-1] + (path[-1] - path[-2]) / np.linalg.norm(path[-1] - path[-2]) * ri
+        path = [a] + path + [b]
+        S.sweep([(float(p[0]), float(p[1]), sw["z"]) for p in path], [[tuple(q) for q in sw["profile"]]], sw["mat"], side=1, closed=False)
+
+
+def lib_roof(R, spec, hulls):
+    """The hipped slate roof with a flat top (spire_rings over the upper storey's wall rectangle), a metal curb round
+    the flat top and rolls along the hips (R, cut round the turret afterwards); one hull."""
+    rf = spec["roof"]
+    x0, x1, y0, y1 = rf["walls"]
+    rings = [tuple(q) for q in rf["rings"]]
+    cs = hk.spire_rings(R, x0, x1, y0, y1, rings, "Roof", rf["soffit_z"], pitch=rf["pitch"], step=rf["step"], seed=60)
+    cw, ch = rf["curb"]
+    top = cs[-1]
+    zt = top[0][2]
+    for k in range(4):
+        a, b = np.array(top[k]), np.array(top[(k + 1) % 4])
+        R.sweep([tuple(a), tuple(b)], [[(-0.02, 0.0), (cw - 0.02, 0.0), (cw - 0.02, ch), (-0.02, ch)]], rf["trim_mat"], side=1, closed=False,
+                ghost=(tuple(np.array(top[(k - 1) % 4])), tuple(np.array(top[(k + 2) % 4]))))
+    for k in range(4):
+        e, tp = np.array(cs[0][k]), np.array(cs[-1][k])
+        R.tube([tuple(e + (0, 0, rf["step"] + 0.02)), tuple(tp + (0, 0, 0.02))], rf["hip_r"], rf["trim_mat"], sides=8, flat=0.6)
+    hulls.append([tuple(p) for p in cs[0]] + [tuple(p) for p in cs[-1]] + [(p[0], p[1], rf["soffit_z"]) for p in cs[0]])
+    return zt
+
+
+def lib_turret(E, spec, hulls):
+    """The turret's bands (on its outer arcs, ends closed), the cornice, the ribbed onion dome and the finial."""
+    tu = spec["turret"]
+    c = tu["c"]
+    for b in tu["bands"]:
+        a0, a1 = b["a"]
+        r0, r1 = tu["r"] - 0.05, tu["r"] + b["proud"]
+        z0, z1 = b["z"]
+        obs_ring(E, c, r0, r1, z0, z1, "Trim", a0=a0, a1=a1, segs=max(8, int((a1 - a0) / 3)), faces="otb")
+        sec = [(r0, z0), (r1, z0), (r1, z1), (r0, z1)]
+        obs_section(E, c, a0, sec, "Trim", -1.0)
+        obs_section(E, c, a1, sec, "Trim", 1.0)
+    E.lathe([[tuple(p) for p in tu["cornice"]]], "Trim", segs=72, center=(c[0], c[1], 0.0), smooth=True)
+    E.lathe([[tuple(p) for p in tu["flashing"]]], tu["trim_mat"], segs=72, center=(c[0], c[1], 0.0), smooth=True)
+    prof = [tuple(p) for p in tu["dome"]]
+    E.lathe([prof], tu["dome_mat"], segs=64, center=(c[0], c[1], 0.0), smooth=True)
+    zb = prof[0][1]
+    E.lathe([[(prof[0][0], zb), (0.001, zb)]], tu["dome_mat"], segs=32, center=(c[0], c[1], 0.0), smooth=False)   # closed underneath
+    E.lathe([[tuple(p) for p in tu["cap"]]], tu["trim_mat"], segs=24, center=(c[0], c[1], 0.0), smooth=True)
+    zf, top, fr = tu["finial"]
+    hk.spike_finial(E, c[0], c[1], zf, top, tu["trim_mat"], r=fr)
+    # meridian ribs standing just proud of the dome
+    rr, out = tu["rib"]
+    zs = np.linspace(prof[0][1] + 0.02, prof[-1][1], 28)
+    rz = np.interp(zs, [p[1] for p in prof], [p[0] for p in prof])
+    for k in range(tu["ribs"]):
+        e = obs_e(360.0 * k / tu["ribs"] + tu.get("rib_phase", 0.0))
+        E.tube([(c[0] + (r + out) * e[0], c[1] + (r + out) * e[1], z) for r, z in zip(rz, zs)], rr, tu["trim_mat"], sides=6)
+    hulls.append(obs_circle(c, tu["r"], 0.0, prof[0][1]))
+    hulls.append([(c[0] + r * math.cos(a), c[1] + r * math.sin(a), z) for r, z in prof[::3] + [prof[-1]]
+                  for a in np.radians(np.arange(0.0, 360.0, 30.0))])
+
+
+def build_townhouse_library(spec):
+    E, I = hk.Builder(hk.MATERIALS, seed=11), hk.Builder(hk.MATERIALS, seed=12)
+    junk = hk.Builder(hk.MATERIALS, seed=99)
+    hulls = []
+    g_pts, g_in = lib_walls(E, I, spec, "ground", hulls, junk)
+    u_pts, u_in = lib_walls(E, I, spec, "upper", hulls, junk)
+    lib_walls(E, I, spec, "turret", hulls, junk)
+    lib_consoles(E, spec)
+    lib_turret(E, spec, hulls)
+    tu = spec["turret"]
+    cx, cy = tu["c"]
+    S = hk.Builder(hk.MATERIALS, seed=13)                                     # bands and roof, cut round the turret
+    lib_bands(S, spec)
+    lib_roof(S, spec, hulls)
+    n = hk.clip_cylinder(S, cx, cy, tu["clip"])
+    # the roof's corner in front of the turret (the quadrant x > nx, y < ny, "notch", default the turret's axis) goes
+    # too: only the two slopes run into the turret, as on the Meshy model; the two cuts at the eaves are closed down to
+    # the soffit
+    L = 6.0
+    nx, ny = tu.get("notch", (cx, cy))
+    n += hk.clip_convex(S, [(nx, ny - L), (nx + L, ny - L), (nx + L, ny), (nx, ny)])
+    print(f"LIBRARY clip: {n} faces split round the turret")
+    E.chunks += S.chunks
+    rf = spec["roof"]
+    (ze, ie, _), (zt, it, _) = rf["rings"][0], rf["rings"][-1]
+    k = (zt - ze) / (it - ie)
+    zs, st_ = rf["soffit_z"], rf["step"]
+    ye, xe = rf["walls"][2] + ie, rf["walls"][1] - ie
+    r_ = tu["r"]
+    yc = cy - math.sqrt(max(r_ * r_ - (nx - cx) ** 2, 0.0)) + 0.05
+    xc = cx + math.sqrt(max(r_ * r_ - (ny - cy) ** 2, 0.0)) - 0.05
+    hk.rect(E, (nx, ye, zs), (nx, yc, zs), (nx, yc, ze + st_ + (yc - ye) * k + 0.04), (nx, ye, ze + st_ + 0.04), "Roof", (1, 0, 0))
+    hk.rect(E, (xe, ny, zs), (xc, ny, zs), (xc, ny, ze + st_ + (xe - xc) * k + 0.04), (xe, ny, ze + st_ + 0.04), "Roof", (0, -1, 0))
+    F0, CEIL = spec["floor"], spec["ceiling"]
+    obs_poly(I, g_in, F0, "Timber", up=True)
+    obs_poly(I, u_in, CEIL, "Plaster", up=False)
+    hulls.append([(float(p[0]), float(p[1]), z) for p in g_in for z in (F0 - 0.3, F0)])
+    return E, I, hulls
+
+
+def audit_setup_library(spec):
+    """Outside eyes only: the street in front (into the door and the bays), both sides, the back, the turret's corner,
+    high up and above. Planes in the room both ways (behind the walls' inner faces), in the attic and in the turret's
+    top storey."""
+    W, D = spec["width"], spec["depth"]
+    cx, cy = spec["turret"]["c"]
+    F0, CEIL = spec["floor"], spec["ceiling"]
+    zt = spec["roof"]["soffit_z"]
+    ztt = spec["loops"]["turret"]["loop"][0]["top"]
+    street = [("street door", (3.7, -5.0, 1.7)), ("street door low", (3.4, -1.5, 0.3)), ("street left", (1.2, -4.0, 1.7)),
+              ("street right", (6.0, -4.0, 1.7)), ("street low left", (-2.0, -2.0, 0.5)), ("street mid", (3.0, -7.0, 5.5)),
+              ("street top", (4.0, -9.0, 9.5)), ("street high", (5.0, -16.0, 16.0))]
+    corner = [("corner", (cx + 4.0, cy - 4.0, 1.7)), ("corner mid", (cx + 4.0, cy - 4.0, 6.5)), ("corner top", (cx + 5.0, cy - 5.0, 11.0))]
+    sides = [("left", (-5.0, D / 2, 1.7)), ("left mid", (-5.0, D / 2 + 1.0, 6.0)), ("left top", (-8.0, D / 2, 12.0)),
+             ("right", (W + 5.0, D / 2 + 1.0, 1.7)), ("right mid", (W + 5.0, D / 2, 6.0)), ("right top", (W + 8.0, D / 2, 12.0))]
+    back = [("back", (W / 2, D + 5.0, 1.7)), ("back mid", (W / 2 + 1.0, D + 5.0, 6.0)), ("back top", (W / 2, D + 8.0, 12.0))]
+    above = [("above", (W / 2, D / 2, 22.0)), ("above front", (W / 2, -6.0, 16.0)), ("above corner", (cx + 6.0, cy - 6.0, 16.0)),
+             ("eave front", (2.0, -2.0, zt + 0.3)), ("eave right", (W + 2.0, 6.0, zt + 0.3)), ("eave back", (5.0, D + 2.0, zt + 0.3))]
+    outside = street + corner + sides + back + above
+    t = spec["loops"]["ground"]["t"]
+    return [("room x", (3.0, 0.0, 0.0), (0, 1, 0), (t + 0.2, D - t - 0.2, F0 + 0.05, CEIL - 0.05), 0.08, outside),
+            ("room x2", (6.5, 0.0, 0.0), (0, 1, 0), (t + 0.2, D - t - 0.2, F0 + 0.05, CEIL - 0.05), 0.08, outside),
+            ("room y", (0.0, 5.0, 0.0), (1, 0, 0), (t + 0.2, W - t - 0.2, F0 + 0.05, CEIL - 0.05), 0.08, outside),
+            ("room front", (0.0, t + 0.5, 0.0), (1, 0, 0), (t + 0.2, cx - 0.5, F0 + 0.05, CEIL - 0.05), 0.08, outside),
+            ("attic", (0.0, D / 2, 0.0), (1, 0, 0), (1.0, W - 1.0, CEIL + 0.1, zt + 0.5), 0.07, outside),
+            ("turret top", (0.0, cy, 0.0), (1, 0, 0), (cx - 1.3, cx + 1.3, zt + 0.2, ztt - 0.1), 0.07, outside)]
+
+
+def shots_library(spec):
+    W, D = spec["width"], spec["depth"]
+    cx, cy = spec["turret"]["c"]
+    return [("iso", (W + 14.0, -16.0, 13.0), (W / 2, D / 2, 6.0), 32, 1300, 1400),
+            ("iso_left", (-14.0, -16.0, 13.0), (W / 2, D / 2, 6.0), 32, 1300, 1400),
+            ("front", (W / 2, -30.0, 7.0), (W / 2, 0.0, 7.0), 26, 1200, 1500),
+            ("right", (W + 30.0, D / 2, 7.0), (W, D / 2, 7.0), 26, 1200, 1500),
+            ("door_close", (3.7, -4.5, 1.8), (3.7, 0.0, 2.0), 30, 1200, 1200),
+            ("dome", (cx + 6.0, cy - 7.0, 12.0), (cx, cy, 10.5), 30, 1200, 1200),
+            ("back", (W / 2 - 4.0, D + 22.0, 8.0), (W / 2, D / 2, 6.0), 32, 1300, 1400)]
+
+
+# ---------------------------------------------------------------------------------------------
+# townhouse_canal (house #21, CanalSideMerchantHouse): a merchant house standing on a stone podium (undercroft) by
+# the water. The podium: plain ashlar faces, round arches on the front and at the front end of both sides opening
+# into a passage that runs right through it behind the front wall (flat ceiling, back face), proud arch rings, an
+# impost band, a coping slab whose top is the terrace's paving, ring-band iron railings round the terrace. On it,
+# at the back, the house: a coursed rubble ground storey (planked sides with a stone strip at the front, timber
+# posts at the back corners, a plank door and barred casements), a timber storey jettied out on all four sides
+# over joist ends (plank infill, posts, plates, braces, casements in frames), a front balcony on struts with a
+# glazed double door, framed gables on the sides under a slate gable roof whose ridge runs along x.
+# House space: z 0 = the terrace (the podium's top) in front of the main door; the podium runs down to its "z0".
+# ---------------------------------------------------------------------------------------------
+def canal_segments(L, cuts):
+    """The parts of 0..L left outside the cut intervals."""
+    segs, a = [], 0.0
+    for c0, c1 in sorted(cuts):
+        if c0 > a:
+            segs.append((a, c0))
+        a = max(a, c1)
+    if a < L:
+        segs.append((a, L))
+    return segs
+
+
+def canal_arch_wall(E, L, z0, z1, d, zi, arches, mat, pd, ext):
+    """One podium wall in wall coordinates (face on y = 0 facing -y, z0..z1) with round arches [(xc, r, spring), ...]
+    through it to the plane y = d, where the passage's face (z0 up to its ceiling zi) looks the other way: both faces
+    with the arch holes and spandrels, jamb reveals, soffits, a proud arch ring and an impost band between the arches
+    (ext: the band runs on past both ends, round the corner). d None: a plain wall with nothing behind it."""
+    rg, bd = pd["ring"], pd["band"]
+    holes = []
+    for xc, r, zs in arches:
+        holes += [(xc - r, xc + r, z0, zs), (xc - r, xc + r, zs, zs + r)]
+    hk.flat_face(E, 0.0, L, z0, z1, mat, holes=holes, cell=0.8)
+    for xc, r, zs in arches:
+        hk.arch_spandrels(E, xc, zs, r, xc - r, xc + r, zs + r, 0.0, mat)
+    if d is not None:
+        E.push(gk.translate(0.0, d, 0.0) @ hk.MIRROR_Y)
+        hk.flat_face(E, 0.0, L, z0, zi, mat, holes=holes, cell=0.8)
+        for xc, r, zs in arches:
+            hk.arch_spandrels(E, xc, zs, r, xc - r, xc + r, zs + r, 0.0, mat)
+        E.pop()
+    rp, rw = rg["proud"], rg["w"]
+    for xc, r, zs in arches:
+        hk.reveal(E, (xc - r, xc + r, z0, zs), 0.0, d, mat, sides="lr")
+        hk.arch_intrados(E, xc, zs, r, 0.0, d, mat)
+        hk.arch_intrados(E, xc, zs, r, -rp, 0.0, rg["mat"])
+        hk.arch_ring(E, xc, zs, r, r + rw, -rp, rg["mat"])
+    bz0, bz1 = bd["z"]
+    bp = bd["proud"]
+    for a, b in canal_segments(L, [(xc - r, xc + r) for xc, r, _ in arches]):
+        a2 = a - bp if (ext and a <= 0.0) else a
+        b2 = b + bp if (ext and b >= L) else b
+        hk.block(E, a2, b2, -bp, 0.0, bz0, bz1, bd["mat"], faces="xXyzZ")
+
+
+def canal_podium(E, spec, hulls):
+    """The podium: four faces (arches on the front and at the front end of both sides), the passage behind the front
+    wall (floor, ceiling, back face), the coping slab with the terrace paving on top, collision."""
+    pd = spec["podium"]
+    x0, x1 = pd["x"]
+    y0, y1 = pd["y"]
+    z0, zt = pd["z0"], pd["top"]
+    PW, PD = x1 - x0, y1 - y0
+    mat = pd["mat"]
+    pa0, pa1 = pd["passage"]["y"]
+    zi = pd["passage"]["ceiling"]
+    tf, ts = pa0 - y0, pd["sides"]["t"]
+    fa = [(a["xc"] - x0, a["r"], a["spring"]) for a in pd["front"]["arches"]]
+    sa = pd["sides"]["arch"]
+    E.push(gk.translate(x0, y0, 0.0))
+    for side in ("front", "right", "back", "left"):
+        m, L = hk.facade_frame(side, PW, PD)
+        if side == "front":
+            arches, d = fa, tf
+        elif side == "right":
+            arches, d = [(sa["yc"] - y0, sa["r"], sa["spring"])], ts
+        elif side == "left":
+            arches, d = [(PD - (sa["yc"] - y0), sa["r"], sa["spring"])], ts
+        else:
+            arches, d = [], None
+        E.push(m)
+        canal_arch_wall(E, L, z0, zt, d, zi, arches, mat, pd, ext=side in ("front", "back"))
+        E.pop()
+    E.pop()
+    # the passage: floor (just over the street), flat ceiling, back face
+    pp = pd["passage"]
+    px0, px1 = x0 + ts, x1 - ts
+    pm = pp.get("mat", mat)
+    zf = z0 + 0.01
+    hk.rect(E, (px0, pa0, zf), (px1, pa0, zf), (px1, pa1, zf), (px0, pa1, zf), pp["floor"], (0, 0, 1))
+    hk.rect(E, (px0, pa0, zi), (px1, pa0, zi), (px1, pa1, zi), (px0, pa1, zi), pm, (0, 0, -1))
+    m, L = gk.wall_frame((px0, pa1), (px1, pa1))
+    E.push(m)
+    hk.flat_face(E, 0.0, L, z0, zi, pm, cell=0.8)
+    E.pop()
+    # the coping slab, its top the terrace paving
+    cp = pd["coping"]
+    ov = cp["over"]
+    hk.block(E, x0 - ov, x1 + ov, y0 - ov, y1 + ov, zt, 0.0, cp["mat"], faces="xXyYz")
+    E.push(np.array([[1.0, 0.0, 0.0, x0 - ov], [0.0, 0.0, 1.0, y0 - ov], [0.0, -1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0]]))
+    hk.flat_face(E, 0.0, PW + 2 * ov, 0.0, PD + 2 * ov, pd["paving"], cell=1.0)
+    E.pop()
+    # collision: the solid mass behind the passage, the slab over it, the front piers and the wall over each arch,
+    # the side walls round their arches
+    hulls.append(hk.box_pts(x0 - ov, x1 + ov, pa1, y1 + ov, z0, 0.0))
+    hulls.append(hk.box_pts(x0 - ov, x1 + ov, y0 - ov, pa1, zi, 0.0))
+    for a, b in canal_segments(PW, [(xc - r, xc + r) for xc, r, _ in fa]):
+        hulls.append(hk.box_pts(x0 + a, x0 + b, y0, pa0, z0, zi))
+    for xc, r, zs in fa:
+        if zs + r < zi - 0.02:
+            hulls.append(hk.box_pts(x0 + xc - r, x0 + xc + r, y0, pa0, zs + r, zi))
+    yc, r, zs = sa["yc"], sa["r"], sa["spring"]
+    for xa, xb in ((x0, x0 + ts), (x1 - ts, x1)):
+        hulls.append(hk.box_pts(xa, xb, pa0, yc - r, z0, zi))
+        hulls.append(hk.box_pts(xa, xb, yc + r, pa1, z0, zi))
+        if zs + r < zi - 0.02:
+            hulls.append(hk.box_pts(xa, xb, yc - r, yc + r, zs + r, zi))
+
+
+def canal_railings(E, spec, hulls):
+    """Ring-band iron railings along plan runs (terrace and balcony), square newel posts with balls, a thin hull per run."""
+    rl = spec["railing"]
+    for run in rl["runs"]:
+        m, L = gk.wall_frame(tuple(run["from"]), tuple(run["to"]))
+        z0, h = run.get("z0", 0.0), run.get("h", rl["h"])
+        E.push(m)
+        hk.ring_railing(E, 0.0, L, 0.0, z0, h, rl["mat"], pitch=rl["pitch"], band=rl["band"])
+        hulls.append(xf(E, hk.box_pts(0.0, L, -0.04, 0.04, z0, z0 + h)))
+        E.pop()
+    po = rl["post"]
+    for px, py, z0, top in rl["posts"]:
+        hk.newel(E, px, py, z0, top, rl["mat"], w=po["w"], ball_r=po["ball"])
+
+
+def canal_balcony(E, spec, hulls):
+    """The front balcony: a timber slab on beams out of the jetty (each beam with an optional diagonal "strut" down to the wall)."""
+    bc = spec["balcony"]
+    x0, x1, y0, y1, z0, z1 = bc["slab"]
+    mat = bc["mat"]
+    hk.block(E, x0, x1, y0, y1, z0, z1, mat, faces="xXyzZ")
+    bw, bh, yw = bc["beam"]["w"], bc["beam"]["h"], bc["beam"]["wall_y"]
+    for xb in bc["beam"]["x"]:
+        hk.block(E, xb - bw / 2, xb + bw / 2, y0 + 0.04, yw, z0 - bh, z0, mat, faces="xXyz")
+        if "strut" not in bc:
+            continue
+        ya, za, yb, zb = bc["strut"]
+        E.push(gk.translate(xb, 0.0, 0.0) @ gk.rot_z(90.0))
+        hk.both_faces(E, 0.0, lambda: gk.bar(E, mat, (ya, za), (yb, zb), bc["strut_w"], 0.0, -bw / 2))
+        E.pop()
+    hulls.append(hk.box_pts(x0, x1, y0, y1, z0, z1))
+
+
+def canal_glazed_doors(E, I, wl, tt):
+    """Glazed double doors in a timber wall's holes (wall coordinates): reveals, a sill, two glazed leaves closed as
+    separate meshes meeting in the middle."""
+    for dd in wl.get("doors", []):
+        u0, u1 = dd["x"]
+        dz0, dz1 = dd["z"]
+        ly, lt = dd["y"], dd["t"]
+        hk.reveal(E, (u0, u1, dz0, dz1), 0.0, ly, dd.get("reveal", "Timber"), sides="lrt")
+        hk.reveal(I, (u0, u1, dz0, dz1), ly + lt, tt, "Plaster", sides="lrt")
+        hk.block(E, u0, u1, -0.03, tt, dz0 - 0.04, dz0, dd.get("reveal", "Timber"), faces="yZ")
+        w, h = (u1 - u0) / 2 - 0.0025, dz1 - dz0 - 0.01
+        for left in (True, False):
+            def make(B, w=w, h=h):
+                hk.glazed_leaf(B, w, h, dd["mat"], "Glass", dd["bar"], t=lt, frame=dd["frame"], light=tuple(dd["light"]),
+                               grid=tuple(dd["grid"]), panel_z=tuple(dd["panel_z"]))
+            separate_leaf(E, (u0 + 0.0025) if left else (u1 - 0.0025), left, w, h, ly, dz0 + 0.005, lt, make, seed=31 + len(DOORS))
+
+
+def build_townhouse_canal(spec):
+    W, D, F0, CEIL = spec["width"], spec["depth"], spec["floor"], spec["ceiling"]
+    rf = spec["roof"]
+    th = rf["thick"]
+    prof = sorted(tuple(p) for p in rf["profile"])                # [(house y, top of the slates)], eave to eave
+
+    def under(y):
+        return roof_z(prof, y) - th
+    E, I = hk.Builder(hk.MATERIALS, seed=11), hk.Builder(hk.MATERIALS, seed=12)
+    hulls = []
+    canal_podium(E, spec, hulls)
+    loft_ground(E, I, spec, hulls)
+    # the timber storey round the box: front and back up to the roof's underside, the sides to the gables' foot
+    xl, xr, yf, yb = loft_box(spec)
+    tt = spec["frame"]["t"]
+    frames = {"front": ((xl, yf), (xr, yf)), "right": ((xr, yf), (xr, yb)), "back": ((xr, yb), (xl, yb)), "left": ((xl, yb), (xl, yf))}
+    ws = spec["window_style"]
+    st = spec["storey"]
+    z0, z1 = st["z"]
+    for side in ("front", "right", "back", "left"):
+        m, L = gk.wall_frame(*frames[side])
+        wl = st["walls"].get(side, {})
+        if "mirror" in wl:
+            wl = jetty_mirror(st["walls"][wl["mirror"]], L)
+        if wl.get("doors"):
+            wl = dict(wl, holes=wl.get("holes", []) + [list(dd["x"]) + list(dd["z"]) for dd in wl["doors"]])
+        top = under(yf) if side == "front" else under(yb) if side == "back" else z1
+        E.push(m)
+        I.push(m)
+        jetty_wall(E, I, wl, L, z0, top, tt, ws, hulls)
+        for bx0, bx1, by0, by1, bz0, bz1, mat in wl.get("blocks", []):     # window surrounds, heads and sills
+            hk.block(E, bx0, bx1, by0, by1, bz0, bz1, mat, faces="xXyzZ")
+        canal_glazed_doors(E, I, wl, tt)
+        E.pop()
+        I.pop()
+    # the gables on the sides, framed up to the roof's underside, with principal rafters under it
+    gb = spec["gables"]
+    for side in ("right", "left"):
+        m, L = gk.wall_frame(*frames[side])
+        wl = gb[side]
+        if "mirror" in wl:
+            wl = jetty_mirror(gb[wl["mirror"]], L)
+
+        def hy(u, side=side):
+            return yf + u if side == "right" else yb - u
+        us = sorted({0.0, L} | {(p[0] - yf) if side == "right" else (yb - p[0]) for p in prof if yf < p[0] < yb})
+        outline = [(u, under(hy(u))) for u in us]
+        E.push(m)
+        I.push(m)
+        jetty_wall(E, I, wl, L, gb["z0"], outline, tt, ws, hulls)
+        hk.verge_band(E, outline, gb["rafter"][0], gb["rafter"][1], "Timber")
+        for bx0, bx1, by0, by1, bz0, bz1, mat in wl.get("blocks", []):
+            hk.block(E, bx0, bx1, by0, by1, bz0, bz1, mat, faces="xXyzZ")
+        E.pop()
+        I.pop()
+    loft_soffit(E, spec, z0, "Timber")                            # under the box where it stands out past the stone
+    # the roof: mansard_roof in the box's frame (its x from the box's left wall, y from its front wall), a ridge cap
+    E.push(gk.translate(xl, yf, 0.0))
+    n = len(hulls)
+    mansard_roof(E, {"width": xr - xl, "depth": yb - yf, "ceiling": CEIL, "roof": rf}, [(y - yf, z) for y, z in prof], hulls)
+    hulls[n:] = [xf(E, h) for h in hulls[n:]]
+    E.pop()
+    rc = rf.get("ridge_cap")
+    if rc:
+        yr, zr = max(prof, key=lambda p: p[1])
+        ov = rf["overhang"]
+        hk.block(E, xl - ov - 0.01, xr + ov + 0.01, yr - rc[0], yr + rc[0], zr - rc[0] * 1.2, zr + rc[1], rf["mat"], faces="xXyYZ")
+    canal_balcony(E, spec, hulls)
+    canal_railings(E, spec, hulls)
+    for bl in spec.get("blocks", []):     # joist ends under the jetty, the back corner posts
+        hk.block(E, *bl[:7], faces=bl[7] if len(bl) > 7 else "xXyYzZ")
+    # inside: one empty room from the floor up to a ceiling under the roof
+    t = spec["ground"]["t"]
+    hk.rect(I, (t, t, F0), (W - t, t, F0), (W - t, D - t, F0), (t, D - t, F0), "Timber", (0, 0, 1))
+    c0, c1, c2, c3 = xl + tt, xr - tt, yf + tt, yb - tt
+    hk.rect(I, (c0, c2, CEIL), (c1, c2, CEIL), (c1, c3, CEIL), (c0, c3, CEIL), "Plaster", (0, 0, -1))
+    hulls.append(hk.box_pts(t, W - t, t, D - t, -0.3, F0))
+    return E, I, hulls
+
+
+def audit_setup_canal(spec):
+    """Outside eyes only: the street in front of the podium (low, high, into the arches), in the passage, on the
+    terrace, both sides, the back, high up, above. Planes in the room (inside the stone's inner faces, up to the
+    ceiling), in the upper storey's corners, in the attic, in the podium's solid mass and over the passage."""
+    W, D, F0, CEIL = spec["width"], spec["depth"], spec["floor"], spec["ceiling"]
+    t, th = spec["ground"]["t"], spec["roof"]["thick"]
+    xl, xr, yf, yb = loft_box(spec)
+    prof = sorted(tuple(p) for p in spec["roof"]["profile"])
+    yr, zr = max(prof, key=lambda p: p[1])
+    pd = spec["podium"]
+    x0, x1 = pd["x"]
+    y0, y1 = pd["y"]
+    zb = pd["z0"]
+    pa0, pa1 = pd["passage"]["y"]
+    zi = pd["passage"]["ceiling"]
+    ze = zb + 1.7                                                  # eye height on the street
+    street = [("street left", (x0 + 1.0, y0 - 7.0, ze)), ("street mid", (W / 2, y0 - 8.0, ze)), ("street right", (x1 - 1.0, y0 - 7.0, ze)),
+              ("street arch", (1.3, y0 - 4.0, zb + 1.0)), ("street arch 2", (5.7, y0 - 4.0, zb + 1.0)), ("street far", (W / 2, y0 - 14.0, 3.0)),
+              ("street high", (W / 2, y0 - 16.0, 12.0)), ("street window", (6.0, y0 - 5.0, 5.0))]
+    passage = [("passage left", (x0 + 1.0, (pa0 + pa1) / 2, zb + 1.7)), ("passage mid", (W / 2, (pa0 + pa1) / 2, zb + 1.2)),
+               ("passage right", (x1 - 1.0, (pa0 + pa1) / 2, zb + 1.7))]
+    terrace = [("terrace left", (x0 + 0.6, y0 + 0.6, 1.7)), ("terrace door", (4.4, -1.5, 1.6)), ("terrace right", (x1 - 0.4, -2.0, 1.7)),
+               ("walk left", (x0 + 0.9, 3.0, 1.7)), ("walk back", (x0 + 0.9, y1 - 0.3, 1.7)), ("balcony", (4.4, -1.4, 5.1))]
+    sides = [("left", (x0 - 8.0, D / 2, ze)), ("left mid", (x0 - 8.0, 1.0, 3.0)), ("left top", (x0 - 10.0, yr, 10.0)),
+             ("right", (x1 + 8.0, D / 2, ze)), ("right mid", (x1 + 8.0, 1.0, 3.5)), ("right top", (x1 + 10.0, yr, 11.0)),
+             ("right arch", (x1 + 4.0, (pa0 + pa1) / 2, zb + 1.2)), ("left arch", (x0 - 4.0, (pa0 + pa1) / 2, zb + 1.2))]
+    back = [("back", (W / 2, y1 + 8.0, ze)), ("back mid", (W / 2 + 1.0, y1 + 8.0, 4.0)), ("back top", (W / 2 - 1.0, y1 + 10.0, 11.0))]
+    above = [("above", (W / 2, D / 2, 18.0)), ("above front", (W / 2, y0 - 6.0, 15.0)), ("above back", (W / 2, y1 + 6.0, 15.0)),
+             ("above left", (x0 - 6.0, D / 2, 14.0)), ("above right", (x1 + 6.0, D / 2, 14.0))]
+    outside = street + passage + terrace + sides + back + above
+    zt = CEIL - 0.05
+    u0, u1, v0, v1 = xl + tt_(spec) + 0.05, xr - tt_(spec) - 0.05, yf + tt_(spec) + 0.05, yb - tt_(spec) - 0.05
+    zs = spec["storey"]["z"][0] + 0.05
+    return [("room front", (0.0, t + 0.05, 0.0), (1, 0, 0), (t + 0.05, W - t - 0.05, F0 + 0.05, zt), 0.06, outside),
+            ("room back", (0.0, D - t - 0.05, 0.0), (1, 0, 0), (t + 0.05, W - t - 0.05, F0 + 0.05, zt), 0.06, outside),
+            ("room left", (t + 0.05, 0.0, 0.0), (0, 1, 0), (t + 0.05, D - t - 0.05, F0 + 0.05, zt), 0.06, outside),
+            ("room right", (W - t - 0.05, 0.0, 0.0), (0, 1, 0), (t + 0.05, D - t - 0.05, F0 + 0.05, zt), 0.06, outside),
+            ("upper front", (0.0, v0, 0.0), (1, 0, 0), (u0, u1, zs, zt), 0.06, outside),
+            ("upper back", (0.0, v1, 0.0), (1, 0, 0), (u0, u1, zs, zt), 0.06, outside),
+            ("upper left", (u0, 0.0, 0.0), (0, 1, 0), (v0, v1, zs, zt), 0.06, outside),
+            ("upper right", (u1, 0.0, 0.0), (0, 1, 0), (v0, v1, zs, zt), 0.06, outside),
+            ("attic", (0.0, yr, 0.0), (1, 0, 0), (xl + 0.3, xr - 0.3, CEIL + 0.05, zr - th - 0.1), 0.06, outside),
+            ("attic front", (0.0, yf + 0.8, 0.0), (1, 0, 0), (xl + 0.3, xr - 0.3, CEIL + 0.05, roof_z(prof, yf + 0.8) - th - 0.1), 0.06, outside),
+            ("podium mass", (0.0, (pa1 + y1) / 2, 0.0), (1, 0, 0), (x0 + 0.1, x1 - 0.1, zb + 0.05, pd["top"] - 0.05), 0.08, outside),
+            ("podium side", (x0 + 0.1, 0.0, 0.0), (0, 1, 0), (pa1 + 0.05, y1 - 0.1, zb + 0.05, pd["top"] - 0.05), 0.08, outside),
+            ("over passage", (0.0, (pa0 + pa1) / 2, 0.0), (1, 0, 0), (x0 + 0.1, x1 - 0.1, zi + 0.05, pd["top"] - 0.05), 0.08, outside)]
+
+
+def tt_(spec):
+    return spec["frame"]["t"]
+
+
+def shots_canal(spec):
+    W, D = spec["width"], spec["depth"]
+    pd = spec["podium"]
+    y0, zb = pd["y"][0], pd["z0"]
+    return [("iso", (W + 16.0, y0 - 18.0, 10.0), (W / 2, D / 2 - 1.0, 3.0), 32, 1300, 1400),
+            ("iso_left", (-16.0, y0 - 16.0, 10.0), (W / 2, D / 2 - 1.0, 3.0), 32, 1300, 1400),
+            ("front", (W / 2, y0 - 34.0, 2.5), (W / 2, 0.0, 2.5), 28, 1200, 1500),
+            ("right", (pd["x"][1] + 34.0, D / 2 - 1.0, 2.5), (W, D / 2 - 1.0, 2.5), 28, 1200, 1500),
+            ("arches", (3.0, y0 - 7.0, zb + 1.7), (3.0, y0, zb + 2.0), 34, 1300, 1000),
+            ("door_close", (4.4, -2.6, 1.6), (4.4, 0.0, 1.5), 40, 1200, 1200),
+            ("balcony", (4.4, y0 - 5.0, 5.5), (4.4, -0.6, 4.5), 34, 1200, 1100),
+            ("back", (W / 2 - 4.0, pd["y"][1] + 22.0, 6.0), (W / 2, D / 2, 3.0), 32, 1300, 1400)]
+
+
+# ---------------------------------------------------------------------------------------------
+# townhouse_forge (house #22, BlacksmithsSteamWorkshop): a hollow stone podium (battered corner blocks, a deep vaulted
+# forge bay behind a flattened arch on the front, a round-headed plank door on one side into an empty room, vent
+# grilles), a string course, a crenellated parapet round a paved deck (keep_battlement); on the deck a brick storey in
+# an iron frame (jetty_wall with a "Brick" infill: corner posts, posts, plates, braces; sash windows under gauged brick
+# arches, sills), framed gables front and back under a slate roof whose ridge runs front to back (loft_roof); brick
+# chimneys on the roof: a box base, a cap slab, a lathe-turned flared shaft. One empty room in each part.
+# ---------------------------------------------------------------------------------------------
+def forge_sub(spec):
+    """The spec loft_roof and keep_battlement read, built from the forge spec."""
+    up = spec["upper"]
+    return {"width": spec["width"], "depth": spec["depth"], "wall": spec["podium"]["t"], "ceiling": spec["ceiling"],
+            "frame": {"box": up["box"], "t": up["t"]}, "roof": spec["roof"], "battlement": spec["battlement"], "deck": spec["deck"]}
+
+
+def forge_podium(E, I, spec, hulls):
+    """The podium: four ashlar faces up to the string course (bay arch on the front, the door and vents on their sides),
+    cores, battered corner blocks, the forge bay (jambs, ring, soffit, side and back faces, floor, a post), the empty
+    room beside the bay (inner faces, floor, ceiling, the bay wall's room face), collision."""
+    W, D = spec["width"], spec["depth"]
+    pd = spec["podium"]
+    t, Z1, mat = pd["t"], pd["z1"], pd["mat"]
+    by, dr = pd["bay"], pd["door"]
+    rm = pd["room"]
+    xc, r, zs, rz = by["xc"], by["r"], by["spring"], by["rz"]
+    bx0, bx1, yb, tb = xc - r, xc + r, by["back"], by["wall"]
+    rx1, zc = bx0 - tb, rm["ceiling"]                             # the room: x t..rx1, y t..D - t, z floor..zc
+    dxc, dr_r, dzs = (dr["u"][0] + dr["u"][1]) / 2, (dr["u"][1] - dr["u"][0]) / 2, dr["spring"]
+    for k, side in enumerate(("front", "right", "back", "left")):
+        m, L = hk.facade_frame(side, W, D)
+        E.push(m)
+        I.push(m)
+        face, core = [], []
+        if side == "front":
+            face = [(bx0, bx1, 0.0, zs), (bx0, bx1, zs, zs + rz)]
+            core = [(bx0, bx1, 0.0, zs + rz)]
+        if side == dr["side"]:
+            u0, u1 = dr["u"]
+            face += [(u0, u1, 0.0, dzs), (u0, u1, dzs, dzs + dr_r)]
+            core += [(u0, u1, 0.0, dzs + dr_r)]
+        for vt in pd.get("vents", []):
+            if vt["side"] == side:
+                hole = (vt["u"][0], vt["u"][1], vt["z"][0], vt["z"][1])
+                face.append(hole)
+                hk.vent_grille(E, *hole, 0.0, vt["depth"], mat, vt.get("iron", "Bronze"), vt.get("back", "Metal"))
+        hk.flat_face(E, 0.0, L, 0.0, Z1, mat, holes=face, cell=0.8)
+        hk.wall_core(E, L, 0.0, zc, t, holes=core)
+        if side == "front":
+            hk.arch_spandrels(E, xc, zs, r, bx0, bx1, zs + rz, 0.0, mat, rz=rz)
+            # the bay: jamb blocks and an elliptical ring proud of the face, the soffit and side faces back to the back face
+            rg = by["ring"]
+            rp, rw, rmat = rg["proud"], rg["w"], rg["mat"]
+            hk.block(E, bx0 - rw, bx0, -rp, 0.0, 0.0, zs, rmat, faces="xyZ")
+            hk.block(E, bx1, bx1 + rw, -rp, 0.0, 0.0, zs, rmat, faces="XyZ")
+            hk.arch_ring(E, xc, zs, r, r + rw, -rp, rmat, rz0=rz, rz1=rz + rw)
+            hk.reveal(E, (bx0, bx1, 0.0, zs), -rp, 0.0, rmat, sides="lr")
+            hk.arch_intrados(E, xc, zs, r, -rp, 0.0, rmat, rz=rz)
+            hk.reveal(E, (bx0, bx1, 0.0, zs), 0.0, yb, by["mat"], sides="lr")
+            hk.arch_intrados(E, xc, zs, r, 0.0, yb, by["mat"], rz=rz)
+            E.push(gk.translate(0.0, yb, 0.0))
+            hk.flat_face(E, bx0, bx1, 0.0, zs, by["mat"], cell=0.8)
+            E.fan([(x, 0.0, z) for x, z in hk.arc_pts(xc, zs, r, rz=rz)], by["mat"], (0, -1, 0), hub=(xc, 0.0, zs))
+            E.pop()
+            hk.rect(E, (bx0, -rp, 0.005), (bx1, -rp, 0.005), (bx1, yb, 0.005), (bx0, yb, 0.005), by["floor"], (0, 0, 1))
+            hk.flat_face(I, t, rx1, rm["floor"], zc, "Plaster", y=t, inward=True)
+        elif side == "back":
+            hk.flat_face(I, W - rx1, W - t, rm["floor"], zc, "Plaster", y=t, inward=True)
+        elif side == "left":
+            hk.flat_face(I, t, L - t, rm["floor"], zc, "Plaster", y=t, inward=True,
+                         holes=[(dr["u"][0], dr["u"][1], 0.0, dzs + dr_r)] if dr["side"] == "left" else [])
+        if side == dr["side"]:
+            u0, u1 = dr["u"]
+            rec, lt = dr["rec"], dr["leaf_t"]
+            hk.arched_opening(E, I, dxc, 0.0, dzs, dr_r, t, rec, mat, inner_from=rec + lt)
+            left = dr.get("hinge", "left") == "left"
+            w, h = u1 - u0 - 0.01, dzs + dr_r - 0.01
+            sub = {"leaf_t": lt, "mat": dr["mat"], "iron": dr["iron"], "planks": dr["planks"], "straps": dr["straps"],
+                   "ring": dr.get("ring", 0.45)}
+
+            def make(B, w=w, h=h, left=left, sub=sub):
+                loft_arched_leaf(B, w, h, dzs - 0.005, sub, left)
+            separate_leaf(E, (u0 + 0.005) if left else (u1 - 0.005), left, w, h, rec, 0.005, lt, make, seed=31 + len(DOORS))
+        E.pop()
+        I.pop()
+    # battered corner blocks
+    bt = pd["batter"]
+    prof = [tuple(p) for p in bt["prof"]]
+    for cx, cy, sx, sy in ((0.0, 0.0, -1, -1), (W, 0.0, 1, -1), (W, D, 1, 1), (0.0, D, -1, 1)):
+        hulls.append(hk.corner_block(E, cx, cy, sx, sy, prof, bt["a"], mat))
+    # the room: floor, ceiling, the bay wall's face towards it
+    F0 = rm["floor"]
+    hk.rect(I, (t, t, F0), (rx1, t, F0), (rx1, D - t, F0), (t, D - t, F0), "Timber", (0, 0, 1))
+    hk.rect(I, (t, t, zc), (rx1, t, zc), (rx1, D - t, zc), (t, D - t, zc), "Plaster", (0, 0, -1))
+    hk.rect(I, (rx1, t, F0), (rx1, D - t, F0), (rx1, D - t, zc), (rx1, t, zc), "Plaster", (-1, 0, 0))
+    if "post" in by:                                              # a post standing in the bay, up to the soffit
+        px, py, pw, pmat = by["post"]
+        ztop = zs + rz * math.sqrt(max(1.0 - ((px - xc) / r) ** 2, 0.0)) - 0.03
+        hk.block(E, px - pw / 2, px + pw / 2, py - pw / 2, py + pw / 2, 0.0, ztop, pmat, faces="xXyYZ")
+        hulls.append(hk.box_pts(px - pw / 2, px + pw / 2, py - pw / 2, py + pw / 2, 0.0, ztop))
+    # collision: the walls round the room and the bay, the solid part right of the bay, the mass over the vault
+    ztop = Z1
+    hulls += [hk.box_pts(0.0, bx0, 0.0, t, 0.0, ztop), hk.box_pts(rx1, bx0, t, D, 0.0, ztop),
+              hk.box_pts(bx1, W, 0.0, D, 0.0, ztop), hk.box_pts(0.0, bx1, max(yb, D - t), D, 0.0, ztop),
+              hk.box_pts(bx0, bx1, 0.0, yb, zs + rz, ztop), hk.box_pts(t, rx1, t, D - t, -0.3, F0)]
+    if dr["side"] == "left":
+        y0, y1 = D - dr["u"][1], D - dr["u"][0]
+        hulls += [hk.box_pts(0.0, t, t, y0, 0.0, ztop), hk.box_pts(0.0, t, y1, D - t, 0.0, ztop),
+                  hk.box_pts(0.0, t, y0, y1, dzs + dr_r, ztop)]
+
+
+def forge_upper(E, I, spec, hulls):
+    """The brick storey on the deck: four walls (jetty_wall, "Brick" infill, iron members in the "Timber" slot), the
+    front and back up to the roof's underside, verge rafters, gauged arches over the windows, sills and other blocks,
+    corner posts round the box's corners."""
+    up = spec["upper"]
+    xl, xr, yf, yb = up["box"]
+    t, z0 = up["t"], spec["deck"]
+    rf = spec["roof"]
+    th = rf["thick"]
+    prof = sorted(tuple(p) for p in rf["profile"])
+
+    def under(x):
+        return roof_z(prof, x) - th
+    frames = {"front": ((xl, yf), (xr, yf)), "right": ((xr, yf), (xr, yb)), "back": ((xr, yb), (xl, yb)), "left": ((xl, yb), (xl, yf))}
+    ws = spec["window_style"]
+    for side in ("front", "right", "back", "left"):
+        m, L = gk.wall_frame(*frames[side])
+        wl = up["walls"][side]
+        if "mirror" in wl:
+            src = up["walls"][wl["mirror"]]
+            wl = dict(jetty_mirror(src, L), blocks=[[L - b[1], L - b[0]] + list(b[2:]) for b in src.get("blocks", [])],
+                      arches=[[L - a[1], L - a[0], a[2], a[3]] for a in src.get("arches", [])])
+        if side in ("front", "back"):
+            us = sorted({0.0, L} | {(p[0] - xl) if side == "front" else (xr - p[0]) for p in prof if xl < p[0] < xr})
+            top = [(u, under(xl + u if side == "front" else xr - u)) for u in us]
+        else:
+            top = under(xl)
+        E.push(m)
+        I.push(m)
+        jetty_wall(E, I, wl, L, z0, top, t, ws, hulls)
+        if isinstance(top, list):
+            hk.verge_band(E, top, up["verge"][0], up["verge"][1], "Timber")
+        for ax0, ax1, az0, az1 in wl.get("arches", []):
+            hk.gauged_arch(E, ax0, ax1, az0, az1, up.get("arch_mat", "Gauged"), n=up.get("arch_n", 11), splay=0.08)
+        for bx0, bx1, by0, by1, bz0, bz1, mat in wl.get("blocks", []):
+            hk.block(E, bx0, bx1, by0, by1, bz0, bz1, mat, faces="xXyzZ")
+        E.pop()
+        I.pop()
+    cs, cp = up["corner"]                                         # corner posts: cs on each face, cp proud of both
+    ct = up["corner_top"]
+    for cx, cy, sx, sy in ((xl, yf, -1, -1), (xr, yf, 1, -1), (xr, yb, 1, 1), (xl, yb, -1, 1)):
+        xa, xb = sorted((cx + sx * cp, cx - sx * (cs - cp)))
+        ya, yb2 = sorted((cy + sy * cp, cy - sy * (cs - cp)))
+        hk.block(E, xa, xb, ya, yb2, z0, ct, "Timber", faces="xXyYZ")
+    # inside: the floor on the deck, a ceiling under the plates
+    F1, C = z0 + 0.02, spec["ceiling"]
+    c0, c1, c2, c3 = xl + t, xr - t, yf + t, yb - t
+    hk.rect(I, (c0, c2, F1), (c1, c2, F1), (c1, c3, F1), (c0, c3, F1), "Timber", (0, 0, 1))
+    hk.rect(I, (c0, c2, C), (c1, c2, C), (c1, c3, C), (c0, c3, C), "Plaster", (0, 0, -1))
+
+
+def forge_chimneys(E, spec, hulls):
+    """Brick chimneys: a box base from inside the roof, a cap slab, a lathe-turned shaft (profile [[r, z], ...] bottom
+    up, closed by a flat top) and a dark flue disc on the top."""
+    for ch in spec["chimneys"]:
+        x0, x1 = ch["x"]
+        y0, y1 = ch["y"]
+        mat = ch["mat"]
+        hk.block(E, x0, x1, y0, y1, ch["z0"], ch["top"], mat, faces="xXyYZ")
+        ch_h, co = ch["cap"]
+        zc = ch["top"] + ch_h
+        hk.block(E, x0 - co, x1 + co, y0 - co, y1 + co, ch["top"], zc, ch.get("cap_mat", mat), faces="xXyYzZ")
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        run = [tuple(p) for p in ch["shaft"]]
+        E.lathe([run + [(0.0, run[-1][1])]], mat, segs=ch.get("segs", 24), center=(cx, cy, 0.0), smooth=True)
+        fr = ch["flue_r"]
+        zf = run[-1][1] + 0.004
+        E.fan([(cx + fr * math.cos(q), cy + fr * math.sin(q), zf) for q in np.linspace(0.0, 2 * math.pi, 24, endpoint=False)],
+              ch.get("flue", "Metal"), (0, 0, 1), hub=(cx, cy, zf))
+        rmax = max(p[0] for p in run)
+        hulls.append(hk.box_pts(x0 - co, x1 + co, y0 - co, y1 + co, ch["z0"], zc))
+        hulls.append(hk.box_pts(cx - rmax, cx + rmax, cy - rmax, cy + rmax, zc, run[-1][1]))
+
+
+def build_townhouse_forge(spec):
+    E, I = hk.Builder(hk.MATERIALS, seed=11), hk.Builder(hk.MATERIALS, seed=12)
+    hulls = []
+    forge_podium(E, I, spec, hulls)
+    sub = forge_sub(spec)
+    keep_battlement(E, sub, hulls)
+    forge_upper(E, I, spec, hulls)
+    prof = sorted(tuple(p) for p in spec["roof"]["profile"])
+    loft_roof(E, sub, prof, hulls)
+    forge_chimneys(E, spec, hulls)
+    for bl in spec.get("blocks", []):
+        hk.block(E, *bl[:7], faces=bl[7] if len(bl) > 7 else "xXyYzZ")
+    return E, I, hulls
+
+
+def audit_setup_forge(spec):
+    """Outside eyes only: the street in front (into the bay), in the bay, both sides (at the door), the back, the
+    walk on the deck, above. Planes in the podium room, in the bay walls' mass, in the upper room, in the attic."""
+    W, D = spec["width"], spec["depth"]
+    pd = spec["podium"]
+    t, by, rm = pd["t"], pd["bay"], pd["room"]
+    xc, r, yb = by["xc"], by["r"], by["back"]
+    bx0, rx1 = xc - r, xc - r - by["wall"]
+    up = spec["upper"]
+    xl, xr, yf, yb2 = up["box"]
+    tt, dk, C = up["t"], spec["deck"], spec["ceiling"]
+    prof = sorted(tuple(p) for p in spec["roof"]["profile"])
+    xr_, zr = max(prof, key=lambda p: p[1])
+    th = spec["roof"]["thick"]
+    street = [("street left", (1.0, -8.0, 1.7)), ("street mid", (W / 2, -9.0, 1.7)), ("street right", (W - 1.0, -8.0, 1.7)),
+              ("street bay", (xc, -4.0, 1.2)), ("street far", (W / 2, -16.0, 3.0)), ("street high", (W / 2, -18.0, 12.0))]
+    bay = [("bay mouth", (xc, 1.0, 1.7)), ("bay mid", (xc - 1.5, D / 2, 1.7)), ("bay back", (xc + 1.0, yb - 1.0, 2.5)),
+           ("bay right", (xc + r - 0.4, 3.0, 1.0))]
+    sides = [("left", (-8.0, D / 2, 1.7)), ("left door", (-3.0, D - 3.2, 1.6)), ("left high", (-10.0, D / 2, 9.0)),
+             ("right", (W + 8.0, D / 2, 1.7)), ("right high", (W + 10.0, D / 2, 10.0))]
+    back = [("back", (W / 2, D + 8.0, 1.7)), ("back high", (W / 2, D + 10.0, 10.0))]
+    walk = [("walk front", (xl + 1.0, 0.0, dk + 1.6)), ("walk left", (1.0, D / 2, dk + 1.6)), ("walk back", (W / 2, D - 0.1, dk + 1.6)),
+            ("walk right", (W - 0.1, D / 2, dk + 1.6))]
+    above = [("above", (W / 2, D / 2, 20.0)), ("above front", (W / 2, -6.0, 16.0)), ("above back", (W / 2, D + 6.0, 16.0)),
+             ("above left", (-6.0, D / 2, 15.0)), ("above right", (W + 6.0, D / 2, 15.0))]
+    outside = street + bay + sides + back + walk + above
+    zc = rm["ceiling"] - 0.05
+    return [("room front", (0.0, t + 0.05, 0.0), (1, 0, 0), (t + 0.05, rx1 - 0.05, 0.05, zc), 0.06, outside),
+            ("room back", (0.0, D - t - 0.05, 0.0), (1, 0, 0), (t + 0.05, rx1 - 0.05, 0.05, zc), 0.06, outside),
+            ("room left", (t + 0.05, 0.0, 0.0), (0, 1, 0), (t + 0.05, D - t - 0.05, 0.05, zc), 0.06, outside),
+            ("room right", (rx1 - 0.05, 0.0, 0.0), (0, 1, 0), (t + 0.05, D - t - 0.05, 0.05, zc), 0.06, outside),
+            ("bay wall", (bx0 - 0.2, 0.0, 0.0), (0, 1, 0), (t + 0.05, yb - 0.05, 0.05, zc), 0.08, outside),
+            ("upper front", (0.0, yf + tt + 0.05, 0.0), (1, 0, 0), (xl + tt + 0.05, xr - tt - 0.05, dk + 0.1, C - 0.05), 0.06, outside),
+            ("upper back", (0.0, yb2 - tt - 0.05, 0.0), (1, 0, 0), (xl + tt + 0.05, xr - tt - 0.05, dk + 0.1, C - 0.05), 0.06, outside),
+            ("upper left", (xl + tt + 0.05, 0.0, 0.0), (0, 1, 0), (yf + tt + 0.05, yb2 - tt - 0.05, dk + 0.1, C - 0.05), 0.06, outside),
+            ("upper right", (xr - tt - 0.05, 0.0, 0.0), (0, 1, 0), (yf + tt + 0.05, yb2 - tt - 0.05, dk + 0.1, C - 0.05), 0.06, outside),
+            ("attic", (0.0, D / 2, 0.0), (1, 0, 0), (xl + tt + 0.3, xr - tt - 0.3, C + 0.05, roof_z(prof, xl + tt + 0.3) - th - 0.1), 0.08, outside),
+            ("attic top", (0.0, D / 2, 0.0), (1, 0, 0), (xr_ - 1.0, xr_ + 1.0, C + 0.05, roof_z(prof, xr_ + 1.0) - th - 0.1), 0.08, outside),
+            ("attic side", (xr_, 0.0, 0.0), (0, 1, 0), (yf + tt + 0.05, yb2 - tt - 0.05, C + 0.05, zr - th - 0.15), 0.08, outside)]
+
+
+def shots_forge(spec):
+    W, D = spec["width"], spec["depth"]
+    xc = spec["podium"]["bay"]["xc"]
+    return [("iso", (W + 16.0, -18.0, 14.0), (W / 2, D / 2, 6.0), 34, 1300, 1400),
+            ("iso_left", (-16.0, -14.0, 12.0), (W / 2, D / 2, 6.0), 34, 1300, 1400),
+            ("front", (W / 2, -40.0, 7.5), (W / 2, 0.0, 7.5), 25, 1200, 1300),
+            ("left", (-40.0, D / 2, 7.5), (0.0, D / 2, 7.5), 25, 1200, 1300),
+            ("bay", (xc, -9.0, 1.8), (xc, 3.0, 2.2), 40, 1300, 1000),
+            ("back", (W / 2 - 6.0, D + 22.0, 9.0), (W / 2, D / 2, 6.0), 32, 1300, 1400)]
+
+
+# ---------------------------------------------------------------------------------------------
+# townhouse_foundry (house #23, BellFoundersCastingHouse): an ashlar hall (house space x 0..W, y 0..D) up to
+# ground.z1, a plinth round it broken at the openings, big round arches through one face (pier strips, rings, soffits)
+# into one open hall (dark stone inner faces, a timber ceiling), battered buttresses on any face; framed gables front
+# and back from gables.z0 up to the roof's underside (jetty_wall: stone infill, posts, rails, braces, a sill plate;
+# loft doors from "holes" + "leaves"), low timber side walls up to the eaves, joist ends; a gable roof whose ridge runs
+# front to back (loft_roof); an iron hoist out of the front gable (hoist_crane); free blocks.
+# ---------------------------------------------------------------------------------------------
+def foundry_hall(E, I, spec, hulls):
+    """The stone hall: per face the plinth, the ashlar face (arch openings cut), the core, the buttresses; on the arched
+    face pier strips, arch rings, spandrels and soffits through the wall; the hall's inner faces (spandrels mirrored to
+    the inner plane), floor and ceiling; collision."""
+    W, D, F0, CEIL = spec["width"], spec["depth"], spec["floor"], spec["ceiling"]
+    g = spec["ground"]
+    t, Z1, mat = g["t"], g["z1"], g["mat"]
+    inner = g.get("inner", "Plaster")
+    pl, ar = g["plinth"], g["arches"]
+    zs, r = ar["spring"], ar["r"]
+    rg, pr = ar["ring"], ar["piers"]
+    rp, rw = rg["proud"], rg["w"]
+    for side in ("front", "right", "back", "left"):
+        m, L = hk.facade_frame(side, W, D)
+        E.push(m)
+        I.push(m)
+        arches = [(xc if side in ("front", "right") else L - xc) for xc in ar["xc"]] if side == ar["side"] else []
+        rects = [(xc - r, xc + r, 0.0, zs + r) for xc in arches]
+        # plinth: blocks between the openings (front and back carried round the corners)
+        pp, ph = pl["proud"], pl["h"]
+        a0, a1 = (-pp, L + pp) if side in ("front", "back") else (0.0, L)
+        cuts = sorted((x0, x1) for x0, x1, _, _ in rects)
+        u = a0
+        for x0, x1 in cuts + [(a1, a1)]:
+            if x0 - u > 1e-3:
+                hk.block(E, u, x0, -pp, 0.0, 0.0, ph, pl["mat"], faces="xXyZ")
+            u = x1
+        hk.flat_face(E, 0.0, L, ph, Z1, mat, holes=[(x0, x1, ph - 0.01, z1) for x0, x1, _, z1 in rects], cell=0.8)
+        hk.wall_core(E, L, 0.0, Z1, t, holes=rects)
+        for xc in arches:
+            hk.arch_spandrels(E, xc, zs, r, xc - r, xc + r, zs + r, 0.0, mat)
+            hk.arch_ring(E, xc, zs, r, r + rw, -rp, rg["mat"])
+            hk.arch_intrados(E, xc, zs, r, -rp, t, rg["mat"])
+            hk.reveal(E, (xc - r, xc + r, 0.0, zs), -pr["proud"], t, rg["mat"], sides="lr")
+            hk.rect(E, (xc - r, -pr["proud"], 0.004), (xc + r, -pr["proud"], 0.004), (xc + r, t, 0.004), (xc - r, t, 0.004),
+                    g.get("floor_mat", inner), (0, 0, 1))
+            I.push(gk.translate(0.0, t, 0.0) @ hk.MIRROR_Y)        # the same spandrels on the inner plane, facing in
+            hk.arch_spandrels(I, xc, zs, r, xc - r, xc + r, zs + r, 0.0, inner)
+            I.pop()
+        if arches:
+            for px0, px1 in pr["x"]:
+                hk.block(E, px0, px1, -pr["proud"], 0.0, 0.0, zs, pr["mat"], faces="xXyZ")
+        hk.flat_face(I, t, L - t, F0, CEIL, inner, holes=rects, y=t, inward=True, cell=0.8)
+        for bt in g.get("buttresses", []):
+            if bt["side"] != side:
+                continue
+            for b0, b1 in bt["at"]:          # house x on the front / back, house y on the sides
+                u0, u1 = (b0, b1) if side in ("front", "right") else (L - b1, L - b0)
+                hulls.append(xf(E, hk.wall_buttress(E, u0, u1, [tuple(p) for p in bt["prof"]], bt.get("mat", mat))))
+        # collision: the wall in pieces round the arches (strips over each arch), else one box
+        if arches:
+            u = 0.0
+            for x0, x1, _, _ in sorted(rects):
+                hulls.append(xf(E, hk.box_pts(u, x0, 0.0, t, 0.0, Z1)))
+                u = x1
+            hulls.append(xf(E, hk.box_pts(u, L, 0.0, t, 0.0, Z1)))
+            for xc in arches:
+                n = 8
+                for k in range(n):
+                    u0, u1 = xc - r + 2 * r * k / n, xc - r + 2 * r * (k + 1) / n
+                    dmin = 0.0 if u0 < xc < u1 else min(abs(u0 - xc), abs(u1 - xc))
+                    hulls.append(xf(E, hk.box_pts(u0, u1, 0.0, t, zs + math.sqrt(max(r * r - dmin * dmin, 0.0)), Z1)))
+        else:
+            hulls.append(xf(E, hk.box_pts(0.0, L, 0.0, t, 0.0, Z1)))
+        E.pop()
+        I.pop()
+    # the hall's floor and ceiling
+    hk.rect(I, (t, t, F0), (W - t, t, F0), (W - t, D - t, F0), (t, D - t, F0), g.get("floor_mat", inner), (0, 0, 1))
+    hk.rect(I, (t, t, CEIL), (W - t, t, CEIL), (W - t, D - t, CEIL), (t, D - t, CEIL), g.get("ceiling_mat", "Timber"), (0, 0, -1))
+    hulls.append(hk.box_pts(t, W - t, t, D - t, -0.3, F0))
+
+
+def build_townhouse_foundry(spec):
+    W, D = spec["width"], spec["depth"]
+    tt = spec["frame"]["t"]
+    rf = spec["roof"]
+    th = rf["thick"]
+    prof = sorted(tuple(p) for p in rf["profile"])
+
+    def under(x):
+        return roof_z(prof, x) - th
+    E, I = hk.Builder(hk.MATERIALS, seed=11), hk.Builder(hk.MATERIALS, seed=12)
+    hulls = []
+    foundry_hall(E, I, spec, hulls)
+    ws = spec["window_style"]
+    frames = {"front": ((0.0, 0.0), (W, 0.0)), "right": ((W, 0.0), (W, D)), "back": ((W, D), (0.0, D)), "left": ((0.0, D), (0.0, 0.0))}
+    gb = spec["gables"]
+    for side in ("front", "back"):
+        m, L = gk.wall_frame(*frames[side])
+        wl = gb[side]
+        if "mirror" in wl:
+            wl = jetty_mirror(gb[wl["mirror"]], L)
+
+        def hx(u, side=side):
+            return u if side == "front" else W - u
+        us = sorted({0.0, L} | {hx(p[0]) for p in prof if 0.0 < p[0] < W})
+        outline = [(u, under(hx(u))) for u in us]
+        E.push(m)
+        I.push(m)
+        jetty_wall(E, I, wl, L, gb["z0"], outline, tt, ws, hulls)
+        hk.verge_band(E, outline, gb["rafter"][0], gb["rafter"][1], "Timber")
+        lf = wl.get("leaves")
+        for x0, x1, hz0, hz1 in (wl.get("holes", []) if lf else []):
+            ly, lt = lf["y"], lf["t"]
+            hk.reveal(E, (x0, x1, hz0, hz1), 0.0, ly, "Timber")
+            hk.reveal(I, (x0, x1, hz0, hz1), ly + lt, tt, "Plaster")
+            w, h = (x1 - x0) / 2 - 0.0025, hz1 - hz0 - 0.01
+            for left in (True, False):
+                def make(B, w=w, h=h, left=left):
+                    hk.plank_leaf(B, w, h, lf["mat"], lf["iron"], t=lt, planks=lf["planks"], straps=tuple(lf["straps"]),
+                                  hinge="l" if left else "r", ring=0.0)
+                separate_leaf(E, (x0 + 0.0025) if left else (x1 - 0.0025), left, w, h, ly, hz0 + 0.005, lt, make, seed=31 + len(DOORS))
+        E.pop()
+        I.pop()
+    # the low side walls from the gables' foot up to the roof's underside at the wall line
+    sw = spec["side_walls"]
+    for side in ("right", "left"):
+        m, L = gk.wall_frame(*frames[side])
+        E.push(m)
+        I.push(m)
+        jetty_wall(E, I, sw, L, gb["z0"], under(0.0), tt, ws, hulls)
+        E.pop()
+        I.pop()
+    loft_roof(E, spec, prof, hulls)
+    ho = spec.get("hoist")
+    if ho:
+        hk.hoist_crane(E, ho["x"], ho["y_wall"], ho["y_tip"], ho["z_beam"], ho["beam_h"], tuple(ho["foot"]), ho["wheel_r"],
+                       tuple(ho["block"]), ho["block_r"], ho["hook_z"], ho["iron"], ho["rope"])
+    for bl in spec.get("blocks", []):
+        hk.block(E, *bl[:7], faces=bl[7] if len(bl) > 7 else "xXyYzZ")
+    return E, I, hulls
+
+
+def audit_setup_foundry(spec):
+    """Outside eyes, the open hall counting as outside (street, in the hall, sides, back, above); planes in the attic
+    between the hall's ceiling and the roof."""
+    W, D, CEIL = spec["width"], spec["depth"], spec["ceiling"]
+    th = spec["roof"]["thick"]
+    prof = sorted(tuple(p) for p in spec["roof"]["profile"])
+    xr = max(prof, key=lambda p: p[1])[0]
+    xcs = spec["ground"]["arches"]["xc"]
+    street = [("street left", (1.0, -8.0, 1.7)), ("street mid", (W / 2, -9.0, 1.7)), ("street right", (W - 1.0, -8.0, 1.7)),
+              ("street far", (W / 2, -16.0, 3.0)), ("street high", (W / 2, -14.0, 12.0)), ("street very high", (W / 2, -10.0, 18.0))]
+    hall = [("arch " + str(k), (xc, -3.0, 1.2)) for k, xc in enumerate(xcs)] + \
+           [("hall front", (W / 2, 1.5, 1.7)), ("hall back", (W / 2, D - 1.5, 3.0)), ("hall high", (xcs[0], D / 2, 4.5)),
+            ("hall corner", (1.0, D - 1.0, 4.6))]
+    sides = [("left", (-8.0, D / 2, 1.7)), ("left high", (-10.0, D / 2, 9.0)), ("left eave", (-3.0, D / 2, 5.4)),
+             ("right", (W + 8.0, D / 2, 1.7)), ("right high", (W + 10.0, D / 2, 10.0)), ("right eave", (W + 3.0, D / 2, 5.4))]
+    back = [("back", (W / 2, D + 8.0, 1.7)), ("back high", (W / 2, D + 10.0, 10.0))]
+    above = [("above", (W / 2, D / 2, 20.0)), ("above front", (W / 2, -6.0, 16.0)), ("above back", (W / 2, D + 6.0, 16.0)),
+             ("above left", (-6.0, D / 2, 15.0)), ("above right", (W + 6.0, D / 2, 15.0))]
+    outside = street + hall + sides + back + above
+    return [("attic ridge", (xr, 0.0, 0.0), (0, 1, 0), (0.5, D - 0.5, CEIL + 0.1, roof_z(prof, xr) - th - 0.1), 0.06, outside),
+            ("attic left", (1.0, 0.0, 0.0), (0, 1, 0), (0.5, D - 0.5, CEIL + 0.1, roof_z(prof, 1.0) - th - 0.1), 0.06, outside),
+            ("attic right", (W - 1.0, 0.0, 0.0), (0, 1, 0), (0.5, D - 0.5, CEIL + 0.1, roof_z(prof, W - 1.0) - th - 0.1), 0.06, outside),
+            ("attic across", (0.0, D / 2, 0.0), (1, 0, 0), (0.7, W - 0.7, CEIL + 0.1, roof_z(prof, 0.7) - th - 0.1), 0.06, outside)]
+
+
+def shots_foundry(spec):
+    W, D = spec["width"], spec["depth"]
+    H = max(p[1] for p in spec["roof"]["profile"])
+    return [("iso", (W + 14.0, -18.0, 12.0), (W / 2, D / 2, H / 2), 35, 1300, 1400),
+            ("iso_left", (-14.0, -16.0, 11.0), (W / 2, D / 2, H / 2), 35, 1300, 1400),
+            ("front", (W / 2, -40.0, H / 2), (W / 2, 0.0, H / 2), 25, 1200, 1300),
+            ("left", (-40.0, D / 2, H / 2), (0.0, D / 2, H / 2), 25, 1200, 1300),
+            ("arches", (W / 2, -9.0, 1.8), (W / 2, 3.0, 2.2), 45, 1300, 1000),
+            ("back", (W / 2 - 6.0, D + 22.0, 9.0), (W / 2, D / 2, 6.0), 32, 1300, 1400)]
+
+
+# ---------------------------------------------------------------------------------------------
+# townhouse_bakery (house #24, BakersGabledBakery): an ashlar ground floor with round arches on every side (blind
+# recesses with a dark back; one holds the plank door), one half-timbered storey in a box jettied out over the stone
+# (plaster infill, casements, flower boxes), framed gables on the sides under a steep slate roof whose ridge runs along
+# x, gabled dormers on the front and back slopes; an oven house against the front (stone walls, an arched oven mouth
+# and a log niche in its side, a slate pent roof carried on two posts, log piles), a tall brick oven flue in front of
+# the eave and a four-flue brick stack on the front slope. One empty room inside.
+# ---------------------------------------------------------------------------------------------
+def bakery_logs(E, pile):
+    """A pile of logs in the box x [x0, x1] by y [y0, y1] from z0: rows of round logs (radius r) lying along `axis`
+    ("y": ends facing -y/+y, "x": ends facing -x/+x), each row one log shorter, bark `mat`, sawn ends `end`."""
+    (x0, x1), (y0, y1), r = pile["x"], pile["y"], pile["r"]
+    along_y = pile.get("axis", "y") == "y"
+    across0, ln = (x0, y1 - y0) if along_y else (y0, x1 - x0)
+    n0 = int(((x1 - x0) if along_y else (y1 - y0)) // (2 * r))
+    box = pile.get("box", False)          # a square stack (logs straight above each other) instead of a pyramid
+    for row in range(pile["rows"]):
+        z = pile["z0"] + r + row * (2 * r if box else r * math.sqrt(3.0))
+        for i in range(n0 if box else n0 - row):
+            c = across0 + r * (1 if box else 1 + row) + 2 * r * i
+            E.push(gk.translate(c, y0, z) @ AXIS_Y if along_y else gk.translate(x0, c, z) @ hk.AXIS_X)
+            E.lathe([[(0.001, 0.0), (r, 0.0)], [(r, ln), (0.001, ln)]], pile["end"], segs=10, smooth=False)
+            E.lathe([[(r, 0.0), (r, ln)]], pile["mat"], segs=10, smooth=True)
+            E.pop()
+
+
+def bakery_ground(E, I, spec, hulls):
+    """The ashlar ground floor: per side the face with round-arched recesses (`arches` {side: [centres in wall x]}):
+    spandrels, a proud arch ring, the soffit and jambs back to the recess, its dark back and floor; in the door's arch
+    the back is cut for a doorway (timber frame, reveals, threshold, a separate plank leaf); cores, inner faces and
+    collision."""
+    W, D, F0 = spec["width"], spec["depth"], spec["floor"]
+    g = spec["ground"]
+    t, Z1, mat = g["t"], g["z1"], g["mat"]
+    ar = g["arches"]
+    r, zs, rec, back = ar["r"], ar["spring"], ar["rec"], ar["back"]
+    rg = ar["ring"]
+    rp, rw, rmat = rg["proud"], rg["w"], rg["mat"]
+    dr = g["door"]
+    for side in ("front", "right", "back", "left"):
+        m, L = hk.facade_frame(side, W, D)
+        E.push(m)
+        I.push(m)
+        xcs = ar["sides"].get(side, [])
+        holes = [(xc - r, xc + r, 0.0, zs + r) for xc in xcs]
+        hk.flat_face(E, 0.0, L, 0.0, Z1, mat, holes=holes, cell=0.8)
+        core_holes, inner_holes, cut = [], [], None
+        for xc in xcs:
+            hk.arch_spandrels(E, xc, zs, r, xc - r, xc + r, zs + r, 0.0, mat)
+            hk.arch_ring(E, xc, zs, r, r + rw, -rp, rmat)
+            for a, b in ((xc - r - rw, xc - r), (xc + r, xc + r + rw)):         # the ring's feet
+                hk.rect(E, (a, -rp, zs), (b, -rp, zs), (b, 0.0, zs), (a, 0.0, zs), rmat, (0, 0, -1))
+            hk.arch_intrados(E, xc, zs, r, -rp, rec, rmat)
+            hk.reveal(E, (xc - r, xc + r, 0.0, zs), 0.0, rec, rmat, sides="lr")
+            hk.rect(E, (xc - r, 0.0, 0.004), (xc + r, 0.0, 0.004), (xc + r, rec, 0.004), (xc - r, rec, 0.004), mat, (0, 0, 1))
+            E.fan([(x, rec, z) for x, z in hk.arc_pts(xc, zs, r, n=24)], back, (0, -1, 0))
+            if side == dr["side"] and abs(dr["xc"] - xc) < 1e-6:
+                hw, zh = dr["w"] / 2, dr["h"]
+                x0, x1 = xc - hw, xc + hw
+                fw, fp = dr["frame"]
+                ly, lt = dr["leaf_y"], dr["leaf_t"]
+                hk.flat_face(E, xc - r, xc + r, 0.0, zs, back, holes=[(x0 - fw, x1 + fw, 0.0, zh + fw)], y=rec)
+                for a, b in ((x0 - fw, x0), (x1, x1 + fw)):
+                    hk.block(E, a, b, rec - fp, ly + lt, 0.0, zh, dr["frame_mat"], faces="xXy")
+                hk.block(E, x0 - fw, x1 + fw, rec - fp, ly + lt, zh, zh + fw, dr["frame_mat"], faces="xXyzZ")
+                hk.reveal(E, (x0, x1, 0.0, zh), rec - fp, ly, dr["frame_mat"], sides="lrt")
+                hk.reveal(I, (x0, x1, F0, zh), ly + lt, t, "Plaster", sides="lrt")
+                hk.block(E, x0, x1, rec - fp, t, 0.0, F0, mat, faces="yZ")       # threshold
+                w, h = x1 - x0 - 0.01, zh - F0 - 0.005
+                left = dr.get("hinge", "left") == "left"
+
+                def make(B, w=w, h=h, left=left):
+                    hk.plank_leaf(B, w, h, dr["mat"], dr["iron"], t=lt, planks=dr["planks"], straps=tuple(dr["straps"]),
+                                  hinge="l" if left else "r", ring=dr.get("ring", 0.45))
+                separate_leaf(E, (x0 + 0.005) if left else (x1 - 0.005), left, w, h, ly, F0, lt, make, seed=31 + len(DOORS))
+                core_holes, inner_holes, cut = [(x0, x1, 0.0, zh)], [(x0, x1, F0, zh)], (x0, x1, zh)
+            else:
+                hk.flat_face(E, xc - r, xc + r, 0.0, zs, back, y=rec)
+        hk.wall_core(E, L, 0.0, Z1, t, holes=core_holes)
+        hk.flat_face(I, t, L - t, F0, Z1, "Plaster", holes=inner_holes, y=t, inward=True)
+        if cut:
+            dx0, dx1, dz = cut
+            hulls += [xf(E, hk.box_pts(0.0, dx0, 0.0, t, 0.0, Z1)), xf(E, hk.box_pts(dx1, L, 0.0, t, 0.0, Z1)),
+                      xf(E, hk.box_pts(dx0, dx1, 0.0, t, dz, Z1))]
+        else:
+            hulls.append(xf(E, hk.box_pts(0.0, L, 0.0, t, 0.0, Z1)))
+        E.pop()
+        I.pop()
+
+
+def bakery_oven(E, spec, hulls):
+    """The oven house against the front wall (house coordinates): ashlar front and side walls up to the pent roof's
+    underside, an elliptical-arched oven mouth (ring, hearth ledge, dark recess) and a log niche in its right side,
+    the slate pent roof, two posts at the eave with a beam, side beams and knee braces, log piles."""
+    ov = spec["oven"]
+    mat, back, rmat = ov["mat"], ov["back"], ov["ring_mat"]
+    x0, x1 = ov["x"]
+    yf = ov["front"]
+    pent = [tuple(p) for p in ov["pent"]]
+    pth = ov["thick"]
+
+    def under(y):
+        return pent_z(pent, 1, y) - pth
+    # front face
+    E.push(gk.translate(0.0, yf, 0.0))
+    hk.flat_face(E, x0, x1, 0.0, under(yf), mat, cell=0.8)
+    E.pop()
+    # side faces: the plain left side; the right side with the oven mouth and the log niche
+    mo, ni = ov["mouth"], ov["niche"]
+    for left in (True, False):
+        xs = x0 if left else x1
+        m, L = gk.wall_frame((xs, 0.0), (xs, yf)) if left else gk.wall_frame((xs, yf), (xs, 0.0))
+        outline = sorted([(0.0, under(0.0 if left else yf)), (L, under(yf if left else 0.0))])
+        zr = min(z for _, z in outline)
+        E.push(m)
+        holes = []
+        if not left:
+            xc, rr, rz, zs, z0m = mo["xc"], mo["r"], mo["rz"], mo["spring"], mo["z0"]
+            ro, rzo, rp = mo["ring"]
+            dep = mo["depth"]
+            holes += [(xc - ro, xc + ro, zs, zs + rzo), (xc - rr, xc + rr, z0m, zs)]
+            hk.arch_spandrels(E, xc, zs, ro, xc - ro, xc + ro, zs + rzo, 0.0, mat, rz=rzo)
+            hk.arch_ring(E, xc, zs, rr, ro, -rp, rmat, rz0=rz, rz1=rzo)
+            for a, b in ((xc - ro, xc - rr), (xc + rr, xc + ro)):
+                hk.rect(E, (a, -rp, zs), (b, -rp, zs), (b, 0.0, zs), (a, 0.0, zs), rmat, (0, 0, -1))
+            hk.arch_intrados(E, xc, zs, rr, -rp, dep, back, rz=rz)
+            hk.reveal(E, (xc - rr, xc + rr, z0m, zs), 0.0, dep, back, sides="lrb")
+            hk.flat_face(E, xc - rr, xc + rr, z0m, zs, back, y=dep)
+            E.fan([(x, dep, z) for x, z in hk.arc_pts(xc, zs, rr, n=24, rz=rz)], back, (0, -1, 0))
+            hl = mo["ledge"]                                      # [proud, h, extra each side]
+            hk.block(E, xc - rr - hl[2], xc + rr + hl[2], -hl[0], 0.0, z0m - hl[1], z0m, rmat, faces="xXyzZ")
+            a, b, nz = ni["u"][0], ni["u"][1], ni["z1"]
+            nd = ni["depth"]
+            holes.append((a, b, 0.0, nz))
+            hk.reveal(E, (a, b, 0.0, nz), 0.0, nd, back, sides="lrt")
+            hk.flat_face(E, a, b, 0.0, nz, back, y=nd)
+            hk.block(E, a - 0.06, b + 0.06, -0.06, 0.0, nz, nz + 0.14, rmat, faces="xXyzZ")      # the niche's lintel
+        hk.flat_face(E, 0.0, L, 0.0, zr, mat, holes=holes, cell=0.8)
+        hk.outline_face(E, outline, zr, mat)
+        E.pop()
+    hulls.append(hk.box_pts(x0, x1, yf, 0.0, 0.0, under(yf)))
+    hulls.append(hk.box_pts(x0, x1, yf / 2, 0.0, 0.0, under(yf / 2)))
+    pent_roof(E, pent, dict(spec["roof"], thick=pth), 83, hulls)
+    # posts at the eave, the eave beam, beams back to the front wall, knee braces
+    pz = under(ov["posts"]["y"][0])
+    py0, py1 = ov["posts"]["y"]
+    bh = ov["posts"]["beam"]
+    for px0, px1 in ov["posts"]["x"]:
+        hk.block(E, px0, px1, py0, py1, 0.0, pz - bh, "Timber", faces="xXyYZ")
+        hulls.append(hk.box_pts(px0, px1, py0, py1, 0.0, pz - bh))
+        hk.block(E, px0, px1, py0, yf, pz - bh, under(yf), "Timber", faces="xXyzZ")
+    xs = [p for pr in ov["posts"]["x"] for p in pr]
+    hk.block(E, min(xs) - 0.1, max(xs) + 0.1, py0, py1, pz - bh, pz, "Timber", faces="xXyYzZ")
+    kb = ov["posts"]["knee"]
+    E.push(gk.translate(0.0, py0, 0.0))
+    for (px0, px1), s in zip(ov["posts"]["x"], (1.0, -1.0)):
+        xp = px1 if s > 0 else px0
+        gk.bar(E, "Timber", (xp, pz - bh - kb), (xp + s * kb, pz - bh), 0.12, py1 - py0, 0.0)
+    E.pop()
+    for pile in ov.get("logs", []):
+        bakery_logs(E, pile)
+        hulls.append(hk.box_pts(pile["x"][0], pile["x"][1], pile["y"][0], pile["y"][1], pile["z0"], pile["z0"] + pile["rows"] * pile["r"] * 2.0))
+
+
+def build_townhouse_bakery(spec):
+    W, D, F0, CEIL = spec["width"], spec["depth"], spec["floor"], spec["ceiling"]
+    rf = spec["roof"]
+    th = rf["thick"]
+    prof = sorted(tuple(p) for p in rf["profile"])                # [(house y, top of the slates)], eave to eave
+
+    def under(y):
+        return roof_z(prof, y) - th
+    E, I = hk.Builder(hk.MATERIALS, seed=11), hk.Builder(hk.MATERIALS, seed=12)
+    hulls = []
+    bakery_ground(E, I, spec, hulls)
+    # the timber storey round the box (as townhouse_kiln): front and back up to the roof's underside, the sides to z1
+    xl, xr, yf, yb = loft_box(spec)
+    tt = spec["frame"]["t"]
+    frames = {"front": ((xl, yf), (xr, yf)), "right": ((xr, yf), (xr, yb)), "back": ((xr, yb), (xl, yb)), "left": ((xl, yb), (xl, yf))}
+    ws = spec["window_style"]
+    st = spec["storey"]
+    z0, z1 = st["z"]
+    walls = {}
+    for side in ("front", "right", "back", "left"):
+        m, L = gk.wall_frame(*frames[side])
+        wl = st["walls"].get(side, {})
+        if "mirror" in wl:
+            wl = dict(jetty_mirror(st["walls"][wl["mirror"]], L), blocks=[])
+        walls[side] = wl
+        top = under(yf) if side == "front" else under(yb) if side == "back" else z1
+        E.push(m)
+        I.push(m)
+        jetty_wall(E, I, wl, L, z0, top, tt, ws, hulls)
+        for bx0, bx1, by0, by1, bz0, bz1, mat in wl.get("blocks", []):
+            hk.block(E, bx0, bx1, by0, by1, bz0, bz1, mat, faces="xXyzZ")
+        E.pop()
+        I.pop()
+    gb = spec["gables"]
+    for side in ("right", "left"):
+        m, L = gk.wall_frame(*frames[side])
+        wl = gb[side]
+        if "mirror" in wl:
+            wl = jetty_mirror(gb[wl["mirror"]], L)
+
+        def hy(u, side=side):
+            return yf + u if side == "right" else yb - u
+        us = sorted({0.0, L} | {(p[0] - yf) if side == "right" else (yb - p[0]) for p in prof if yf < p[0] < yb})
+        outline = [(u, under(hy(u))) for u in us]
+        E.push(m)
+        I.push(m)
+        jetty_wall(E, I, wl, L, gb["z0"], outline, tt, ws, hulls)
+        hk.verge_band(E, outline, gb["rafter"][0], gb["rafter"][1], "Timber")
+        E.pop()
+        I.pop()
+    loft_soffit(E, spec, z0, "Timber")
+    E.push(gk.translate(xl, yf, 0.0))
+    n = len(hulls)
+    mansard_roof(E, {"width": xr - xl, "depth": yb - yf, "ceiling": CEIL, "roof": rf}, [(y - yf, z) for y, z in prof], hulls)
+    hulls[n:] = [xf(E, h) for h in hulls[n:]]
+    E.pop()
+    rc = rf.get("ridge_cap")
+    if rc:
+        yr, zr = max(prof, key=lambda p: p[1])
+        ov = rf["overhang"]
+        hk.block(E, xl - ov - 0.01, xr + ov + 0.01, yr - rc[0], yr + rc[0], zr - rc[0] * 1.2, zr + rc[1], rf["mat"], faces="xXyYZ")
+    # dormers: mansard_dormer in the front wall's frame and in the back wall's (its slope as seen from the back);
+    # "front", "roof_front", "roof_back" are given as distances from the eave line, "x" in house x
+    yr = max(prof, key=lambda p: p[1])[0]
+    for dm in spec.get("dormers", []):
+        front = dm["side"] == "front"
+        m = gk.wall_frame(*frames["front"])[0] if front else gk.wall_frame(*frames["back"])[0]
+        slope = [((y - yf) if front else (yb - y), z) for y, z in prof if (y <= yr if front else y >= yr)]
+        slope.sort()
+        ye = slope[0][0]
+        sub = dict(dm, front=ye + dm["front"], roof_front=ye + dm["roof_front"], roof_back=ye + dm["roof_back"])
+        xc = (dm["x"] - xl) if front else (xr - dm["x"])
+        E.push(m)
+        n = len(hulls)
+        mansard_dormer(E, {"dormers": sub}, slope, xc, hulls)
+        hulls[n:] = [xf(E, h) for h in hulls[n:]]
+        E.pop()
+    # flower boxes under the windows, on the box's walls
+    fb = spec.get("flowers")
+    if fb:
+        for k, (side, u0, u1, bz) in enumerate(fb["items"]):
+            m, L = gk.wall_frame(*frames[side])
+            E.push(m)
+            hk.flower_box(E, u0, u1, bz, fb["out"], fb["h"], fb["box"], fb["leaf"], fb["flower"], y=fb["y"], seed=300 + k)
+            E.pop()
+    bakery_oven(E, spec, hulls)
+    for bl in spec.get("blocks", []):
+        hk.block(E, *bl[:7], faces=bl[7] if len(bl) > 7 else "xXyYzZ")
+    for box in spec.get("hull_boxes", []):
+        hulls.append(hk.box_pts(*box))
+    # inside: one empty room from the floor up to a ceiling under the roof
+    t = spec["ground"]["t"]
+    hk.rect(I, (t, t, F0), (W - t, t, F0), (W - t, D - t, F0), (t, D - t, F0), "Timber", (0, 0, 1))
+    c0, c1, c2, c3 = xl + tt, xr - tt, yf + tt, yb - tt
+    hk.rect(I, (c0, c2, CEIL), (c1, c2, CEIL), (c1, c3, CEIL), (c0, c3, CEIL), "Plaster", (0, 0, -1))
+    hulls.append(hk.box_pts(t, W - t, t, D - t, -0.3, F0))
+    return E, I, hulls
+
+
+def audit_setup_bakery(spec):
+    """Outside eyes only (the street, into the arches and the oven house's porch, the sides, the door, the back, high
+    up, above); planes in the room, in the attic, inside the oven house and its flue."""
+    W, D, F0, CEIL = spec["width"], spec["depth"], spec["floor"], spec["ceiling"]
+    t, th = spec["ground"]["t"], spec["roof"]["thick"]
+    xl, xr, yf, yb = loft_box(spec)
+    prof = sorted(tuple(p) for p in spec["roof"]["profile"])
+    yr, zr = max(prof, key=lambda p: p[1])
+    ov = spec["oven"]
+    ox0, ox1 = ov["x"]
+    oy = ov["front"]
+    street = [("street left", (1.5, -9.0, 1.7)), ("street arch", (1.6, -5.0, 1.2)), ("street mid", (W / 2, -10.0, 1.7)),
+              ("street right", (W - 1.5, -9.0, 1.7)), ("porch", ((ox0 + ox1) / 2, oy - 1.0, 1.6)), ("porch low", (ox0 + 0.5, oy - 0.8, 0.4)),
+              ("street high", (W / 2, -14.0, 12.0)), ("street very high", (W / 2, -12.0, 18.0)), ("street window", (2.0, -5.0, 5.5))]
+    sides = [("left", (-8.0, D / 2, 1.7)), ("left arch", (-3.0, 2.0, 1.2)), ("left high", (-10.0, D / 2, 9.0)), ("left eave", (-3.0, D / 2, 6.0)),
+             ("right", (W + 8.0, D / 2, 1.7)), ("right door", (W + 3.0, 4.9, 1.6)), ("right high", (W + 10.0, D / 2, 10.0)),
+             ("right eave", (W + 3.0, D / 2, 6.0)), ("oven side", (ox1 + 3.0, oy / 2, 1.5)), ("oven left", (ox0 - 3.0, oy / 2, 1.5))]
+    back = [("back", (W / 2, D + 8.0, 1.7)), ("back arch", (W - 1.7, D + 4.0, 1.2)), ("back high", (W / 2, D + 10.0, 10.0))]
+    above = [("above", (W / 2, D / 2, 22.0)), ("above front", (W / 2, -6.0, 17.0)), ("above back", (W / 2, D + 6.0, 17.0)),
+             ("above left", (-6.0, D / 2, 15.0)), ("above right", (W + 6.0, D / 2, 15.0))]
+    outside = street + sides + back + above
+    zt = CEIL - 0.05
+    return [("room front", (0.0, t + 0.05, 0.0), (1, 0, 0), (t + 0.05, W - t - 0.05, F0 + 0.05, zt), 0.08, outside),
+            ("room back", (0.0, D - t - 0.05, 0.0), (1, 0, 0), (t + 0.05, W - t - 0.05, F0 + 0.05, zt), 0.08, outside),
+            ("room left", (t + 0.05, 0.0, 0.0), (0, 1, 0), (t + 0.05, D - t - 0.05, F0 + 0.05, zt), 0.08, outside),
+            ("room right", (W - t - 0.05, 0.0, 0.0), (0, 1, 0), (t + 0.05, D - t - 0.05, F0 + 0.05, zt), 0.08, outside),
+            ("attic", (0.0, yr, 0.0), (1, 0, 0), (xl + 0.3, xr - 0.3, CEIL + 0.05, zr - th - 0.1), 0.08, outside),
+            ("attic front", (0.0, 0.6, 0.0), (1, 0, 0), (xl + 0.3, xr - 0.3, CEIL + 0.05, roof_z(prof, 0.6) - th - 0.1), 0.08, outside),
+            ("attic back", (0.0, D - 0.6, 0.0), (1, 0, 0), (xl + 0.3, xr - 0.3, CEIL + 0.05, roof_z(prof, D - 0.6) - th - 0.1), 0.08, outside),
+            ("oven house", (0.0, oy / 2, 0.0), (1, 0, 0), (ox0 + 0.05, ox1 - 0.05, 0.05, pent_z(ov["pent"], 1, oy / 2) - ov["thick"] - 0.05), 0.08,
+             outside)]
+
+
+def shots_bakery(spec):
+    W, D = spec["width"], spec["depth"]
+    H = max(p[1] for p in spec["roof"]["profile"])
+    return [("iso", (W + 14.0, -18.0, 13.0), (W / 2, D / 2 - 1.0, H / 2), 35, 1300, 1400),
+            ("iso_left", (-14.0, -16.0, 11.0), (W / 2, D / 2 - 1.0, H / 2), 35, 1300, 1400),
+            ("front", (W / 2, -45.0, H / 2), (W / 2, 0.0, H / 2), 25, 1300, 1300),
+            ("right", (W + 45.0, D / 2 - 1.5, H / 2), (W, D / 2 - 1.5, H / 2), 25, 1100, 1300),
+            ("oven", (W / 2 + 6.0, -9.0, 2.0), (W / 2 - 1.0, -1.5, 2.0), 30, 1300, 1000),
+            ("door", (W + 5.0, 4.9, 1.7), (W, 4.9, 1.6), 30, 1000, 1000),
+            ("back", (W / 2 - 6.0, D + 24.0, 9.0), (W / 2, D / 2, 7.0), 32, 1300, 1400)]
+
+
+# ---------------------------------------------------------------------------------------------
+# townhouse_sawtooth (house #25, RopeMakersIndustrialShed): a long shed. A plain ashlar ground storey (house space
+# x 0..W, y 0..D) up to ground.z1 with a plank door in a timber frame; one brick storey round the box `upper`
+# (brick planes) framed with dark posts, braces and a beam all round; above the beam a sawtooth roof: `teeth` whose
+# ridges run front to back, each a slate pent roof falling towards +x from a tall brick face (facing -x) to the foot
+# of the next tooth's face, the last one out over the right wall as an eave; the brick tooth walls front and back
+# follow the slopes under dark bargeboards, a dark cap closes each peak. Props: rope wheels, a crate with a rope
+# hank, rope coils. One empty room inside under a flat ceiling.
+# ---------------------------------------------------------------------------------------------
+def saw_top(spec, k, x):
+    """Top of the slates of tooth k at house x."""
+    tt = spec["teeth"]
+    xa = tt["x"][k]
+    return tt["peak"] - tt["slope"][k] * (x - xa)
+
+
+def saw_ground(E, I, spec, hulls):
+    """The ashlar ground storey: faces, cores, the top lid out to the brick, inner faces; the plank door in the front
+    (timber frame, reveals, threshold, a separate leaf); collision."""
+    W, D, F0 = spec["width"], spec["depth"], spec["floor"]
+    g = spec["ground"]
+    t, Z1, mat = g["t"], g["z1"], g["mat"]
+    dr = g["door"]
+    for side in ("front", "right", "back", "left"):
+        m, L = hk.facade_frame(side, W, D)
+        E.push(m)
+        I.push(m)
+        hole = None
+        if side == dr["side"]:
+            x0, x1, zh = dr["x"][0], dr["x"][1], dr["h"]
+            hole = (x0, x1, 0.0, zh)
+            fw, fp, fmat = dr["frame"][0], dr["frame"][1], dr["frame_mat"]
+            ly, lt = dr["leaf_y"], dr["leaf_t"]
+            for a, b in ((x0 - fw, x0), (x1, x1 + fw)):
+                hk.block(E, a, b, -fp, 0.0, 0.0, zh, fmat, faces="xXyZ")
+            hk.block(E, x0 - fw, x1 + fw, -fp, 0.0, zh, zh + fw, fmat, faces="xXyzZ")
+            hk.reveal(E, (x0, x1, 0.0, zh), -fp, ly, fmat, sides="lrt")
+            hk.reveal(I, (x0, x1, F0, zh), ly + lt, t, "Plaster", sides="lrt")
+            hk.block(E, x0, x1, -fp, t, 0.0, F0, mat, faces="yZ")              # threshold
+            w, h = x1 - x0 - 0.01, zh - F0 - 0.005
+            left = dr.get("hinge", "left") == "left"
+
+            def make(B, w=w, h=h, left=left):
+                hk.plank_leaf(B, w, h, dr["mat"], dr["iron"], t=lt, planks=dr["planks"], straps=tuple(dr["straps"]),
+                              hinge="l" if left else "r", ring=dr.get("ring", 0.45))
+            separate_leaf(E, (x0 + 0.005) if left else (x1 - 0.005), left, w, h, ly, F0, lt, make, seed=31 + len(DOORS))
+        holes = [hole] if hole else []
+        hk.flat_face(E, 0.0, L, 0.0, Z1, mat, holes=holes, cell=0.8)
+        hk.wall_core(E, L, 0.0, Z1, t, holes=holes)
+        hk.rect(E, (0.0, 0.0, Z1), (L, 0.0, Z1), (L, t, Z1), (0.0, t, Z1), g.get("top_mat", mat), (0, 0, 1))
+        hk.flat_face(I, t, L - t, F0, Z1, "Plaster", holes=[(h[0], h[1], F0, h[3]) for h in holes], y=t, inward=True)
+        if hole:
+            x0, x1, _, zh = hole
+            hulls += [xf(E, hk.box_pts(0.0, x0, 0.0, t, 0.0, Z1)), xf(E, hk.box_pts(x1, L, 0.0, t, 0.0, Z1)),
+                      xf(E, hk.box_pts(x0, x1, 0.0, t, zh, Z1))]
+        else:
+            hulls.append(xf(E, hk.box_pts(0.0, L, 0.0, t, 0.0, Z1)))
+        E.pop()
+        I.pop()
+    hulls.append(hk.box_pts(t, W - t, t, D - t, -0.3, F0))
+
+
+def saw_wheel(E, wh, hulls):
+    """A rope wheel standing in the plane y (house coordinates), axis along y: "disc" (planked, iron rim band, two
+    iron straps, a hub, an axle back to the wall, a small iron winder on top) or "spoked" (a rim, spokes, a hub, an
+    A-frame of splayed legs either side)."""
+    cx, cy, cz, r, w = wh["c"][0], wh["c"][1], wh["c"][2], wh["r"], wh["w"]
+    mat, iron = wh["mat"], wh["iron"]
+    y0 = cy - w / 2
+    E.push(gk.translate(cx, y0, cz) @ AXIS_Y)
+    if wh["kind"] == "disc":
+        E.lathe([[(0.001, 0.0), (r, 0.0)], [(r, w), (0.001, w)]], mat, segs=32, smooth=False)
+        E.lathe([[(r + 0.02, -0.01), (r + 0.02, w + 0.01)], [(r, -0.01), (r + 0.02, -0.01)], [(r + 0.02, w + 0.01), (r, w + 0.01)]],
+                iron, segs=32, smooth=True)
+        E.lathe([[(0.001, -0.08), (0.16, -0.08), (0.16, 0.0)]], iron, segs=16, smooth=False)
+    else:
+        ri = r - wh["rim"]
+        E.lathe([[(ri, 0.0), (r, 0.0), (r, w), (ri, w), (ri, 0.0)]], mat, segs=40, smooth=False)
+        hr = wh["hub"]
+        E.lathe([[(0.001, -0.10), (hr, -0.10), (hr, w + 0.10), (0.001, w + 0.10)]], mat, segs=16, smooth=False)
+        E.lathe([[(0.001, -0.12), (hr * 0.5, -0.12), (hr * 0.5, -0.10)]], iron, segs=12, smooth=False)
+    E.pop()
+    if wh["kind"] == "disc":
+        E.push(gk.translate(0.0, y0, 0.0))
+        for a in (35.0, -35.0):                                    # iron straps across the planks
+            d = (math.sin(math.radians(a)) * (r - 0.05), math.cos(math.radians(a)) * (r - 0.05))
+            gk.bar(E, iron, (cx - d[0], cz - d[1]), (cx + d[0], cz + d[1]), 0.07, 0.0, -0.012)
+        for k in (-2, -1, 1, 2):                                   # plank joints
+            x = cx + k * r * 0.33
+            hz = math.sqrt(max(r * r - (x - cx) ** 2, 0.0)) - 0.03
+            hk.block(E, x - 0.008, x + 0.008, -0.004, 0.0, cz - hz, cz + hz, mat, faces="xXy")
+        E.pop()
+        ax = wh["axle"]                                            # axle from the wheel back to the wall
+        hk.block(E, cx - 0.09, cx + 0.09, cy + w / 2, ax, cz - 0.09, cz + 0.09, "Timber", faces="xXzZ")
+        wn = wh.get("winder")
+        if wn:                                                     # a small iron winder on the rim's top
+            zt = cz + r
+            hk.block(E, cx - 0.03, cx + 0.03, cy - 0.03, cy + 0.03, zt, zt + wn, iron, faces="xXyYZ")
+            hk.block(E, cx - 0.30, cx + 0.30, cy - 0.03, cy + 0.03, zt + wn - 0.08, zt + wn - 0.02, iron, faces="xXyYzZ")
+            for s in (-1.0, 1.0):
+                hk.block(E, cx + s * 0.30 - 0.03, cx + s * 0.30 + 0.03, cy - 0.03, cy + 0.03, zt + wn - 0.30, zt + wn + 0.08, iron,
+                         faces="xXyYzZ")
+        hulls.append(hk.box_pts(cx - r, cx + r, y0, cy + w / 2, cz - r, cz + r))
+    else:
+        E.push(gk.translate(0.0, cy, 0.0))
+        n = wh["spokes"]
+        for k in range(n):
+            a = 2 * math.pi * k / n + 0.25
+            gk.bar(E, mat, (cx, cz), (cx + math.cos(a) * (r - wh["rim"] + 0.02), cz + math.sin(a) * (r - wh["rim"] + 0.02)),
+                   0.09, w * 0.25, -w * 0.25)
+        E.pop()
+        lg = wh["legs"]                                            # splayed legs either side of the wheel to the ground
+        for yl in (y0 - lg["gap"] - lg["t"], cy + w / 2 + lg["gap"]):
+            E.push(gk.translate(0.0, yl, 0.0))
+            for s in (-1.0, 1.0):
+                gk.bar(E, "Timber", (cx, cz + 0.12), (cx + s * lg["spread"], 0.0), lg["w"], lg["t"], 0.0)
+            gk.bar(E, "Timber", (cx - lg["spread"] * 0.55, cz * 0.42), (cx + lg["spread"] * 0.55, cz * 0.42), lg["w"] * 0.8, lg["t"], 0.0)
+            E.pop()
+        hk.block(E, cx - 0.05, cx + 0.05, y0 - lg["gap"] - lg["t"], cy + w / 2 + lg["gap"] + lg["t"], cz - 0.05, cz + 0.05, iron,
+                 faces="xXyYzZ")
+        hulls.append(hk.box_pts(cx - r, cx + r, y0 - lg["gap"] - lg["t"], cy + w / 2 + lg["gap"] + lg["t"], 0.0, cz + r))
+
+
+def build_townhouse_sawtooth(spec):
+    W, D, F0, CEIL = spec["width"], spec["depth"], spec["floor"], spec["ceiling"]
+    E, I = hk.Builder(hk.MATERIALS, seed=11), hk.Builder(hk.MATERIALS, seed=12)
+    hulls = []
+    saw_ground(E, I, spec, hulls)
+    up = spec["upper"]
+    xl, xr, yf, yb = up["box"]
+    tt, z0 = up["t"], spec["ground"]["z1"]
+    ws = spec.get("window_style", {})
+    tth = spec["teeth"]
+    xs, xe, th = tth["x"], tth["eave"], spec["roof"]["thick"]
+    n = len(xs)
+    ends = xs[1:] + [xr]
+
+    def under(k, x):
+        return saw_top(spec, k, x) - th
+    # the brick storey: front and back to the beam's top, the left side to the beam, the right side up to the last
+    # tooth's underside (its eave runs out over it)
+    frames = {"front": ((xl, yf), (xr, yf)), "right": ((xr, yf), (xr, yb)), "back": ((xr, yb), (xl, yb)), "left": ((xl, yb), (xl, yf))}
+    for side in ("front", "right", "back", "left"):
+        m, L = gk.wall_frame(*frames[side])
+        wl = up["walls"][side]
+        if "mirror" in wl:
+            wl = jetty_mirror(up["walls"][wl["mirror"]], L)
+        top = under(n - 1, xr) + 0.01 if side == "right" else up["beam_top"]
+        E.push(m)
+        I.push(m)
+        jetty_wall(E, I, wl, L, z0, top, tt, ws, hulls)
+        E.pop()
+        I.pop()
+    # the teeth: tall brick faces (facing -x) at each tooth's foot x, from the beam (first) or from under the slope
+    # before it, up to the peak's underside; the tooth walls front and back under the slopes; bargeboards; caps
+    yt0, yt1 = tth["wall_y"]
+    tw = tth["t"]
+    bb = tth["barge"]
+    for k in range(n):
+        xa, xb = xs[k], ends[k]
+        zf = up["beam_top"] - 0.04 if k == 0 else under(k - 1, xa) - 0.06
+        m, L = gk.wall_frame((xa, yt1), (xa, yt0))
+        E.push(m)
+        I.push(m)
+        jetty_wall(E, I, {"infill": tth["mat"]}, L, zf, under(k, xa), tw, ws, hulls)
+        E.pop()
+        I.pop()
+        for front in (True, False):
+            m, L = gk.wall_frame((xa, yt0), (xb, yt0)) if front else gk.wall_frame((xb, yt1), (xa, yt1))
+            w = xb - xa
+            outline = [(0.0, under(k, xa)), (w, under(k, xb))] if front else [(0.0, under(k, xb)), (w, under(k, xa))]
+            z_foot = up["beam_top"]
+            E.push(m)
+            I.push(m)
+            jetty_wall(E, I, {"infill": tth["mat"]}, w, z_foot, outline, tw, ws, hulls)
+            E.pop()
+            I.pop()
+        # the slates: a pent roof from the eave (at the next tooth's face, or out over the right wall) up to the peak,
+        # a little past the tall face
+        rf = spec["roof"]
+        y0r, y1r = rf["y"]
+        xlo = xe if k == n - 1 else xb + 0.05
+        xhi = xa - tth["lip"]
+        zlo, zhi = saw_top(spec, k, xlo), saw_top(spec, k, xhi)
+        pent_roof(E, [(xlo, y0r, zlo), (xlo, y1r, zlo), (xhi, y1r, zhi), (xhi, y0r, zhi)], rf, 91 + k, hulls)
+        # bargeboards along the slope at both ends, under the slates' edge: barge [depth, out past the edge, in under
+        # the slates, material]
+        xend = xlo if k == n - 1 else xb
+        ztop_a, ztop_b = saw_top(spec, k, xhi) - th, saw_top(spec, k, xend) - th
+        for yb_, s in ((y0r, 1.0), (y1r, -1.0)):
+            E.push(gk.translate(0.0, yb_ - s * bb[1], 0.0) @ (np.eye(4) if s > 0 else hk.MIRROR_Y))
+            gk.bar(E, bb[3], (xhi, ztop_a - bb[0] / 2 + 0.02), (xend, ztop_b - bb[0] / 2 + 0.02), bb[0], bb[1] + bb[2], 0.0)
+            E.pop()
+        # the cap over the peak: closes the slates' top edge and the face's head
+        cp = tth["cap"]
+        hk.block(E, xhi - cp[0], xa + cp[1], y0r - bb[1], y1r + bb[1], zhi - th - 0.02, zhi + cp[2], cp[3], faces="xXyYzZ")
+        hulls.append(hk.box_pts(xhi - cp[0], xa + cp[1], y0r, y1r, zhi - th - 0.02, zhi + cp[2]))
+    for bl in spec.get("blocks", []):
+        hk.block(E, *bl[:7], faces=bl[7] if len(bl) > 7 else "xXyYzZ")
+    # props
+    for wh in spec.get("wheels", []):
+        saw_wheel(E, wh, hulls)
+    for pile in spec.get("coils", []):
+        bakery_logs(E, pile)
+        hulls.append(hk.box_pts(pile["x"][0], pile["x"][1], pile["y"][0], pile["y"][1], pile["z0"], pile["z0"] + pile["rows"] * pile["r"] * 2.0))
+    for box in spec.get("hull_boxes", []):
+        hulls.append(hk.box_pts(*box))
+    # inside: one empty room under a flat ceiling
+    t = spec["ground"]["t"]
+    hk.rect(I, (t, t, F0), (W - t, t, F0), (W - t, D - t, F0), (t, D - t, F0), "Timber", (0, 0, 1))
+    c0, c1, c2, c3 = xl + tt, xr - tt, yf + tt, yb - tt
+    hk.rect(I, (c0, c2, CEIL), (c1, c2, CEIL), (c1, c3, CEIL), (c0, c3, CEIL), "Plaster", (0, 0, -1))
+    return E, I, hulls
+
+
+def audit_setup_sawtooth(spec):
+    """Outside eyes only (street, the door, the sides, the back, high up, above, between the teeth); planes in the
+    room and in the attic under each tooth."""
+    W, D, F0, CEIL = spec["width"], spec["depth"], spec["floor"], spec["ceiling"]
+    t = spec["ground"]["t"]
+    xl, xr, yf, yb = spec["upper"]["box"]
+    tt = spec["upper"]["t"]
+    tth = spec["teeth"]
+    xs = tth["x"]
+    ends = xs[1:] + [xr]
+    th = spec["roof"]["thick"]
+    dx = sum(spec["ground"]["door"]["x"]) / 2
+    street = [("street left", (1.5, -9.0, 1.7)), ("street door", (dx, -3.0, 1.6)), ("street mid", (W / 2, -10.0, 1.7)),
+              ("street right", (W - 1.5, -9.0, 1.7)), ("street high", (W / 2, -14.0, 12.0)), ("street very high", (W / 2, -12.0, 18.0)),
+              ("street low teeth", (W / 2, -4.0, 6.5))]
+    sides = [("left", (-8.0, D / 2, 1.7)), ("left high", (-10.0, D / 2, 9.0)), ("left beam", (-3.0, D / 2, 5.4)),
+             ("right", (W + 8.0, D / 2, 1.7)), ("right high", (W + 10.0, D / 2, 10.0)), ("right eave", (W + 2.0, D / 2, 5.6))]
+    back = [("back", (W / 2, D + 8.0, 1.7)), ("back high", (W / 2, D + 10.0, 10.0)), ("back low teeth", (W / 2, D + 4.0, 6.5))]
+    above = [("above", (W / 2, D / 2, 22.0)), ("above front", (W / 2, -6.0, 16.0)), ("above back", (W / 2, D + 6.0, 16.0)),
+             ("above left", (-6.0, D / 2, 15.0)), ("above right", (W + 6.0, D / 2, 15.0))]
+    valleys = [(f"valley {k}", (xs[k] - 0.6, D / 2, saw_top(spec, k - 1, xs[k] - 0.6) + 0.8)) for k in range(1, len(xs))] + \
+              [(f"valley front {k}", (xs[k] - 0.4, -1.0, saw_top(spec, k - 1, xs[k] - 0.4) + 0.3)) for k in range(1, len(xs))]
+    outside = street + sides + back + above + valleys
+    zt = CEIL - 0.05
+    out = [("room front", (0.0, t + 0.05, 0.0), (1, 0, 0), (t + 0.05, W - t - 0.05, F0 + 0.05, zt), 0.08, outside),
+           ("room back", (0.0, D - t - 0.05, 0.0), (1, 0, 0), (t + 0.05, W - t - 0.05, F0 + 0.05, zt), 0.08, outside),
+           ("room left", (t + 0.05, 0.0, 0.0), (0, 1, 0), (t + 0.05, D - t - 0.05, F0 + 0.05, zt), 0.08, outside),
+           ("room right", (W - t - 0.05, 0.0, 0.0), (0, 1, 0), (t + 0.05, D - t - 0.05, F0 + 0.05, zt), 0.08, outside)]
+    for k, (xa, xb) in enumerate(zip(xs, ends)):
+        xm = (xa + xb) / 2
+        out.append((f"attic {k}", (xm, 0.0, 0.0), (0, 1, 0), (yf + tt + 0.05, yb - tt - 0.05, CEIL + 0.05, saw_top(spec, k, xm) - th - 0.08),
+                    0.08, outside))
+    zlow = min(saw_top(spec, k, b) for k, b in enumerate(ends)) - th - 0.1
+    out.append(("attic across", (0.0, D / 2, 0.0), (1, 0, 0), (xl + tt + 0.05, xr - tt - 0.05, CEIL + 0.05, zlow), 0.08, outside))
+    return out
+
+
+def shots_sawtooth(spec):
+    W, D = spec["width"], spec["depth"]
+    H = spec["teeth"]["peak"]
+    dx = sum(spec["ground"]["door"]["x"]) / 2
+    return [("iso", (W + 14.0, -18.0, 13.0), (W / 2, D / 2, H / 2), 40, 1400, 1300),
+            ("iso_left", (-14.0, -16.0, 11.0), (W / 2, D / 2, H / 2), 40, 1400, 1300),
+            ("front", (W / 2, -50.0, H / 2), (W / 2, 0.0, H / 2), 25, 1400, 1000),
+            ("right", (W + 45.0, D / 2, H / 2), (W, D / 2, H / 2), 25, 1100, 1000),
+            ("left", (-45.0, D / 2, H / 2), (0.0, D / 2, H / 2), 25, 1100, 1000),
+            ("door", (dx, -6.0, 1.7), (dx, 0.0, 1.5), 30, 1000, 1000),
+            ("back", (W / 2 - 6.0, D + 24.0, 9.0), (W / 2, D / 2, 5.0), 40, 1300, 1300)]
+
+
 BUILDERS = {"townhouse_flat": build_townhouse_flat, "townhouse_gable": build_townhouse_gable, "townhouse_terrace": build_townhouse_terrace,
             "townhouse_mansard": build_townhouse_mansard, "townhouse_zinc": build_townhouse_zinc, "townhouse_jetty": build_townhouse_jetty,
             "townhouse_loft": build_townhouse_loft, "townhouse_stack": build_townhouse_stack, "townhouse_tavern": build_townhouse_tavern,
             "townhouse_gate": build_townhouse_gate, "townhouse_clocktower": build_townhouse_clocktower, "townhouse_keep": build_townhouse_keep,
-            "townhouse_kiln": build_townhouse_kiln, "townhouse_observatory": build_townhouse_observatory}
+            "townhouse_kiln": build_townhouse_kiln, "townhouse_observatory": build_townhouse_observatory,
+            "townhouse_temple": build_townhouse_temple, "townhouse_library": build_townhouse_library,
+            "townhouse_canal": build_townhouse_canal, "townhouse_forge": build_townhouse_forge,
+            "townhouse_foundry": build_townhouse_foundry, "townhouse_bakery": build_townhouse_bakery,
+            "townhouse_sawtooth": build_townhouse_sawtooth}
 
 
 # ---------------------------------------------------------------------------------------------
@@ -4124,8 +6626,8 @@ def audit_setup_keep(spec):
             ("room y", (0.0, D / 2, 0.0), (1, 0, 0), (t + 0.05, W - t - 0.05, F0 + 0.05, CEIL - 0.05), 0.06, outside),
             ("room front", (0.0, t + 0.3, 0.0), (1, 0, 0), (t + 0.05, W - t - 0.05, F0 + 0.05, CEIL - 0.05), 0.06, outside),
             ("under deck", (0.0, D / 2, 0.0), (1, 0, 0), (t + 0.05, W - t - 0.05, CEIL + 0.05, deck - 0.05), 0.05, outside),
-            ("front core", (0.0, t / 2, 0.0), (1, 0, 0), (0.05, W - 0.05, 0.05, spec["frieze"]["z"][0] - 0.05), 0.06, outside),
-            ("left core", (t / 2, 0.0, 0.0), (0, 1, 0), (0.05, D - 0.05, 0.05, spec["frieze"]["z"][0] - 0.05), 0.06, outside)]
+            ("front core", (0.0, t / 2, 0.0), (1, 0, 0), (0.05, W - 0.05, 0.05, keep_wall_top(spec) - 0.05), 0.06, outside),
+            ("left core", (t / 2, 0.0, 0.0), (0, 1, 0), (0.05, D - 0.05, 0.05, keep_wall_top(spec) - 0.05), 0.06, outside)]
 
 
 def audit_setup_kiln(spec):
@@ -4174,7 +6676,7 @@ def shots_kiln(spec):
 
 def shots_keep(spec):
     W, D = spec["width"], spec["depth"]
-    H = spec["coping"]["z"][1]
+    H = keep_height(spec)
     return [("iso", (W + 14.0, -18.0, 14.0), (W / 2, D / 2, H / 2), 30, 1300, 1400),
             ("iso_left", (-14.0, -16.0, 12.0), (W / 2, D / 2, H / 2), 30, 1300, 1400),
             ("front_eye", (W / 2 - 1.5, -11.0, 1.7), (W / 2, 0.0, 6.0), 18, 1200, 1500),
@@ -4224,6 +6726,20 @@ def shots_observatory(spec):
 
 
 def audit_setup(spec):
+    if spec["type"] == "townhouse_sawtooth":
+        return audit_setup_sawtooth(spec)
+    if spec["type"] == "townhouse_bakery":
+        return audit_setup_bakery(spec)
+    if spec["type"] == "townhouse_foundry":
+        return audit_setup_foundry(spec)
+    if spec["type"] == "townhouse_forge":
+        return audit_setup_forge(spec)
+    if spec["type"] == "townhouse_canal":
+        return audit_setup_canal(spec)
+    if spec["type"] == "townhouse_library":
+        return audit_setup_library(spec)
+    if spec["type"] == "townhouse_temple":
+        return audit_setup_temple(spec)
     if spec["type"] == "townhouse_observatory":
         return audit_setup_observatory(spec)
     if spec["type"] == "townhouse_kiln":
@@ -4292,6 +6808,20 @@ def shots_stack(spec):
 
 
 def shots(spec):
+    if spec["type"] == "townhouse_sawtooth":
+        return shots_sawtooth(spec)
+    if spec["type"] == "townhouse_bakery":
+        return shots_bakery(spec)
+    if spec["type"] == "townhouse_foundry":
+        return shots_foundry(spec)
+    if spec["type"] == "townhouse_forge":
+        return shots_forge(spec)
+    if spec["type"] == "townhouse_canal":
+        return shots_canal(spec)
+    if spec["type"] == "townhouse_library":
+        return shots_library(spec)
+    if spec["type"] == "townhouse_temple":
+        return shots_temple(spec)
     if spec["type"] == "townhouse_observatory":
         return shots_observatory(spec)
     if spec["type"] == "townhouse_kiln":
