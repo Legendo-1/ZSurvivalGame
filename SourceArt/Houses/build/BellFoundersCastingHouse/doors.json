@@ -1,0 +1,24 @@
+[
+ {
+  "mesh": "SM_House_BellFoundersCastingHouse_Door",
+  "component": "Door",
+  "location_cm": [
+   442.25000000000006,
+   -17.0,
+   534.5
+  ],
+  "yaw": -0.0,
+  "open_yaw_delta": -90.0
+ },
+ {
+  "mesh": "SM_House_BellFoundersCastingHouse_Door_1",
+  "component": "Door_1",
+  "location_cm": [
+   603.75,
+   -17.0,
+   534.5
+  ],
+  "yaw": -0.0,
+  "open_yaw_delta": 90.0
+ }
+]
