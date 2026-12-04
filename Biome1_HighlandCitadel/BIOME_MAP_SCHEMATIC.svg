@@ -1,0 +1,276 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 920" width="1220" height="920" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrowAmber" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L7,3 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrowCyan" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L7,3 z" fill="#38bdf8"/>
+    </marker>
+    <clipPath id="mapClip">
+      <rect x="60" y="60" width="800" height="800"/>
+    </clipPath>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1220" height="920" fill="#0d1117"/>
+
+  <!-- Header -->
+  <text x="60" y="34" fill="#e6edf3" font-size="20" font-weight="700">BIOME 1: THE HIGHLAND CITADEL — 2 km × 2 km COORDINATE &amp; BIOME SCHEMATIC</text>
+  <text x="860" y="34" text-anchor="end" fill="#8b949e" font-size="12">Origin (0,0) = SW Corner · 1 Grid = 250 m · Gaea UV [0.00–1.00]</text>
+
+  <!-- Map Base (Sub-Biome Polygons, Clipped to 800x800) -->
+  <g clip-path="url(#mapClip)">
+    <!-- Base fill: Sheltered Glacial Valley -->
+    <rect x="60" y="60" width="800" height="800" fill="#2c3531"/>
+
+    <!-- Sub-Biome 4: Windswept Highland Grasslands (East) -->
+    <path d="M510,200 L860,150 L860,710 L690,710 L580,620 L520,510 L540,360 Z" fill="#594e34" opacity="0.88"/>
+
+    <!-- Sub-Biome 2: Sub-Alpine Gorge & Boreal Forest (West / NW / SW) -->
+    <path d="M60,160 L340,210 L400,360 L360,550 L430,720 L340,860 L60,860 Z" fill="#1f3a2c" opacity="0.92"/>
+
+    <!-- Sub-Biome 1: High Alpine Massif (North, 580-1100m) -->
+    <path d="M60,60 L860,60 L860,190 L690,230 L570,290 L485,300 L420,275 L340,260 L210,210 L60,185 Z" fill="#3a424d" opacity="0.95"/>
+    <!-- Higher alpine ridge contours (850m+) -->
+    <path d="M180,60 L720,60 L660,140 L540,165 L452,145 L350,175 L230,130 Z" fill="#4f5966" opacity="0.75"/>
+    <!-- 40m Chasm isolating Crown Spire -->
+    <path d="M430,225 Q475,265 535,240 L525,270 Q470,290 422,248 Z" fill="#11161d" opacity="0.92"/>
+
+    <!-- Sub-Biome 5: Glacial Lake & River Basin (South-Central) -->
+    <path d="M300,670 Q470,610 660,660 L710,860 L260,860 Z" fill="#233742" opacity="0.72"/>
+
+    <!-- Sub-Biome 6: Lowland Peat Fens (Southeast, 0-40m) -->
+    <path d="M675,690 L860,680 L860,860 L655,860 Z" fill="#2d3020" opacity="0.92"/>
+    <!-- Peat marsh pools -->
+    <ellipse cx="745" cy="765" rx="28" ry="12" fill="#182a2e" opacity="0.85"/>
+    <ellipse cx="810" cy="815" rx="34" ry="14" fill="#182a2e" opacity="0.85"/>
+    <ellipse cx="720" cy="830" rx="22" ry="9" fill="#182a2e" opacity="0.85"/>
+
+    <!-- Ecotone dashed rings (40-60m transition hint) -->
+    <path d="M340,210 L400,360 L360,550 L430,720" fill="none" stroke="#8fb39a" stroke-width="1.5" stroke-dasharray="5,5" opacity="0.45"/>
+    <path d="M510,200 L540,360 L520,510 L580,620 L690,710" fill="none" stroke="#c9b47a" stroke-width="1.5" stroke-dasharray="5,5" opacity="0.45"/>
+
+    <!-- HYDROLOGY -->
+    <!-- High Glacial Tarn (800, 1620) => (380, 212) -->
+    <ellipse cx="380" cy="212" rx="30" ry="18" fill="#3a7ca5" stroke="#7ec8e3" stroke-width="1.5"/>
+    <!-- Main River & Weeping Chasm -->
+    <path d="M398,225 Q412,265 424,300 Q435,335 458,380 Q492,435 480,490 Q456,535 436,564 Q418,625 405,685 Q425,730 465,755"
+          fill="none" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" opacity="0.85"/>
+    <!-- Braided gravel river channels -->
+    <path d="M430,600 Q385,655 375,725" fill="none" stroke="#38bdf8" stroke-width="3" opacity="0.65"/>
+    <path d="M420,640 Q450,685 455,735" fill="none" stroke="#38bdf8" stroke-width="3" opacity="0.65"/>
+    <!-- Western Boreal Tributary -->
+    <path d="M156,188 Q210,360 252,564 Q305,655 364,724" fill="none" stroke="#38bdf8" stroke-width="3" opacity="0.7"/>
+    <!-- Sunken Mirror Glacial Lake -->
+    <path d="M335,775 Q415,720 495,705 Q585,690 665,735 Q705,785 670,840 Q560,860 410,855 Q335,840 335,775 Z"
+          fill="#102c3d" stroke="#38bdf8" stroke-width="2"/>
+    <!-- Lake outflow to Peat Fens -->
+    <path d="M680,772 Q725,775 760,795" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="4,3" opacity="0.7"/>
+
+    <!-- NATURAL LANDMARKS -->
+    <!-- L4: The Bleached Grove (320, 1000) => (188, 460) -->
+    <circle cx="188" cy="460" r="28" fill="#cbd5e1" opacity="0.32" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <text x="188" y="456" text-anchor="middle" fill="#f8fafc" font-size="10" font-weight="700">L4: BLEACHED</text>
+    <text x="188" y="468" text-anchor="middle" fill="#f8fafc" font-size="10" font-weight="700">GROVE</text>
+
+    <!-- L3: Giant's Causeway Ribs (1640, 1140) => (716, 404) -->
+    <line x1="655" y1="455" x2="780" y2="350" stroke="#94a3b8" stroke-width="9" stroke-linecap="round"/>
+    <line x1="655" y1="455" x2="780" y2="350" stroke="#1e293b" stroke-width="3" stroke-dasharray="7,5"/>
+    <text x="720" y="340" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="700">L3: BASALT RIBS</text>
+    <text x="720" y="352" text-anchor="middle" fill="#cbd5e1" font-size="9">(260–340 m)</text>
+
+    <!-- L5: Sunken Mirror Sea-Stack (1240, 260) => (556, 756) -->
+    <polygon points="556,742 569,765 543,765" fill="#475569" stroke="#f8fafc" stroke-width="1.4"/>
+    <text x="556" y="782" text-anchor="middle" fill="#e0f2fe" font-size="10" font-weight="700">L5: SUNKEN MIRROR</text>
+    <text x="556" y="794" text-anchor="middle" fill="#bae6fd" font-size="9">(45 m lake · Sea-Stack)</text>
+
+    <!-- L1: The Cloven Tooth (980, 1880) => (452, 108) -->
+    <polygon points="440,120 448,96 452,110 458,94 466,120" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.2"/>
+    <text x="452" y="88" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">L1: CLOVEN TOOTH (1,080 m)</text>
+
+    <!-- L2: The Weeping Chasm (910, 1400) => (424, 300) -->
+    <circle cx="424" cy="300" r="8" fill="#7dd3fc" stroke="#0284c7" stroke-width="2"/>
+    <text x="342" y="302" text-anchor="middle" fill="#bae6fd" font-size="10" font-weight="700">L2: WEEPING CHASM</text>
+    <text x="342" y="314" text-anchor="middle" fill="#7dd3fc" font-size="9">(90 m Waterfall)</text>
+
+    <!-- RESERVED ARCHITECTURAL BUILD PADS (P1-P5) -->
+    <!-- P5: Lakehead Bluff (1140, 520) => (516, 652), 250x180m => 100x72px -->
+    <rect x="466" y="616" width="100" height="72" rx="10" fill="#a855f7" fill-opacity="0.22" stroke="#c084fc" stroke-width="2" stroke-dasharray="6,3"/>
+    <text x="516" y="648" text-anchor="middle" fill="#f3e8ff" font-size="10" font-weight="700">P5: LAKEHEAD BLUFF</text>
+    <text x="516" y="661" text-anchor="middle" fill="#d8b4fe" font-size="9">~95 m · 250×180 m (Reserved)</text>
+
+    <!-- P4: Valley Mouth / Outer Gate (940, 740) => (436, 564) -->
+    <rect x="410" y="548" width="52" height="32" rx="4" fill="#ef4444" fill-opacity="0.32" stroke="#f87171" stroke-width="2.2"/>
+    <text x="330" y="562" text-anchor="middle" fill="#fecaca" font-size="10" font-weight="700">P4: OUTER GATE</text>
+    <text x="330" y="574" text-anchor="middle" fill="#fca5a5" font-size="9">Valley Mouth (~140 m)</text>
+
+    <!-- P3: Moraine Amphitheater / Hostile Base Village (920, 1020) => (428, 452), 3 stepped terraces -->
+    <ellipse cx="428" cy="452" rx="68" ry="52" fill="#f97316" fill-opacity="0.22" stroke="#fb923c" stroke-width="2.2"/>
+    <path d="M368,465 Q428,495 488,465" fill="none" stroke="#fdba74" stroke-width="1.2" opacity="0.8"/>
+    <path d="M372,445 Q428,475 484,445" fill="none" stroke="#fdba74" stroke-width="1.2" opacity="0.8"/>
+    <text x="418" y="422" text-anchor="middle" fill="#ffedd5" font-size="10" font-weight="700">P3: BASE VILLAGE</text>
+    <text x="418" y="434" text-anchor="middle" fill="#fed7aa" font-size="9">Hostile District (~210 m)</text>
+
+    <!-- Small Bonfire Safe Outpost inside P3 (990, 1010) => (456, 456) -->
+    <circle cx="456" cy="456" r="8" fill="#fbbf24" stroke="#ffffff" stroke-width="1.8"/>
+    <text x="530" y="458" fill="#fde68a" font-size="9.5" font-weight="700">Bonfire Outpost (1–2 NPCs)</text>
+
+    <!-- P2: Canyon Pinch (950, 1340) => (440, 324) -->
+    <rect x="424" y="312" width="32" height="24" rx="4" fill="#ef4444" fill-opacity="0.32" stroke="#f87171" stroke-width="2"/>
+    <text x="524" y="324" fill="#fecaca" font-size="10" font-weight="700">P2: CANYON PINCH</text>
+    <text x="524" y="336" fill="#fca5a5" font-size="9">Watchtower (~420 m)</text>
+
+    <!-- P1: The Highland Citadel / Crown Spire (1060, 1620) => (484, 212), 140x90m => 56x36px -->
+    <rect x="456" y="194" width="56" height="36" rx="5" fill="#22c55e" fill-opacity="0.32" stroke="#4ade80" stroke-width="2.5"/>
+    <circle cx="484" cy="212" r="6" fill="#4ade80" stroke="#ffffff" stroke-width="1.5"/>
+    <text x="615" y="206" fill="#dcfce7" font-size="11" font-weight="700">P1: THE HIGHLAND CITADEL</text>
+    <text x="615" y="219" fill="#86efac" font-size="9.5">Crown Spire (~780 m · 140×90 m)</text>
+    <text x="615" y="232" fill="#4ade80" font-size="9.5" font-weight="700">★ THRONE ROOM SAFE HUB</text>
+
+    <!-- PROGRESSION FLOW (Solid Amber Arrows: Wilderness -> Gate -> Village -> Canyon -> Citadel) -->
+    <path d="M620,575 Q520,595 466,570" fill="none" stroke="#f59e0b" stroke-width="2.4" marker-end="url(#arrowAmber)"/>
+    <path d="M434,544 L428,506" fill="none" stroke="#f59e0b" stroke-width="2.4" marker-end="url(#arrowAmber)"/>
+    <path d="M432,398 L439,340" fill="none" stroke="#f59e0b" stroke-width="2.4" marker-end="url(#arrowAmber)"/>
+    <path d="M446,310 Q462,272 478,234" fill="none" stroke="#f59e0b" stroke-width="2.4" marker-end="url(#arrowAmber)"/>
+
+    <!-- LOOP-BACK SHORTCUTS (Dashed Cyan Arrows) -->
+    <!-- Pulley Lift: Citadel -> Village Upper Terrace -->
+    <path d="M498,234 Q515,340 468,444" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrowCyan)"/>
+    <!-- Culvert Flank around Outer Gate -->
+    <path d="M454,586 Q478,566 456,544" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arrowCyan)"/>
+
+    <!-- Biome Region Labels -->
+    <text x="165" y="295" fill="#a7f3d0" font-size="11" font-weight="700" opacity="0.85">2. BOREAL RAVINES</text>
+    <text x="165" y="309" fill="#6ee7b7" font-size="9.5" opacity="0.8">(300–580 m)</text>
+
+    <text x="720" y="520" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700" opacity="0.9">4. WINDSWEPT HIGHLANDS</text>
+    <text x="720" y="534" text-anchor="middle" fill="#fcd34d" font-size="9.5" opacity="0.85">(150–350 m · East Moors)</text>
+
+    <text x="770" y="732" text-anchor="middle" fill="#d9f99d" font-size="11" font-weight="700">6. PEAT FENS</text>
+    <text x="770" y="746" text-anchor="middle" fill="#bef264" font-size="9.5">(0–40 m · Marsh)</text>
+
+    <text x="155" y="102" fill="#e2e8f0" font-size="11" font-weight="700">1. HIGH ALPINE MASSIF</text>
+    <text x="155" y="116" fill="#cbd5e1" font-size="9.5">(580–1,100 m)</text>
+
+    <!-- 250m Coordinate Grid Overlay -->
+    <g stroke="#ffffff" stroke-opacity="0.14" stroke-width="1">
+      <line x1="160" y1="60" x2="160" y2="860"/>
+      <line x1="260" y1="60" x2="260" y2="860"/>
+      <line x1="360" y1="60" x2="360" y2="860"/>
+      <line x1="460" y1="60" x2="460" y2="860"/>
+      <line x1="560" y1="60" x2="560" y2="860"/>
+      <line x1="660" y1="60" x2="660" y2="860"/>
+      <line x1="760" y1="60" x2="760" y2="860"/>
+      <line x1="60" y1="160" x2="860" y2="160"/>
+      <line x1="60" y1="260" x2="860" y2="260"/>
+      <line x1="60" y1="360" x2="860" y2="360"/>
+      <line x1="60" y1="460" x2="860" y2="460"/>
+      <line x1="60" y1="560" x2="860" y2="560"/>
+      <line x1="60" y1="660" x2="860" y2="660"/>
+      <line x1="60" y1="760" x2="860" y2="760"/>
+    </g>
+  </g>
+
+  <!-- Map Border -->
+  <rect x="60" y="60" width="800" height="800" fill="none" stroke="#6e7681" stroke-width="2"/>
+
+  <!-- Axis Labels (Meters & Gaea UV) -->
+  <g fill="#8b949e" font-size="10">
+    <!-- Bottom X (Meters) -->
+    <text x="60" y="880" text-anchor="middle">0m</text>
+    <text x="160" y="880" text-anchor="middle">250m</text>
+    <text x="260" y="880" text-anchor="middle">500m</text>
+    <text x="360" y="880" text-anchor="middle">750m</text>
+    <text x="460" y="880" text-anchor="middle">1000m</text>
+    <text x="560" y="880" text-anchor="middle">1250m</text>
+    <text x="660" y="880" text-anchor="middle">1500m</text>
+    <text x="760" y="880" text-anchor="middle">1750m</text>
+    <text x="860" y="880" text-anchor="middle">2000m (E)</text>
+    <!-- Top U (Gaea UV) -->
+    <text x="60" y="52" text-anchor="middle">U=0.0</text>
+    <text x="260" y="52" text-anchor="middle">0.25</text>
+    <text x="460" y="52" text-anchor="middle">0.50</text>
+    <text x="660" y="52" text-anchor="middle">0.75</text>
+    <text x="860" y="52" text-anchor="middle">U=1.0</text>
+    <!-- Left Y (Meters) -->
+    <text x="52" y="863" text-anchor="end">0m (S)</text>
+    <text x="52" y="763" text-anchor="end">250m</text>
+    <text x="52" y="663" text-anchor="end">500m</text>
+    <text x="52" y="563" text-anchor="end">750m</text>
+    <text x="52" y="463" text-anchor="end">1000m</text>
+    <text x="52" y="363" text-anchor="end">1250m</text>
+    <text x="52" y="263" text-anchor="end">1500m</text>
+    <text x="52" y="163" text-anchor="end">1750m</text>
+    <text x="52" y="64" text-anchor="end">2000m (N)</text>
+  </g>
+
+  <!-- RIGHT SIDEBAR LEGEND -->
+  <rect x="888" y="60" width="308" height="800" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+
+  <text x="908" y="92" fill="#f0f6fc" font-size="14" font-weight="700">SUB-BIOMES (ELEVATION)</text>
+  <g font-size="11.5" fill="#c9d1d9">
+    <rect x="908" y="106" width="16" height="14" fill="#3a424d" stroke="#8b949e"/><text x="932" y="117">1. High Alpine Massif (580–1,100 m)</text>
+    <rect x="908" y="128" width="16" height="14" fill="#1f3a2c" stroke="#8b949e"/><text x="932" y="139">2. Boreal Ravines &amp; Gorge (300–580 m)</text>
+    <rect x="908" y="150" width="16" height="14" fill="#2c3531" stroke="#8b949e"/><text x="932" y="161">3. Sheltered Glacial Valley (120–300 m)</text>
+    <rect x="908" y="172" width="16" height="14" fill="#594e34" stroke="#8b949e"/><text x="932" y="183">4. Windswept Highlands (150–350 m)</text>
+    <rect x="908" y="194" width="16" height="14" fill="#102c3d" stroke="#38bdf8"/><text x="932" y="205">5. Glacial Lake &amp; River Basin (40–120 m)</text>
+    <rect x="908" y="216" width="16" height="14" fill="#2d3020" stroke="#8b949e"/><text x="932" y="227">6. Lowland Peat Fens (0–40 m)</text>
+  </g>
+
+  <line x1="908" y1="250" x2="1176" y2="250" stroke="#30363d"/>
+  <text x="908" y="274" fill="#f0f6fc" font-size="14" font-weight="700">LOCKED PROGRESSION &amp; PADS</text>
+  <g font-size="11" fill="#c9d1d9">
+    <rect x="908" y="288" width="14" height="14" fill="#22c55e" fill-opacity="0.35" stroke="#4ade80" stroke-width="1.8"/>
+    <text x="930" y="299" fill="#86efac" font-weight="700">P1: Highland Citadel (~780 m)</text>
+    <text x="930" y="313" fill="#8b949e" font-size="10">Crown Spire · Throne Room SAFE HUB</text>
+
+    <rect x="908" y="328" width="14" height="14" fill="#ef4444" fill-opacity="0.35" stroke="#f87171" stroke-width="1.8"/>
+    <text x="930" y="339" fill="#fecaca" font-weight="700">P2: Canyon Pinch (~420 m)</text>
+    <text x="930" y="353" fill="#8b949e" font-size="10">22 m cliff bench · Weeping Chasm bridge</text>
+
+    <rect x="908" y="368" width="14" height="14" fill="#f97316" fill-opacity="0.35" stroke="#fb923c" stroke-width="1.8"/>
+    <text x="930" y="379" fill="#fed7aa" font-weight="700">P3: Base Village (~210 m)</text>
+    <text x="930" y="393" fill="#8b949e" font-size="10">Hostile combat district (3 terraces)</text>
+
+    <circle cx="915" cy="414" r="6" fill="#fbbf24" stroke="#ffffff" stroke-width="1.4"/>
+    <text x="930" y="418" fill="#fde68a" font-weight="700">Bonfire Outpost (~205 m)</text>
+    <text x="930" y="432" fill="#8b949e" font-size="10">Small refuge inside village (1–2 NPCs)</text>
+
+    <rect x="908" y="446" width="14" height="14" fill="#ef4444" fill-opacity="0.35" stroke="#f87171" stroke-width="1.8"/>
+    <text x="930" y="457" fill="#fecaca" font-weight="700">P4: Outer Gate (~140 m, Opt A)</text>
+    <text x="930" y="471" fill="#8b949e" font-size="10">Valley Mouth · Seals village from wilds</text>
+
+    <rect x="908" y="486" width="14" height="14" fill="#a855f7" fill-opacity="0.25" stroke="#c084fc" stroke-width="1.8" stroke-dasharray="3,2"/>
+    <text x="930" y="497" fill="#e9d5ff" font-weight="700">P5: Lakehead Bluff (~95 m)</text>
+    <text x="930" y="511" fill="#8b949e" font-size="10">250×180 m reserved future expansion</text>
+  </g>
+
+  <line x1="908" y1="530" x2="1176" y2="530" stroke="#30363d"/>
+  <text x="908" y="554" fill="#f0f6fc" font-size="14" font-weight="700">FLOW &amp; SHORTCUTS</text>
+  <g font-size="11" fill="#c9d1d9">
+    <line x1="908" y1="572" x2="942" y2="572" stroke="#f59e0b" stroke-width="2.5" marker-end="url(#arrowAmber)"/>
+    <text x="952" y="576">Main Vertical Ascent (S → N)</text>
+
+    <line x1="908" y1="598" x2="942" y2="598" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrowCyan)"/>
+    <text x="952" y="602">Loop-Back Shortcuts:</text>
+    <text x="952" y="617" fill="#8b949e" font-size="10">• Citadel Pulley Lift → Village</text>
+    <text x="952" y="631" fill="#8b949e" font-size="10">• Outer Gate River Culvert</text>
+    <text x="952" y="645" fill="#8b949e" font-size="10">• Canyon Pinch Cliff Winch</text>
+  </g>
+
+  <line x1="908" y1="666" x2="1176" y2="666" stroke="#30363d"/>
+  <text x="908" y="690" fill="#f0f6fc" font-size="14" font-weight="700">GAEA 2.0 → UE5.8 SPEC</text>
+  <g font-size="10.5" fill="#9ca3af" font-family="Consolas, monospace">
+    <text x="908" y="712">Tool      : Gaea 2.0 (Codex)</text>
+    <text x="908" y="730">Heightmap : 2017×2017 16-bit PNG</text>
+    <text x="908" y="748">Spacing   : 1.0 m/px (2×2 km)</text>
+    <text x="908" y="766">Z Range   : 0 m – 1,100 m</text>
+    <text x="908" y="784">UE ZScale : 214.84375</text>
+    <text x="908" y="802">Vista     : 8×8 km Nanite Skirt</text>
+    <text x="908" y="820">Partition : 128m cell / 256m load</text>
+    <text x="908" y="838">Water     : Sunken Mirror Z=45m</text>
+  </g>
+
+  <!-- Footer -->
+  <text x="60" y="906" fill="#6e7681" font-size="11">Cinder Wardens (ZSurvivalGame) · Phase 1 World Design Package · See WORLD_DESIGN_DOC.md for exact Gaea mask contracts &amp; sightlines</text>
+</svg>
