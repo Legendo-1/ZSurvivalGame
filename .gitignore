@@ -16,4 +16,10 @@ Build/
 *.sdf
 
 # Mac / Linux
-.DS_Store__pycache__/
+.DS_Store
+
+# Python cache
+__pycache__/
+
+# Editor tool state
+.Aura/
