@@ -18,7 +18,7 @@ Checked against the files in the project, not just the handoff. The map and mate
 
 | Gate | Status | What exists / what's missing |
 |---|---|---|
-| 0 Setup | Mostly done | World Partition map `Content/Maps/Biome1_HighlandCitadel/L_HC_Phase3A_Test`, Water plugin on. Missing: PCG plugin, physical surface types, commit |
+| 0 Setup | Done | World Partition map `Content/Maps/Biome1_HighlandCitadel/L_HC_Phase3A_Test`, Water and PCG plugins on, surface types Rock, Mud, Grass, Cobble and Water with borrowed footstep sounds (see AUDIO.md). Committed and tagged `biome1-gate0` |
 | 1 Brief and concept | Done | WORLD_DESIGN_DOC.md, biome map, 10 concept images. Its numbers count as a draft until Gate 2 |
 | 2 Playable greybox | **In progress, blocked** | Terrain imported and pads checked. Walk test failed at (1048, 1199) and (921, 1339). 4 of 5 sightlines fail. No paths or greybox buildings yet |
 | 3 Natural terrain | Not started | Heightmap and 12 masks made with Python. They work as constraints, but the look must be redone |
