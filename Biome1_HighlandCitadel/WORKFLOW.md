@@ -32,9 +32,9 @@ Checked against the files in the project, not just the handoff. The map and mate
 
 ### Gate 0 — finish setup
 - [x] Enable the **PCG** plugin in `ZSurvivalGame.uproject`.
-- [ ] Add the missing physical surface types. The design uses Rock, Mud, Grass, Cobble and Water. The project only has Concrete, Dirt, Glass, Gravel, Leaves, Metal, Sand, Slush, Snow and Wood. Decide the mapping and update AUDIO.md footsteps to match. These are shared by all biomes.
+- [x] Add the missing physical surface types. The design uses Rock, Mud, Grass, Cobble and Water. The project only has Concrete, Dirt, Glass, Gravel, Leaves, Metal, Sand, Slush, Snow and Wood. Decide the mapping and update AUDIO.md footsteps to match. These are shared by all biomes.
 - [x] Add `__pycache__/` to `.gitignore`.
-- [ ] `PHASE_3B_VIEWS.jpg` is referenced in the handoff but isn't in the folder. Regenerate it or remove the link.
+- [x] `PHASE_3B_VIEWS.jpg` is referenced in the handoff but isn't in the folder. Regenerate it or remove the link. (Link removed: Gate 2 makes new views.)
 - [x] Commit the map, `Content/__ExternalActors__/Maps/Biome1_HighlandCitadel`, `Content/Maps/Biome1_HighlandCitadel`, `Biome1_HighlandCitadel/`, `SourceArt/Biome1_HighlandCitadel/`, `ENVIRONMENT_WORKFLOW.md` and the Water/MCP changes in `.uproject` and `DefaultEngine.ini`.
 
 ### Gate 2 — make the route walkable

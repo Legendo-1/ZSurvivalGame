@@ -59,7 +59,7 @@ The reopened Landscape's 4,068,289 height codes matched the Phase 3A dump byte f
 | Canyon Pinch switchback (930, 1340) | The upper drop, ledge and plunge pool are visible, as are parts of all three village benches and the south face of Crown Spire. The upstream lip and Crown pad center are hidden. The bare terrain supports the intended down-valley view. |
 | Crown upper terrace (1060, 1580) | The near rim obscures the sampled valley benches, gate, grove, ribs and lake from standing height. The specified 270° overlook fails at this coordinate. |
 
-The [camera and water review sheet](PHASE_3B_VIEWS.jpg) shows one heading at each of the five standing positions and three overhead water views. The captures use temporary review lights. Fog, spray, vegetation and rooftops belong to later milestones. The terrain occlusions above are already present at the structure-free checkpoint. The heightfield, pad footprints and specified camera coordinates were retained for review.
+A camera and water review sheet (one heading at each of the five standing positions and three overhead water views) was captured for this checkpoint but not kept. Gate 2 re-runs the five sightlines with the greybox in place and makes new views. The captures use temporary review lights. Fog, spray, vegetation and rooftops belong to later milestones. The terrain occlusions above are already present at the structure-free checkpoint. The heightfield, pad footprints and specified camera coordinates were retained for review.
 
 ## Import settings and later placement decisions
 

@@ -2,7 +2,7 @@
 
 How to give the game its sounds, particles and character animations: shots, reloads, deaths, taking out a weapon, crafting, footsteps and the rest, so they work for every player.
 
-**Last updated:** 2026-10-29 (the melee impact cue notify with its camera shake)
+**Last updated:** 2026-12-05 (surfaces Rock, Mud, Grass, Cobble and Water, with borrowed sounds)
 
 ## Who does what
 
@@ -98,8 +98,8 @@ Walk, jog or sprint comes from the speed. The player's speeds are in its Class D
 
 | Piece | Where | What it's for |
 |---|---|---|
-| **Surfaces** | Project Settings → Physics → **Physical Surface** | The names: Concrete, Dirt, Glass, Gravel, Leaves, Metal, Sand, Slush, Snow, Wood |
-| **Physical Materials** | `Content/Physics`: `PM_Concrete` ... `PM_Wood` | Tell a floor which surface it is |
+| **Surfaces** | Project Settings → Physics → **Physical Surface** | The names: Concrete, Dirt, Glass, Gravel, Leaves, Metal, Sand, Slush, Snow, Wood, then Rock, Mud, Grass, Cobble, Water (always add new ones at the end, see below) |
+| **Physical Materials** | `Content/Physics`: `PM_Concrete` ... `PM_Wood`, `PM_Rock`, `PM_Mud`, `PM_Grass`, `PM_Cobble`, `PM_Water` | Tell a floor which surface it is |
 | **DA_Footsteps** | `Content/Audio/Footsteps` | Which sounds play on each surface: Walk, Jog and Sprint (each with Steps, Start and Stop), Jump, Land |
 | **ATT_Footsteps**, **SCON_Footsteps** | `Content/Audio/Footsteps` | How far footsteps are heard (full volume within 2 m, gone at 25 m); at most 12 at once, e.g. in a crowd of zombies |
 | **Footsteps** component | On every character, players and enemies | Plays them. Its **Footstep Data** says which sounds; empty = Project Settings → Game → Footsteps → **Default Footstep Data** |
@@ -121,12 +121,28 @@ Open `DA_Footsteps` → **Surfaces** → e.g. **Concrete** → **Jog** → **Ste
 - **Playback:** Volume; Volume Variation and Pitch Variation make each step a little different; Attenuation and Concurrency are the assets above.
 - **Landing:** landings slower than **Min Land Speed** make no sound (e.g. stepping off a curb); **Full Land Speed** and faster is full volume.
 
-### A new surface (e.g. Grass)
+### Borrowed sounds (until Gate 5)
 
-1. Project Settings → Physics → **Physical Surface**: type `Grass` in the first empty line.
-2. Content Browser → `Content/Physics` → right-click → **Physics → Physical Material** → name it `PM_Grass` → open it → **Surface Type**: Grass → Save.
-3. `DA_Footsteps` → **Surfaces → +** → pick **Grass** in the new line → fill in its sounds.
-4. Put `PM_Grass` on the grass floors (above).
+The sound pack has no Rock, Mud, Grass, Cobble or Water sounds, so for now those surfaces in `DA_Footsteps` play copies of another surface's lists:
+
+| Surface | Plays the sounds of |
+|---|---|
+| Rock | Concrete |
+| Mud | Slush |
+| Grass | Dirt |
+| Cobble | Concrete |
+| Water | Slush |
+
+Replace them in `DA_Footsteps` when real sounds are bought (Biome 1, Gate 5). Volume and pitch variation are the same for every surface (they're set once, under **Playback**).
+
+**Water:** water from the Water plugin usually doesn't block the footstep trace, so in shallow water you hear the bed under it, not `PM_Water`. Splashing in shallow water is a separate job (Biome 1, Gate 4 or 5).
+
+### A new surface (e.g. Ice)
+
+1. Project Settings → Physics → **Physical Surface**: type `Ice` in the first empty line. Always the first empty line: never rename or reorder the ones above it, or `DA_Footsteps` and the floors that use them get the wrong sounds.
+2. Content Browser → `Content/Physics` → right-click → **Physics → Physical Material** → name it `PM_Ice` → open it → **Surface Type**: Ice → Save.
+3. `DA_Footsteps` → **Surfaces → +** → pick **Ice** in the new line → fill in its sounds.
+4. Put `PM_Ice` on the icy floors (above).
 
 ### Footstep notifies in animations
 
