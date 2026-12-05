@@ -16,4 +16,4 @@ Build/
 *.sdf
 
 # Mac / Linux
-.DS_Store
+.DS_Store__pycache__/

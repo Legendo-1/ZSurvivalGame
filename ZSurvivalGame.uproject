@@ -1,6 +1,6 @@
 {
 	"FileVersion": 3,
-	"EngineAssociation": "5.8",
+	"EngineAssociation": "{67FB92A9-4100-350F-8B39-FE9057E6D0E4}",
 	"Category": "",
 	"Description": "",
 	"Modules": [
@@ -44,6 +44,10 @@
 		},
 		{
 			"Name": "MCPClientToolset",
+			"Enabled": true
+		},
+		{
+			"Name": "Water",
 			"Enabled": true
 		}
 	]

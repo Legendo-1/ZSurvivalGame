@@ -59,9 +59,9 @@
 - [x] Complete full 10-image visual reference suite in [`ConceptArt/`](ConceptArt/).
 
 ### Phase 2 — Gaea 2.0 Terrain & Mask Generation *(Owner: Codex)*
-- [ ] Build the Gaea 2.0 node graph per Section 2 & 3 of [`WORLD_DESIGN_DOC.md`](WORLD_DESIGN_DOC.md).
-- [ ] Carve all 5 reserved build pads (`Crown Spire`, `Canyon Pinch`, `Moraine Amphitheater`, `Valley Mouth`, `Lakehead Bluff`) via height/flatten masks.
-- [ ] Export `2017 × 2017` 16-bit heightmap, 8-bit erosion/biome/pad masks, and `8 km` vista skirt mesh into `SourceArt/Biome1_HighlandCitadel/Terrain/`.
+- [x] Build the terrain graph in Python/NumPy using the user-approved code-based route. See [the Phase 2 handoff](PHASE_2_HANDOFF.md) for decisions, verification and the next milestone.
+- [x] Carve all 5 reserved build pads and verify every buildable vertex.
+- [x] Export the 16-bit heightmap, erosion/biome/pad masks, 8 km vista skirt and horizon cards to `SourceArt/Biome1_HighlandCitadel/Terrain/`.
 
 ### Phase 3 — UE5.8 World Partition Landscape, Water & PCG *(Owner: Codex)*
 - [ ] Import heightmap into World Partition level `Content/Maps/Biome1_HighlandCitadel` (`128 m` cells, `256 m` loading range).
