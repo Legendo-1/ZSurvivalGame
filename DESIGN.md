@@ -23,6 +23,7 @@ To maintain rapid iteration speed and clean performance without procedural gener
 
 * **The Hub (Safehouse):** A single static level (e.g., a high-rise, subway depot, or police precinct) where players craft gear, cook food, process raw materials and upgrade their weapons. It's a safe place between expeditions, not a base to defend.  
 * **Hand-Crafted Zones:** Linear-to-branching static maps focusing heavily on loop-back shortcuts (e.g., kicking down a ladder, unlocking a one-way security door) for world connectivity without massive open-world terrain overhead.
+* **Biomes are separate maps:** each biome (zone) is its own World Partition map, reached through the hub or fast travel. Biomes don't border each other. Decided 2026-12-05. See ENVIRONMENT_WORKFLOW.md.
 * **Not in the game:** base building and base defense (sieges, barricades, noise/heat, turrets). Decided 2026-10-28.  
 
 ## **2\. Core Mechanics Breakdown**
