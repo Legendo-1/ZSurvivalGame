@@ -1,164 +1,93 @@
-# Highland Citadel — Revised Workflow (v2)
+# Biome 1 — The Highland Citadel: status and next steps
 
-> Replaces the workflow split in [PLAN.md](PLAN.md) and the original ChatGPT environment workflow from Phase 3B onward. The design itself ([WORLD_DESIGN_DOC.md](WORLD_DESIGN_DOC.md)) and the finished terrain and water work stay.
-> Written 5 December 2026, at the Phase 3B checkpoint ([PHASE_2_HANDOFF.md](PHASE_2_HANDOFF.md)).
+> Biome 1 follows the shared [ENVIRONMENT_WORKFLOW.md](../ENVIRONMENT_WORKFLOW.md), which is used for every biome. This file only covers where Biome 1 stands and what Biome 1 needs.
+> Updated 5 December 2026, at the Phase 3B checkpoint ([PHASE_2_HANDOFF.md](PHASE_2_HANDOFF.md)). The old phase names in [PLAN.md](PLAN.md) map to the gates below.
 
-## Why change the workflow
+## What Biome 1 taught us
 
-Phases 1–3B delivered a lot: a clear design, concept art, a reproducible terrain pipeline, a World Partition map, water and a ground material. Three problems in how the work is done are showing up now:
+These lessons are built into the shared workflow:
 
-1. **The numbers came before the play.** Pad heights and positions were locked in a document before any terrain existed. The straight line from the upper Moraine bench (235 m) to Canyon Pinch (420 m) is 217 m long and climbs 185 m, an average of 40°. From Canyon Pinch to Crown Spire (780 m) it is 301 m and climbs 360 m, 50° on average. No terrain can be walked at those angles. The two ascent stalls in Phase 3B are not a terrain bug. They are built into the design, and only paths, stairs, switchbacks and the lift can solve them.
-2. **Verification measures the wrong things.** The checks prove sub-millimetre seams and byte-for-byte height codes, but the things that make the level work (can you walk it, can you see the Citadel, does it look like the concept art) were only tested late, and they failed.
-3. **The terrain looks procedural, not natural.** The shaded relief shows box-shaped pads with hard vertical steps, river channels that look like extruded tubes, basalt ribs as straight parallel lines and visible horizontal/vertical banding. The concept map ([00_Biome1_World_Map.jpg](ConceptArt/00_Biome1_World_Map.jpg)) is organic. The plan named Gaea 2.0 for this, but the code-only route was used instead.
+1. **The numbers came before the play.** Pad heights were locked in the design doc before any terrain existed. From the upper Moraine bench (235 m) to Canyon Pinch (420 m) it is 217 m in a straight line and 185 m up, 40° on average. From Canyon Pinch to Crown Spire (780 m) it is 301 m and 360 m up, 50° on average. No terrain can be walked at those angles. The ascent stalls in Phase 3B come from the design, not from a bug, and only paths, switchbacks, stairs and the lift can solve them.
+2. **Verification measured the wrong things.** Sub-millimetre seams and byte-exact heights were proved, but walking the route and the sightlines were tested late, and they failed.
+3. **The terrain looks procedural.** The shaded relief shows box-shaped pads with vertical cuts, tube-like river channels, straight parallel basalt ribs and horizontal/vertical banding. The concept map is organic. The plan named Gaea, but a Python-only route was used.
+4. **The order got mixed up.** Terrain import and water were finished before the route was greyboxed. They stay, but they get re-checked after Gates 2 and 3.
 
-## What changes from the original ChatGPT workflow
-
-The original workflow (ChatGPT as lead, Claude for PCG and optimization, Gemini as art director, nine phases over four weeks) got a lot right. It stays in this version:
-
-- Gemini as art director and visual reviewer, with screenshots sent for critique.
-- Water before vegetation, so nothing grows underwater.
-- A self-texturing landscape auto-material that can still be painted by hand.
-- Fab/Megascans assets instead of thousands of AI-generated meshes, chosen for licence, wind support, variations and Nanite.
-- PCG with exclusion zones in place before the buildings.
-- Profiling with real numbers from Unreal Insights, and the results handed to the AI instead of letting it guess.
-- Start small and reach production quality before expanding.
-
-What changes, and why:
-
-| Original | Change | Why |
-|---|---|---|
-| ChatGPT (chat) is the lead and implements terrain, the Unreal setup, materials, water and lighting. Claude does PCG and optimization. | **One implementer** that works directly in the project. The others review or make images. | Regular ChatGPT can't touch the project, so you end up copying by hand. Two agents editing the same map and the same materials will overwrite each other. Claude Code is already connected to the editor through the UE 5.8 MCP plugin. |
-| Gemini decides the biomes, landmarks and reserved areas before Unreal is opened. | Gemini makes images and reviews. **Playability decides the numbers.** | That's how the pads ended up at heights that can't be walked between. |
-| "A playable but bare landscape you can walk around" is a single line in phase 3. | **A route you can actually walk** is its own gate (Gate 1), with sightlines and timing. | That's where the project is stuck now. |
-| Optimization comes last (phase 9). | **Measure at every gate** on the RTX 2070 laptop. | Problems found late cost much more to fix. |
-| One 1 km² test area, then expand. | **Finish the main route first** (corridor), then expand. | The 2 km map already exists. The corridor gives the same "small first" without throwing work away. |
-| Four-week plan. | **Gates with done criteria** and no dates. | Weeks 1–2 of the plan are already done in a different order. Done criteria matter more than dates. |
-| No source control or handoff discipline. | Commit per gate, one source of truth, a fixed session routine. | Three agents writing docs at once is already causing contradictions (see rule 4 below). |
-
-## Status on 5 December 2026, against the original ChatGPT checklist
+## Status by gate
 
 Checked against the files in the project, not just the handoff. The map and materials were made by Codex between 01:38 and 16:12 on 5 December.
 
-| Original checklist item | Status | What exists / what's missing |
+| Gate | Status | What exists / what's missing |
 |---|---|---|
-| Design world and biomes | Done | WORLD_DESIGN_DOC.md, biome map, 10 concept images |
-| Generate terrain and masks | Done, but must be redone for the look | 16-bit heightmap and 12 masks in `SourceArt/Biome1_HighlandCitadel/Terrain/`, made with Python instead of Gaea. Looks artificial → Gate 2 |
-| Set up Unreal Engine project | Partly | World Partition map `Content/Maps/Biome1_HighlandCitadel/L_HC_Phase3A_Test`, Water plugin on. Missing: PCG plugin, physical surface types → Gate 0 |
-| Import landscape | Done | 2 km landscape + 8 km vista skirt, pads checked |
-| Add rivers and lakes | Done, mostly | 2 lakes and 6 river reaches, `M_HC_SurfaceWater`. Weeping Chasm sheet needs a final check; waterfall mist not started → Gate 3 |
-| Build landscape auto material | Started | `Ground/M_HC_Ground` blends biome, slope, snow, moisture and wetness masks. Missing: real textures from the asset list, paint override, physical materials → Gate 3 |
-| Select tree and vegetation packs | Not started | → Gate 3a |
-| Import rocks and ground assets | Not started | → Gate 3b |
-| Create basic vegetation materials | Not started | → Gate 3b |
-| Forest, grass, rock and bush PCG | Not started | Only the build-pad mask exists → Gate 3b |
-| Add biome rules and exclusion zones | Not started | Biome masks exist and are ready for PCG → Gate 3b |
-| Lighting and atmosphere | Not started | Only temporary review lights → Gate 3b |
-| Polish terrain transitions | Not started | → Gate 2 |
-| Review screenshots with Gemini | Not started | → Gates 2 and 3c |
-| Profile and optimize | Not started | → every gate, starting with Gate 1 |
-| Test the playable environment | Tested, failed | Can't walk to Canyon Pinch or Crown Spire, 4 of 5 sightlines fail → Gate 1 |
+| 0 Setup | Mostly done | World Partition map `Content/Maps/Biome1_HighlandCitadel/L_HC_Phase3A_Test`, Water plugin on. Missing: PCG plugin, physical surface types, commit |
+| 1 Brief and concept | Done | WORLD_DESIGN_DOC.md, biome map, 10 concept images. Its numbers count as a draft until Gate 2 |
+| 2 Playable greybox | **In progress, blocked** | Terrain imported and pads checked. Walk test failed at (1048, 1199) and (921, 1339). 4 of 5 sightlines fail. No paths or greybox buildings yet |
+| 3 Natural terrain | Not started | Heightmap and 12 masks made with Python. They work as constraints, but the look must be redone |
+| 4 Water | Done early | 2 lakes, 6 river reaches, `M_HC_SurfaceWater`. Weeping Chasm sheet needs a final check. Re-check after Gate 3 |
+| 5 Assets and materials | Started | `Ground/M_HC_Ground` blends biome, slope, snow, moisture and wetness. Should become the shared master material with a Biome 1 instance. No real textures, paint override or physical materials yet. No asset list |
+| 6 Dress the critical path | Not started | Only temporary review lights |
+| 7 Architecture and gameplay | Not started | Blender kits `house_kit.py` and `gothic_kit.py` exist from the city district |
+| 8 Expand | Not started | — |
 
-## Core rules for the rest of Biome 1
+## Biome 1 checklists
 
-1. **Play first, polish later.** Nothing gets dressed until Kevin has walked it himself at normal speed.
-2. **Each gate has a human check.** An AI report saying "verified" is not enough. Each gate ends with Kevin playing it and comparing screenshots side by side with the concept art.
-3. **Reasonable tolerances.** 1 cm is enough for heights and seams. Don't spend time proving anything finer.
-4. **One source of truth.** When a decision changes a number, update WORLD_DESIGN_DOC.md in the same session. The handoff file says what happened, not what the design is. (Example: the river crossing at the gate moved to (990, 740) and past the village to (1110, 1020), but the design doc still says the river runs under the gate at (940, 740).)
-5. **One implementer at a time.** Only one agent edits the repo and the editor. The others review or make images.
-6. **Measure, don't guess.** Performance questions are answered with `stat unit`, Unreal Insights and GPU profiling, and those numbers go to the AI.
-
-## Roles and models
-
-| Who | Model | Does | Does not |
-|---|---|---|---|
-| **Kevin** | — | Decisions, taste, playtests at each gate, Git commits | Accept "verified" without playing it |
-| **Implementer: Claude Code** | Opus 5.5 for planning, PCG design, hard bugs and optimization. Sonnet 5.5 for routine edits and scripts. | C++, Unreal Python, landscape, water, materials, PCG, lighting and editor work through the UE 5.8 MCP plugin, Blender scripts, keeping docs current | Change the design without asking |
-| **Reviewer: ChatGPT / Codex** | The strongest model in your ChatGPT picker (6.2 High) for reviews | Read the plan or diff before a big step and look for mistakes, missing cases and simpler options. Second opinion on material graphs and water setups. | Edit files at the same time as the implementer |
-| **Art director: Gemini / Antigravity** | The highest-reasoning Gemini model you have for reviews. A lighter one for simple asset searches. | Concept art and paint-overs of in-engine screenshots. Asset shopping list from the concept art. Screenshot reviews of colour, light, density and realism at each gate. | Write coordinates or specs that the implementer must follow blindly |
-
-If you would rather keep Codex as the implementer, swap the implementer and reviewer rows. What matters is that only one of them writes.
-
-## Gate 0 — Housekeeping (one evening)
-
-- [ ] Commit the test map, `Content/__ExternalActors__` and `__ExternalObjects__` for it, and the Phase 2 source art. Per the handoff they exist only on this PC.
-- [ ] Enable the **PCG** plugin in `ZSurvivalGame.uproject`. It is not on the list yet, and Phase 3C needs it.
-- [ ] Add the missing physical surface types. The design uses Rock, Mud, Grass, Cobble and Water. The project only has Concrete, Dirt, Glass, Gravel, Leaves, Metal, Sand, Slush, Snow and Wood. Decide the mapping and update AUDIO.md footsteps to match.
-- [ ] Add `__pycache__/` to `.gitignore`.
+### Gate 0 — finish setup
+- [x] Enable the **PCG** plugin in `ZSurvivalGame.uproject`.
+- [ ] Add the missing physical surface types. The design uses Rock, Mud, Grass, Cobble and Water. The project only has Concrete, Dirt, Glass, Gravel, Leaves, Metal, Sand, Slush, Snow and Wood. Decide the mapping and update AUDIO.md footsteps to match. These are shared by all biomes.
+- [x] Add `__pycache__/` to `.gitignore`.
 - [ ] `PHASE_3B_VIEWS.jpg` is referenced in the handoff but isn't in the folder. Regenerate it or remove the link.
+- [x] Commit the map, `Content/__ExternalActors__/Maps/Biome1_HighlandCitadel`, `Content/Maps/Biome1_HighlandCitadel`, `Biome1_HighlandCitadel/`, `SourceArt/Biome1_HighlandCitadel/`, `ENVIRONMENT_WORKFLOW.md` and the Water/MCP changes in `.uproject` and `DefaultEngine.ini`.
 
-## Gate 1 — Playable route greybox (replaces the Phase 3B sign-off)
+### Gate 2 — make the route walkable
+- [ ] **Moraine upper bench → Canyon Pinch:** 185 m up, so about 400 m of path at 25° (320 m at 30°). Switchbacks along the cliff beside the Weeping Chasm, as in concept 04.
+- [ ] **Canyon Pinch → Crown Spire:** 360 m up, so about 770 m of path at 25° (620 m at 30°). Switchbacks, stairs, a bridge or tunnels. The pulley lift is a shortcut on top of this, not the route itself.
+- [ ] **Cloven Tooth summit:** a blocking volume, or a small standable top if players should reach it.
+- [ ] **Greybox buildings** at real heights: gate towers, village blocks on the three terraces, watchtower, Citadel and its terrace.
+- [ ] **Arrival and travel points.** Mark where players arrive from the hub (the Outer Highlands Trail at (1450, 700) is the current test start) and the fast-travel points: the Bonfire Outpost on Terrace 2 and the Citadel. Walk from each one.
+- [ ] **Edges.** Biome 1 is its own map, reached through the hub or fast travel. Check that every edge of the 2 km area ends in a natural barrier. In WORLD_DESIGN_DOC.md, the "border to Biome 2" (§6) and the "road east to future biomes" (§4) become a visual road that ends at a barrier or a travel point.
+- [ ] **Re-run the five sightlines** from WORLD_DESIGN_DOC.md §5 with the greybox in place. For each one that fails: move the camera point, lower a rim, or rewrite that line. Write down the choice.
+- [ ] **Time the walk** from the Outer Highlands Trail to the Crown terrace.
+- [ ] **Performance baseline:** `stat unit` on the RTX 2070 laptop at three points.
+- [ ] **Lock** the final numbers in WORLD_DESIGN_DOC.md. Also fix the river crossings there: the handoff moved them to (990, 740) at the gate and (1110, 1020) at the village, but the design doc still says (940, 740).
 
-Goal: walk from the Outer Highlands Trail to the Crown Spire terrace without cheats.
+### Gate 3 — natural terrain
+- [ ] Choose between Gaea 2.0 with the existing `GaeaInputs/PadElevation.png` and `PadBlend.png`, sculpting and erosion in UE over the import, or a better Python pipeline. Use the Python route for constraints (pads, paths, channels) either way.
+- [ ] Pads with natural benches or retaining walls instead of vertical cuts; channels with varied width, undercut banks and gravel bars; basalt ribs as an irregular spine; remove the banding.
+- [ ] Re-run `verify_terrain.py`, the Gate 2 walk, the sightlines and the water beds.
 
-1. **Lay out the climbs as paths, not slopes.** At a comfortable 25° grade, the Moraine → Canyon Pinch climb needs about 400 m of path. Canyon Pinch → Crown Spire needs about 770 m (about 620 m at 30°). Draw them as Landscape splines or greybox ramps and stairs that follow the cliff, as the concept art shows. The lift and the kick-down ladder are shortcuts *on top of* this route, not instead of it.
-2. **Fix the summit footing.** The Cloven Tooth peak is a landmark, not a destination. Block it with a blocking volume, or flatten a small standable top if players should reach it.
-3. **Greybox the buildings at their real heights.** Simple boxes for the gate towers, village blocks, watchtower and Citadel. Sightlines from the bare ground at 1.7 m eye height do not represent the game: the Crown terrace will be a raised structure, and the village will have rooftops.
-4. **Re-run the five Section 5 sightlines with the greybox in place.** Where a view still fails, choose for each one: move the camera point, lower a rim, or rewrite that line of the design doc. Write down the choice.
-5. **Time the walk.** The design says 25–30 minutes across the map. Note the real time for the critical path.
-6. **First performance baseline.** `stat unit` on the RTX 2070 laptop at three points along the route, written into the handoff.
+## Open question for Kevin: where does the hub live?
 
-**Done when:** Kevin walks the whole route in PIE at normal speed and every sightline passes, or its design-doc line has been changed on purpose.
+Biomes are reached through the hub or fast travel. Two documents disagree on what the hub is:
+- [DESIGN.md](../DESIGN.md) says the hub is **its own small static level**.
+- [WORLD_DESIGN_DOC.md](WORLD_DESIGN_DOC.md) makes the **Throne Room inside the Citadel at the top of Biome 1** the game's main hub.
 
-## Gate 2 — Make the terrain look natural
+Options:
+1. **The Throne Room is its own small map.** The Citadel door in Biome 1 leads into it with a short load. It looks like part of the Citadel, but loads fast, and players don't load 2 km of mountain every time they go to the hub. *Recommended.*
+2. **The Throne Room is part of the Biome 1 map.** Seamless, but every hub visit loads Biome 1, and the hub's performance depends on the mountain's.
+3. **A separate hub somewhere else,** and the Throne Room is only Biome 1's goal.
 
-Goal: the bare terrain from the air should look like the concept map, not like a diagram.
+Also decide how players reach the hub before they have climbed to the Citadel the first time.
 
-- Feed the constraint masks you already have (`GaeaInputs/PadElevation.png` and `PadBlend.png`) into **Gaea 2.0** as originally planned, or sculpt over the import with the Landscape erosion and smooth tools in UE. Use the NumPy pipeline for the constraints (pads, channels, coordinates), not for the look.
-- Pads: keep the flat cores, but make the edges look like natural benches, moraine shelves or future retaining walls, not vertical cuts.
-- Channels: vary width and depth, add undercut banks and gravel bars.
-- Basalt ribs: break the straight lines into an irregular spine. Hero meshes will do most of this later.
-- Find and remove the horizontal/vertical banding in the relief.
-- Afterwards re-run `verify_terrain.py` **and the Gate 1 walk and sightlines**. Terrain changes can break the route.
-- **Gemini review:** send the shaded relief and an overhead shot together with the concept map, and ask what reads as artificial.
+Decide before Gate 7 (architecture). It doesn't block Gate 2.
 
-**Done when:** the shaded relief and an overhead in-engine shot, side by side with `00_Biome1_World_Map.jpg`, read as the same place.
+## Next steps: what to prompt, and to which AI
 
-## Gate 3 — Dress the critical path only
+Do these in order. Each step waits for the one before.
 
-Goal: one corridor at final quality before the whole map is touched. The corridor is about 150 m on each side of the route Outer Gate → Village → Canyon Pinch → Crown Spire.
+**1. Claude Code — Sonnet 5.5: Gate 0**
+> Read ENVIRONMENT_WORKFLOW.md and Biome1_HighlandCitadel/WORKFLOW.md. Do the Gate 0 checklist for Biome 1: enable the PCG plugin, add `__pycache__/` to .gitignore, and propose a mapping for the missing physical surface types (Rock, Mud, Grass, Cobble, Water) and the AUDIO.md footsteps, but wait for my yes before changing them. Then show me git status and the commit you'd make for the Highland Citadel work. Don't commit until I say so. Tick the boxes when done.
 
-**3a. Asset list (Gemini, before anything is placed).** Give Gemini the concept images 01, 03, 04, 05, 06 and 09 and the sub-biome table in WORLD_DESIGN_DOC.md §4. Ask for a shopping list from Fab/Megascans: Scots pine, Norway spruce, silver birch, dead white pine, bracken, heather, moor grass, mossy boulders, basalt cliffs and columns, deadfall. Requirements: licence allows a commercial game, several variations per species, wind support, Nanite or good LODs, one consistent visual style. Kevin approves the list before anything is downloaded.
+**2. Claude Code — Opus 5.5: Gate 2 plan**
+> Read ENVIRONMENT_WORKFLOW.md, Biome1_HighlandCitadel/WORKFLOW.md, WORLD_DESIGN_DOC.md and PHASE_2_HANDOFF.md, and look at concept images 01, 04 and 05. Plan Gate 2 for Biome 1: the switchback routes from the upper Moraine bench to Canyon Pinch and from Canyon Pinch to Crown Spire (grade 25–30°), the summit fix, and greybox boxes for the buildings at real heights. Keep all five pad cores, the three Moraine terraces and the water beds. Give me the plan as a short list with coordinates and path lengths, plus anything you'd change in the design. Don't build anything yet.
 
-**3b. Build (implementer).**
-1. Finish the auto-material: slope, height, wetness and snow from the masks, editable parameters, and a paint layer for manual overrides. Decide Landscape Grass Output vs. PCG for short grass.
-2. Cliff and boulder kit (Nanite) on slopes over 45°.
-3. PCG graphs in three passes (trees, debris, ground cover) with pad exclusion, *only inside the corridor volume*. Keep it partitioned, so one area can be regenerated without rebuilding the whole world.
-4. Physical materials on the landscape layers, and a check that footsteps sound right.
-5. Lighting and three-layer fog.
-6. Waterfall mist with Niagara, and the continuous Weeping Chasm sheet.
+**3. ChatGPT — 6.2 High: review the plan**
+Paste the plan from step 2 with the "review a plan" prompt in ENVIRONMENT_WORKFLOW.md. Bring the answer back to Claude Code.
 
-Use Nanite Foliage and the Procedural Vegetation Editor only in a separate test map until they are proven. They are experimental. The fallback is ordinary Nanite meshes from Fab.
+**4. Claude Code — Opus 5.5: build the greybox**
+> Here is the review: [paste]. Update the plan where you agree, and tell me where you don't. Then build the Gate 2 greybox in L_HC_Phase3A_Test, re-run the five sightlines, and update the handoff. Stop before Gate 3.
 
-**3c. Review and measure.**
-- Gemini reviews ground-level screenshots against the concept art: colour, light, vegetation density, realism.
-- Profile on the RTX 2070 laptop with Unreal Insights. Give the numbers to Claude, and let it propose cull distances, HLOD, shadow and PCG grid settings from them.
+**5. You:** walk the whole route in PIE at normal speed, take screenshots from the five sightline points and time the walk.
 
-**Done when:** the corridor matches concept images 01, 03, 04 and 05 in screenshots, and runs at target FPS on the **RTX 2070 laptop** (the weakest target), measured with `stat unit`. Write down the numbers in the handoff.
+**6. Gemini — strongest model: review**
+Use the "screenshot review" prompt in ENVIRONMENT_WORKFLOW.md with concept images 01, 03, 04 and 05 and your screenshots. Here the main question is silhouettes and framing, not textures.
 
-## Gate 4 — Architecture and gameplay on the corridor (Phase 4, first part)
-
-Outer Gate, village, Bonfire Outpost, Canyon Pinch watchtower and Crown Spire with the Throne Room. Then shortcuts, enemies and one boss. With this done, the critical path is a playable vertical slice of Cinder Wardens.
-
-## Gate 5 — Expand
-
-Only now: dress the rest of the six sub-biomes, landmarks off the path (Bleached Grove, Basalt Ribs, Sunken Mirror stack), gathering nodes and hidden areas. Each sub-biome goes through the same steps: walk → look → dress → review → measure.
-
-## Session routine for the implementer
-
-At the start of each session:
-1. Read this file, then the latest handoff, then `git status`.
-2. Say which gate and which checkbox you are working on.
-
-Before a big step (new PCG system, material rewrite, terrain change):
-1. Write the plan in a few lines.
-2. Kevin pastes it to the reviewer (ChatGPT) and brings the answer back.
-
-At the end of each session:
-1. Update the handoff: what changed, what was checked, what is blocked. Keep the "Paste into a fresh chat" block.
-2. Update WORLD_DESIGN_DOC.md if any design number changed.
-3. Tick the boxes in this file.
-4. List the files Kevin should commit.
-
-## Paste into a fresh chat
-
-> Resume Highland Citadel. Read Biome1_HighlandCitadel/WORKFLOW.md, then PHASE_2_HANDOFF.md, and check Git status. We are at Gate 0/1. Start with the first unchecked item. Before changing terrain or map files, tell me the plan and wait for my yes. Keep all five pad cores, the three Moraine terraces and the verified water beds unless I approve a change.
+**7. Claude Code — Sonnet 5.5:** lock the numbers in WORLD_DESIGN_DOC.md, tick Gate 2 and update the handoff. Then Gate 3.
