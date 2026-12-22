@@ -1,10 +1,17 @@
 # World Design Document — Biome 1: The Highland Citadel
 
-> **Version:** 1.0 (Phase 1 Design Lock — Ready for Codex Gaea 2.0 & UE5.8 Handoff)  
+> **What this file is:** the spec. What the biome *is*: coordinates, heights, landmarks, sub-biomes, sightlines, progression and the design decisions. When a decision changes a number, it is changed here in the same session. It does not track progress ([WORKFLOW.md](WORKFLOW.md) does) or record what was built ([HANDOFF.md](HANDOFF.md) does).  
+> **Version:** 1.2 (Gate 1 design by Antigravity; Gate 2 decisions added 5–6 December 2026; concept-match layout, section 2A, 6 December 2026. Numbers count as a draft until Gate 2 is closed and they are locked.)  
+> **Implementer:** Claude Code. The draft terrain, Unreal import and water were built by Codex before the gates. See [ENVIRONMENT_WORKFLOW.md](../ENVIRONMENT_WORKFLOW.md) for roles.  
 > **Game:** *Cinder Wardens* (Repository: `ZSurvivalGame`)  
 > **Engine:** Unreal Engine 5.8 (C++ / GAS / World Partition / Nanite / Lumen / PCG / Water Plugin)  
 > **Genre:** 19th-century Gothic/Victorian dark-fantasy Souls-like / *Remnant*-inspired 1–4 player co-op action-RPG  
 > **Official Biome & Citadel Name:** **The Highland Citadel**
+> **Biome 1 map (decided 21 December 2026):** `HighCitadel_Biome1`, the walkthrough map built from `ConceptArt/Walkthrough/` (scripts in `SourceArt/Biome1_HighlandCitadel/Walkthrough/`). `L_HC_Phase3A_Test` is frozen as the legacy Gate 2 reference.
+>
+> - Its terrain spans 17–902 m. The route climbs from 62 m on the loch shore to about 330 m of ground at the citadel, and the citadel buildings stand at 341–347 m.
+> - **§4 elevations are rescaled to this map:** patchy snow from about 130–160 m, heavy snow from about 240 m, treeline about 250–280 m.
+> - Other coordinates and heights in this document (the 1,100 m Z scale, the pads with Crown Spire at 780 m, the landmarks, the sightlines and the routes) still describe the legacy layout. They are rewritten for `HighCitadel_Biome1` when its route is walked and locked.
 
 ---
 
@@ -24,9 +31,9 @@ The vertical fortress progression draws on universal medieval/alpine architectur
 
 ---
 
-## 2. Scale, Coordinate System & Gaea 2.0 Export Contract (Codex Handoff)
+## 2. Scale, Coordinate System & Terrain Export Contract
 
-Codex will generate the terrain procedurally in **Gaea 2.0** (no manual sculpting of macro landforms) and import it into Unreal Engine 5.8.
+The draft terrain was generated in Python/NumPy (by Codex), not in Gaea 2.0 as first planned. Gate 3 rebuilds the look, and the tool is chosen there (see [WORKFLOW.md](WORKFLOW.md), Gate 3). Whatever makes the terrain, the specifications and export package below are the contract, and Claude Code re-stamps the pads, routes and water beds on top and re-runs the checks.
 
 ### Landscape Specifications
 | Parameter | Value | Notes |
@@ -57,7 +64,7 @@ Codex will generate the terrain procedurally in **Gaea 2.0** (no manual sculptin
 | `M_HC_BuildPads.png` | Grayscale PNG | 8-bit | White (`255`) on the 5 flattened architectural pads → drives PCG exclusion & foundation flatness |
 | `SM_HC_VistaSkirt.fbx` | Static Mesh | — | Low-cost `8 km` outer mountain horizon ring seamlessly stitched to the `2 km` border |
 
-### Recommended Gaea 2.0 Node Architecture (For Codex)
+### Recommended Gaea Node Architecture (starting point for Gate 3 if Gaea is chosen)
 1. **Macro Shaping:** Combine a northern fault-block ridge (`Mountain` / `Fold` / `Fault` biased to `V ∈ [0.72, 1.00]`, rising to `1,100 m`), a central U-shaped `Glacial` valley trough (`U ∈ [0.32, 0.65], V ∈ [0.32, 0.72]`), an eastern tilted rain-shadow plateau (`U ∈ [0.62, 1.00], V ∈ [0.28, 0.78]`, `200–350 m`), and a southern alluvial basin (`V ∈ [0.00, 0.32]`, `0–120 m`).
 2. **Pre-Erosion Build-Pad Pinning:** Mask and shape the 5 build-pad elevations (`Crown Spire 780 m`, `Canyon Pinch 420 m`, `Moraine Amphitheater 210 m` with 3 stepped terraces, `Valley Mouth 140 m`, `Lakehead Bluff 95 m`) *before* final detail passes, then protect their flat cores with soft radial masks during erosion so edges blend organically into cliffs without ruining playable slopes.
 3. **Erosion & Hydrology:** Run `Wizard` / `Erosion_2` (hydraulic + thermal talus) and `Snow` nodes; carve the headwater tarn (`680 m`), the `90 m` Weeping Chasm drop, the braided valley river, and the Sunken Mirror lake basin (`~45 m` water plane).
@@ -65,9 +72,75 @@ Codex will generate the terrain procedurally in **Gaea 2.0** (no manual sculptin
 
 ---
 
+## 2A. Concept-match layout (6 December 2026) — the concept paintings rule
+
+Kevin's rule from 6 December 2026: **the concept paintings in `ConceptArt/` are the plan for the landscape.** Where the world map, the schematic or the earlier tables disagree with a painting, the painting wins. The layout below was rebuilt so that a level camera with the painting's lens shift, standing at the place the painting is taken from, sees the same cliffs, distances, bridges and silhouettes. Where this section and sections 3, 5 and 6 disagree, this section is right; those sections keep the Gate 1–2 numbers for history.
+
+The source of truth is code, not this table: [`concept_world.py`](../SourceArt/Biome1_HighlandCitadel/Concept/concept_world.py) (the terrain as one function of `(x, y)`, every landmark as a named constant, and the eight concept cameras in `VIEWS`) and [`concept_layout.py`](../SourceArt/Biome1_HighlandCitadel/Concept/concept_layout.py) (the greybox). Coordinates are design metres as in section 2: `x` east, `y` north, `z` height.
+
+**The concept cameras.** Each painting is a level view with its horizon shifted up or down (the paintings keep verticals parallel), fitted to points matched between the painting and the world. Since 7 December 2026 `preview.py`, `compare_ue.py` and the Unreal cameras use the **walkthrough numbers** (`ConceptArt/Walkthrough/`, see section 8); the tools read the paintings from that folder. Every walkthrough picture except 00a (the map) has a camera. Two are matched only loosely. 02: from the moor its twin-horned peak would fill twice the painted height, and the moor's north valley wall stands much nearer than the painted slopes, so the camera keeps the painting's arrangement (water low on the left, ribs and valley wall on the right, a far peak ahead) without its distances. 12: read literally it puts the Citadel 500–600 m from the tower bridge, which would break 00b, so the near structure (tower, bridge, stair foot) is fitted and the Citadel reads larger than painted.
+
+| View | Painting (walkthrough) | Eye `(x, y, z)` | Looks | Horizontal FOV | Lens shift |
+|---|---|---|---|---|---|
+| 00b | Establishing overview of the valley and the Citadel | Over the village, 47 m above the T5 street `(1056, 1174, 347)` | N (yaw 97.5°) | 91.1° | +0.157 |
+| 01 | Start: glacial lake and peat fens | South bay shore `(1272, −38, 48.3)` | N | 76.8° | −0.019 |
+| 03 | Outer wilderness highlands trail | Moor Knoll `(1850, 827)`, standing | SW to the lake | 90° | −0.148 |
+| 05 | Outer Gate and gorge | Approach road crest `(998, 540)`, standing | N (yaw 93.9°) | 61° | +0.070 |
+| 07 | Village square, combat district | T3 middle street `(1055, 1040)`, standing | E to the street gate | 75° | +0.095 |
+| 09 | Village bonfire safe outpost | Under the outpost vault `(1042, 1080)`, standing | N up the Grand Stair | 90° | +0.063 |
+| 02 | Shoreline up to the highlands | east end of the moor `(1900, 600, 72)` | W (yaw 166°) | 80° | −0.047 |
+| 04 | Highland approach to the Outer Gate | approach road `(1041, 500, 155.5)` | N (yaw 101.8°) | 90° | −0.011 |
+| 06 | Through the Outer Gate into the lower village | gate vault passage `(1011, 708, 151.8)` | N (yaw 98°) | 84.4° | +0.157 |
+| 08 | Village alley to the Bonfire Outpost | Outpost Lane `(1023, 1084, 290)` | NE (yaw 60.8°) | 100° | +0.026 |
+| 10 | Upper village exit to the Pinch ledge | ledge start `(1089, 1481, 395)` | W (yaw 186°) | 90.6° | −0.037 |
+| 11 | Canyon Pinch and Weeping Chasm | Pinch ledge `(1094, 1484.5, 394.7)` | W | 68.4° | −0.005 |
+| 12 | Tower bridge to the Chasm Ascent | Pinch ledge west end `(903, 1449, 399)` | NE (yaw 53°) | 100° | +0.099 |
+| 13 | Chasm Bridge to the main gate | Chasm Head `(984, 1654, 505)` | ESE (yaw −20°) | 80° | +0.030 |
+| 14 | Citadel upper terrace overlook | SW balcony `(1041, 1551, 509)` | SSW (yaw −104°) | 85° | −0.061 |
+| 15 | Upper terrace cloister to the Throne Room doors | cloister walk `(1138.5, 1560, 508.5)` | E (yaw 0°) | 85° | −0.015 |
+
+**Key places.**
+
+| Place | Where | Height | Notes |
+|---|---|---|---|
+| Citadel shelf (P1) | centre `(1105, 1595)`, 150 × 84 m | 505 m | Cathedral front faces south with twin towers and spires (to ~640 m); the basalt Crown Spire rises behind it to 880 m. The SW balcony `(1041, 1549)` is the 14 overlook. The main gate is at the shelf's west end, at the head of the gate stair (13). At the terrace's east end the Throne Hall `(1172, 1577)` (24 × 45 m, eaves 533 m, below the Keep's) faces west down a cloister walk along the south rim, x 1131–1160: wall on the left, five piers open to the valley on the right, on a built platform where a notch of the crag cuts into the terrace (15). |
+| Crag Ward | two rock ledges on the crag's south-west face, `x` 992–1078, `y` 1538–1554 | 470 and 484 m | 00b: tall narrow gabled houses climb right up to the Citadel's foot. Roofs stay under the SW balcony deck (504 m), and the rock under the balcony is left bare, so 14 looks out over them. |
+| Village (P3) | 8 terraces between `y` 840 and 1440, `x` 875 → the East Chasm rim (which swings west to `x` ≈ 1090 beside the upper Grand Stair, as 00b shows) | 168, 208, 250, 288, 300, 318, 345, 385 m | Concave stack (the lower risers are tall, the upper ones short) so the upper rows show above the lower ones from the south, as in concept 01. Houses stand at the back of each terrace in two rows with a middle street. |
+| Grand Stair | straight from `(1036, 1040)` to `(1092, 1452)` | 250 → 385 m | Points straight at the Citadel. One 30° flight per riser, 5 m wide. |
+| Bonfire Outpost | T4, astride the Grand Stair, centre `(1044, 1088)` | 288 m | Walled court with a vaulted hall on the south side, south and north gates on the stair line (09 looks out of the north gate up the stair to the Citadel). A 6 m pointed west gate opens onto **Outpost Lane** (`x` 1018–1030, kept clear of houses on T4), which runs north to a lane gate under a timber gallery at `y` 1132 (walkthrough 08). |
+| Chasm Lookout | bastion on the East Chasm rim `(1126, 1090)` | deck 313 m | Concept 01 is taken from it; the tall houses of the Lookout Quarter stand on a 12 m rock step beside it. |
+| Street gate | T3 middle street, `x` 1100 | 250 m | 16 m wide, arch 6 × 7 m, gallery on top (concept 02). |
+| Outer Gate (P4) | `(1012, 705)` | 150 m | Gate towers 28 m apart (`x` 998 and 1026), west wing out to `x` 972. The approach road crests at 153.8 m where concept 03 is taken (`y` 540) and runs steadily down to the gate; east of the road the valley wall is a sheer rock face to about 215 m. Viaduct west from the wing to the far gorge wall at `x` 916; town bridge north over the river to T1. |
+| Bridge Street | the town bridge from the Outer Gate `(1012, 752)` north to T1 `(1012, 838)` | 152 → 168 m | Walkthrough 06: an inhabited bridge, an 8 m street between two rows of tall houses that start right behind the gate vault (`y` 718, on the causeway), ending at the T1 gatehouse (arch under a timber gallery, towers either side). No open bridge between the gate and the town. |
+| Ledge houses | two tall houses at the start of the Pinch ledge, `(1078, 1467)` and `(1067, 1463)`, on a block filling the hollow between the ledge and T8 | 393.5 m | Walkthrough 10: houses on the walker's left as the ledge begins; the Pinch wall takes over west of `x` 1060 (11). |
+| Canyon Pinch (P2) | from the T8 promenade `(1137, 1441)` up a stair onto the slot's south wall, west along it, round the gorge-head bowl | 386 → 400 m, rising gently | Walkthrough 10 and 11. The Weeping Chasm falls (lip `(842, 1460)` 452 m, a ~48 m wide cascade → plunge pool `(906, 1470)` 250 m, a 200 m drop) pour across the ledge's causeway, 54 m above it. Lantern checkpoint `(990, 1458)`. The ledge is cut into the Pinch wall: rock rises from its inner (south) edge to about 433 m, so the walker has a cliff on the left (11) and the top tier is out of sight below it. |
+| Watchtower and bridge | tower rock `(905, 1510)` | 400 m | Gate passage through the tower; arched bridge east over the cleft to `(950, 1528)` (12). |
+| Chasm Ascent | one straight stair from `(958, 1533)` to `(982, 1660)` up the crag's snowy west shoulder | 400 → 497 m (about 37°) | Walkthrough 12. Chain rails both sides. **No switchbacks anywhere on the way to the Citadel**, and none of it shows in 00b. |
+| West Chasm and Chasm Bridge | chasm between the crag's west shoulder and the Citadel shelf, floor about 320 m; iron truss bridge from the Chasm Head landing `(988, 1664)` to `(1031, 1628)` | bridge 497 m, 47 m long | Walkthrough 13: the bridge lands at the main gate stair, a 9 m wide flight up to the gate between two turrets at 505 m. |
+| Sunken Mirror (L5) | ellipse centre `(1060, 265)`, radii 440 × 195 m, plus a south bay at `(1190, 60)` | water 45 m | Sea-stack `(1150, 335)` to 112 m. Steep wooded banks north and west; low shingle and peat to the south and east (concept 09). |
+| Lakehead Bluff (P5) | `(1365, 545)` | 70 m | Low flat heather headland with a cliff to the lake (09). Kept low so concept 06 sees the lake over it. |
+| Basalt ribs (L3) | `(1690, 775)`, 300 × 90 m | slabs to 66 m | Right of the moor path, as in concept 06; their tops reach the 06 viewer's eye level. |
+| Moor Knoll | `(1865, 840)` | ~173 m | The rise the moor path comes over (walkthrough 03 is taken from it). The moor below it falls to 50–55 m towards the lake and is flat and boggy there. |
+| East Chasm far rim | strip `x` 1125–1480, `y` 840–1560, east of the village | 205 → 430 m | The forested shelf 00b looks across the chasm to. It ends at `x` ≈ 1480: east of that the moor rises gently north (120 m at `y` 850, 175 m at `y` 1000) to the East Ridge, so 01 and 02 see open moor and hills there, not a mesa with a 150 m cliff. |
+| Twin peaks (L1, Cloven Tooth) | `(600, 2760)` and `(770, 2800)`, beyond the north edge | 1560 and 1510 m | Seen over the Citadel in concept 01. |
+| The Warden | `(519, −1406)`, beyond the south-west edge | 1350 m | The great horn in concept 05. Its west ridge runs on through peaks of 840–1250 m to `(−3000, −2900)`, the jagged line right of the horn; the Warden's Shoulder `(1300, −2450)`, about 1950 m, is the dark massif left of it. |
+| South Wood | ridge from `(−200, −650)` to `(2100, −560)` | 270–370 m | Forested hills beyond the south fens (05 middle distance, 06 far hills). |
+| Far ranges | 3.5–24 km from the map centre, all round | up to 2600 m north, 2000–2300 m east, 1500–1700 m south, 650–800 m west and south-west | Mountains on every horizon (`far_ranges` in `concept_world.py`). Kept low in the west and south-west, where concept 06 sees rolling hills. |
+| Long Water | vista lake centred `(−1150, −1150)`, 1.1 km long, pointing away from the Citadel | 58 m | The lake in the valley right of centre in concept 05, 3–4 km from the balcony, under the Warden's west ridge. |
+
+**Water.** High Glacial Tarn `(805, 1712)` at 612 m → Upper Gorge Cascade down to the Weeping Chasm lip (452 m) → the falls into the gorge-head bowl (250 m) → east along the slot → south down the East Chasm (240 → 140 m) under the village's east rim → under the town bridge `(1010, 815)` → under the viaduct `(955, 710)` at 124 m → the Sunken Mirror at `(1030, 380)`. The Western Boreal Tributary comes down its own gorge from `(690, 1010)` and joins right under the viaduct at `(952, 716)`; its gorge runs straight back north-north-west from there, so concept 03 looks up it through the viaduct's arches. The Eastern Braid and the Peat Fens Outflow are gone.
+
+**What the paintings cannot all have at once.** The paintings do not share one geometry, so the world is a compromise, fitted to within about 20–60 px per painting:
+- The twin peaks are huge and near in 01 (35° above the horizon) but small and far in 09. 01 wins, so in 09 the mountains behind the lake stand taller than painted, and the Citadel shows in the distance where 09 has none.
+- 03 needs cliffs about 250 m high either side of the gate, and in 06 the same cliffs show about 2° higher than the painted hills.
+- 05 wants mountains 7–16° above the horizon from the balcony (the Warden, its west ridge, the Shoulder). Seen from the lower Moor Knoll, the same mountains stand 12–25° high in concept 06, where the painting has low hills under cloud. 05 wins; in 06 they read as peaks going into the cloud.
+- 05 has deep forested valleys all round; the world has the lake basin and the moors south of the village, so part of 05's middle distance is open low ground (hidden by the arch and the balcony in the painting's own framing).
+
 ## 3. Spatial Master Coordinate Table (Landmarks, Hydrology & Build Pads)
 
-All coordinates correspond directly to [`BIOME_MAP_SCHEMATIC.svg`](BIOME_MAP_SCHEMATIC.svg) and [`ConceptArt/00_Biome1_World_Map.jpg`](ConceptArt/00_Biome1_World_Map.jpg).
+> Superseded where it differs from section 2A (6 December 2026). Kept for the history of Gates 1–2.
+
+All coordinates correspond directly to [`BIOME_MAP_SCHEMATIC.svg`](BIOME_MAP_SCHEMATIC.svg) and [`ConceptArt/00_Biome1_World_Map.jpg`](ConceptArt/Walkthrough/00a_World_Map_Illustrated.jpg).
 
 ### A. Reserved Architectural Build Pads (Zero Structures in Gaea Terrain Pass)
 | ID | Name | Center `(X, Y)` m | Gaea UV `(U, V)` | Elevation `Z` | Flat Footprint & Slope | Role in Gameplay |
@@ -90,7 +163,7 @@ All coordinates correspond directly to [`BIOME_MAP_SCHEMATIC.svg`](BIOME_MAP_SCH
 ### C. Hydrology Spine
 1. **High Glacial Tarn:** `(800, 1620)`, `~680 m` elevation — fed by northern cirque snowpack.
 2. **Upper Gorge Cascade & Weeping Chasm:** `(800, 1620) → (910, 1400) → (950, 1280)` — drops from `680 m` through the `90 m` waterfall into the canyon floor.
-3. **Valley Artery & Braided River:** Curves around the eastern base of the Moraine Amphitheater `(1060, 1020)`, passes under the Outer Gate viaduct at `(940, 740)` (`~125 m` riverbed), and braids across dark gravel bars `(860, 460)` into the lake.
+3. **Valley Artery & Braided River:** Curves around the eastern base of the Moraine Amphitheater `(1110, 1020)`, passes under the Outer Gate viaduct at `(990, 740)`, east of the gate pad (`~125 m` riverbed), and braids across dark gravel bars `(860, 460)` into the lake.
 4. **Western Boreal Tributary:** Drains NW ravines `(240, 1680) → (480, 740) → (760, 340)` into the western bay of Sunken Mirror.
 5. **Sunken Mirror Glacial Lake:** Spans `X ∈ [680, 1580], Y ∈ [40, 440]` at a constant `~45 m` water surface elevation (`WaterBodyLake`).
 6. **Southeast Peat Fens Outflow:** Drains from `(1560, 220)` across `X ∈ [1560, 2000], Y ∈ [0, 420]` (`0–40 m` elevation) into stagnant marsh pools and ground fog.
@@ -101,32 +174,36 @@ All coordinates correspond directly to [`BIOME_MAP_SCHEMATIC.svg`](BIOME_MAP_SCH
 
 Drive both the **UE5 Landscape Auto-Material** and **PCG Biome Graphs** mathematically via Elevation, Slope, World Normal, and Gaea Masks.
 
+> **Rescaled 21 December 2026 to `HighCitadel_Biome1`** (heights measured from `HighCitadel.r16`; the legacy values are in brackets). The spatial zones are still in the design grid (walkthrough `x = X − 1000`, `y = Y − 1000`). Step 2 redraws them from this map's layout when it recomputes the biome masks ([Specs/STEP2_LANDSCAPE_MATERIAL.md](Specs/STEP2_LANDSCAPE_MATERIAL.md)).
+
 | # | Sub-Biome | Spatial Zone | Elevation | Slope | Soil & Rock | Vegetation & Clutter | Physical Material (`AUDIO.md`) | Gameplay & Gathering Role |
 |---|---|---|---|---|---|---|---|---|
-| **1** | **High Alpine Massif** | North (`Y > 1420`) | `580–1,100 m` | `35°–85°` cliffs; `32°–38°` scree | Dark fractured slate, black basalt, frost gravel, wind-packed snow | Zero trees above `580 m`; crustose lichen, frozen tussock grass in lee cracks | `PM_Rock`, `PM_Snow`, `PM_Gravel` | Vertical drop hazards, sniper/elite perches, rare alpine ore & reagents |
-| **2** | **Sub-Alpine Gorge & Boreal Forest** | NW & SW (`X < 740`, `Y ∈ [260, 1650]`) + Gorge flanks | `300–580 m` | Steep V-ravines & rocky benches | Acidic dark topsoil, wet shale, mossy boulders, shadow snow | Wind-twisted Scots pine, tall Norway spruce, deadfall logs, dense bracken fern | `PM_Dirt`, `PM_Mud`, `PM_Rock`, `PM_Snow` | Tight ambush sightlines, timber/resin harvesting, Stone Golem / heavy melee pockets |
-| **3** | **Sheltered Glacial Valley** | Center (`X ∈ [640, 1260]`, `Y ∈ [680, 1260]`) | `120–300 m` | Rolling moraine hills & stepped shelves (`0°–15°`) | Dark loam, alluvial cobbles, frost-heaved mud ruts | Silver birch stands, dark fir clusters, dry sedge, mossy boulders | `PM_Cobble`, `PM_Mud`, `PM_Dirt`, `PM_Snow` | Houses the **Hostile Base Village** & **Outer Gate**; readable street & courtyard combat |
-| **4** | **Windswept Highland Grasslands** | East (`X > 1220`, `Y ∈ [440, 1600]`) | `150–350 m` | Undulating swells + exposed basalt ribs | Peaty turf, thin stony soil, wind-eroded dirt banks | Knee-high golden-brown moor grass, muted crimson heather, gorse, solitary hawthorns | `PM_Grass`, `PM_Dirt`, `PM_Rock` | Long rifle sightlines, flanking routes, ruined boundary arches, road east to future biomes |
-| **5** | **Glacial Lake & River Basin** | South-Central (`X ∈ [540, 1600]`, `Y < 580`) | `40–120 m` | Flat floodplains, shingle beaches, undercut banks | Smooth dark river cobbles, wet black silt, driftwood | Weeping willows, alder thickets, reed beds, submerged mossy rocks | `PM_Water`, `PM_Gravel`, `PM_Mud` | Natural navigation highway, Lakehead Bluff vista, hidden sea-stack shrine |
-| **6** | **Lowland Peat Fens** | Southeast (`X > 1540`, `Y < 460`) | `0–40 m` | Dead-flat sink basin with raised dry hummocks | Saturated black peat, stagnant tea-colored pools, chalky marl | Bleached dead snags, bog myrtle, sphagnum moss mats, tall cattails | `PM_Mud`, `PM_Water`, `PM_Grass` | Oppressive ground fog, restricted dry-hummock footing, rare crafting/alchemy reagents |
+| **1** | **High Alpine Massif** | North (`Y > 1420`) | `~250–900 m` (`580–1,100 m`) | `35°–85°` cliffs; `32°–38°` scree | Dark fractured slate, black basalt, frost gravel, wind-packed snow | Zero trees above the treeline, `~250–280 m` (`580 m`); crustose lichen, frozen tussock grass in lee cracks | `PM_Rock`, `PM_Snow`, `PM_Gravel` | Vertical drop hazards, sniper/elite perches, rare alpine ore & reagents |
+| **2** | **Sub-Alpine Gorge & Boreal Forest** | NW & SW (`X < 740`, `Y ∈ [260, 1650]`) + Gorge flanks | `~90–280 m` (`300–580 m`) | Steep V-ravines & rocky benches | Acidic dark topsoil, wet shale, mossy boulders, shadow snow | Wind-twisted Scots pine, tall Norway spruce, deadfall logs, dense bracken fern | `PM_Dirt`, `PM_Mud`, `PM_Rock`, `PM_Snow` | Tight ambush sightlines, timber/resin harvesting, Stone Golem / heavy melee pockets |
+| **3** | **Sheltered Glacial Valley** | Center (`X ∈ [640, 1260]`, `Y ∈ [680, 1260]`) | `~110–220 m`; gate and village 136–202 m (`120–300 m`) | Rolling moraine hills & stepped shelves (`0°–15°`) | Dark loam, alluvial cobbles, frost-heaved mud ruts | Silver birch stands, dark fir clusters, dry sedge, mossy boulders | `PM_Cobble`, `PM_Mud`, `PM_Dirt`, `PM_Snow` | Houses the **Hostile Base Village** & **Outer Gate**; readable street & courtyard combat |
+| **4** | **Windswept Highland Grasslands** | East (`X > 1220`, `Y ∈ [440, 1600]`) | `~70–250 m`; the moor trail of views 02–03 at 90–125 m (`150–350 m`) | Undulating swells + exposed basalt ribs | Peaty turf, thin stony soil, wind-eroded dirt banks | Knee-high golden-brown moor grass, muted crimson heather, gorse, solitary hawthorns | `PM_Grass`, `PM_Dirt`, `PM_Rock` | Long rifle sightlines, flanking routes, ruined boundary arches, road east to future biomes |
+| **5** | **Glacial Lake & River Basin** | South-Central (`X ∈ [540, 1600]`, `Y < 580`) | `~45–140 m`; loch shore 62 m, river valley of views 04–06 104–136 m (`40–120 m`) | Flat floodplains, shingle beaches, undercut banks | Smooth dark river cobbles, wet black silt, driftwood | Weeping willows, alder thickets, reed beds, submerged mossy rocks | `PM_Water`, `PM_Gravel`, `PM_Mud` | Natural navigation highway, Lakehead Bluff vista, hidden sea-stack shrine |
+| **6** | **Lowland Peat Fens** | Southeast (`X > 1540`, `Y < 460`) | `~50–100 m` (`0–40 m`) | Dead-flat sink basin with raised dry hummocks | Saturated black peat, stagnant tea-colored pools, chalky marl | Bleached dead snags, bog myrtle, sphagnum moss mats, tall cattails | `PM_Mud`, `PM_Water`, `PM_Grass` | Oppressive ground fog, restricted dry-hummock footing, rare crafting/alchemy reagents |
 
 ### Mandatory Transition & PCG Rules
 1. **Ecotone Width (`40–60 m`):** Never hard-cut between biomes. Across every biome boundary, reduce tree height/density linearly over `40–60 m`, mixing standing dead timber and tall bracken before opening into heather/moorland.
 2. **Slope Cliff Override (`> 38°`):** Universal tri-planar dark fractured basalt/slate material replaces soil/grass above `38°`. Mask slopes `> 45°` with `6–8` all-sided **Nanite hero cliff assemblies** (`15–30 m` tall).
 3. **World-Normal Snow & Moss:**
-   - Snow accumulates where `Altitude > 450 m` AND `WorldAlignedNormal.Z > 0.65` (modulated by `M_HC_Snow.png` for sheltered drifts down to `~200 m` in the village).
-   - Damp moss accumulates where `Altitude < 450 m` AND `Normal.Y > 0.2` (north-facing shade) OR high `M_HC_Flow_Wetness.png`.
+   - Heavy snow accumulates where `Altitude > ~240 m` AND `WorldAlignedNormal.Z > 0.65`. Patchy snow from `~130–160 m`, modulated by the sheltered-drift mask, reaches down to `~100 m` in the river valley of views 04–06. (Legacy: `> 450 m`, drifts down to `~200 m` in the village.)
+   - Damp moss accumulates where `Altitude < ~240 m` AND `Normal.Y > 0.2` (north-facing shade) OR high flow wetness. (Legacy: `< 450 m`.)
 4. **PCG 3-Pass Hierarchy:**
-   - *Pass 1 (Macro):* Trees (`slope < 32°`, distance self-pruning, Nanite trunks/branches).
+   - *Pass 1 (Macro):* Trees (`slope < 32°`, distance self-pruning, none above the `~250–280 m` treeline; the few firs on the citadel terrace are placed by hand). Tree meshes per [Specs/STEP3_ORGANIC_PALETTE.md](Specs/STEP3_ORGANIC_PALETTE.md).
    - *Pass 2 (Meso):* Deadfall logs, mossy boulders, undercut bank debris driven by `M_HC_Flow_Wetness` and `M_HC_Wear_Scree`.
    - *Pass 3 (Micro):* Bracken ferns, crimson heather, tussock grass, river pebbles filtered by canopy shade & moisture (WPO wind disabled beyond `60–80 m`).
    - *Exclusion Layer:* Dedicated `PCG_BuildPad_Exclusion` splines matching `M_HC_BuildPads.png` keep all 5 pads clean on toggle.
 
 ---
 
-## 5. Sightline Validation Matrix (For Codex Post-Import Check)
+## 5. Sightline Validation Matrix
 
-Once the Gaea heightmap is imported into UE5, verify these 5 camera sightlines *before* placing a single building:
+> Since 6 December 2026 the eight concept cameras in section 2A are the views to check after every terrain change. The table below is the Gate 2 matrix, for the old layout.
+
+Verify these camera sightlines after every terrain change (Gate 2 greybox, Gate 3 terrain), with the greybox in place. The Gate 2 results and camera changes follow the table.
 
 | Camera Vantage | Must Clearly See |
 |---|---|
@@ -136,9 +213,22 @@ Once the Gaea heightmap is imported into UE5, verify these 5 camera sightlines *
 | **Canyon Pinch Switchback (`930, 1340`)** | 90 m Weeping Chasm plunging into fog on the left, vertiginous drop back down toward the village roofs, sheer Crown Spire cliff ahead. |
 | **Crown Spire Upper Terrace (`1060, 1580`)** | Unobstructed 270° aerial view over Moraine Village, Outer Gate gorge, Boreal Forest + Bleached Grove to the SW, Basalt Ribs to the E, and Sunken Mirror Lake to the S (matches `05_CrownSpire_Upper_Terrace.jpg`). |
 
+**Gate 2 check with the greybox in place (5 December 2026).** Each target counts as seen if a ray from 1.7 m above the floor (deck or ground) is clear, ends within 3 m of the target, or first hits the target building. Every target below passes. The `G2_Sightline` cameras in `L_HC_Phase3A_Test` stand at these points. Changes from the table above:
+
+| Camera (design m) | Change | Seen |
+|---|---|---|
+| Outer Highlands Trail `(1450, 700)` | None | Citadel south tower and keep, both Cloven Tooth peaks, sea-stack, SW end of the basalt ribs (the ribs ray only just clears the slope) |
+| Outer Gate approach `(940, 620)` | None | Both gate turrets, Citadel south tower. The village stays hidden behind the gate, as intended |
+| Moraine lower terrace, south edge `(920, 875)` | Moved 45 m south from `(920, 920)` to the terrace edge. The Weeping Chasm target is the spray above the lip (525 m), not the lip itself. The notch is checked as its two peaks: the ground in the notch is hidden by a few metres, but both peaks show, so the notch reads in silhouette | Terrace 2 and 3 roofs, spray above the falls, Citadel south tower, both Cloven Tooth peaks |
+| Canyon Pinch bridge `(915, 1362)` | Moved onto the bridge deck. From 30 m below the falls the lip shelf is hidden behind the top edge of the drop, so the targets are the falls face and the spray plume (540 m) | Falls face up to 500 m, spray plume, plunge pool, Citadel south tower |
+| Canyon Pinch ledge, looking back `(892, 1298)` | New. The bridge sits too low to see the village: the gorge bank hides the roofs by under 1.5 m. The view down to the roofs is from the outer edge of the ledge, 65 m before the bridge | Terrace 3 roofs |
+| Crown balcony `(993, 1568)` | Moved from the pad edge `(1060, 1580)` to a balcony at the south parapet, 1 m below the terrace. From the terrace the rim hides the valley. The grove is checked at its tree tops (25 m) | Terrace 1 and 2 roofs, gate turret, Bleached Grove tree tops, Sunken Mirror centre and sea-stack, basalt ribs |
+
 ---
 
 ## 6. Progression Architecture, Safe Zones & Loop-Back Shortcuts (Locked)
+
+> The progression order and the zone roles still hold. Heights and places changed with the concept-match layout (section 2A): the Citadel stands at 530 m, not 780 m; the village has eight terraces, not three; the Bonfire Outpost is on Terrace 4 astride the Grand Stair; the Canyon Pinch is a ledge round the gorge head under the falls, with the watchtower on a rock pinnacle and its bridge to the north ledge. The Gate 2 cable-cage line and winch positions below belong to the old layout and have to be placed again.
 
 ### Escalating South-to-North Progression Flow
 ```text
@@ -152,22 +242,23 @@ Once the Gaea heightmap is imported into UE5, verify these 5 camera sightlines *
                  │  ↳ Contains: SMALL BONFIRE SAFE OUTPOST (1–2 NPCs, checkpoint brazier, barred gate)
                  ▼
 [4. CANYON PINCH (~420 m)] — Cliff switchback, 90 m Weeping Chasm waterfall, fortified watchtower bridge
-                 │  ↳ Shortcut: Kick-down iron ladder / winch gate skips outer switchback ambush
+                 │  ↳ Contains: LANTERN CHECKPOINT (no NPCs), past the bridge fight
+                 │  ↳ Shortcut: Cliff winch cage from the gorge-wall top skips the switchback ambush below the Spire Foot shelf
                  ▼
 [5. THE HIGHLAND CITADEL — Crown Spire (~780 m)] — Summit fortress, Upper Terrace, Summit Encounter
                  │  ↳ Interior: THRONE ROOM SAFE HUB (Ward 13 style — full NPCs, crafting, upgrades, fast travel)
-                 │  ↳ Master Loop-Back Shortcut: Counterweighted Iron Pulley Lift ↔ Moraine Village Upper Terrace
+                 │  ↳ Master Loop-Back Shortcut: Counterweighted Iron Cable Cage (one span) ↔ Moraine Village Upper Terrace
 ```
 
 ### Detailed Zone Specifications
 
 #### 1. Outer Gate — Valley Mouth (`~140 m`, Pad P4)
-- **Visual Reference:** [`ConceptArt/03_Outer_Gate_And_Gorge.jpg`](ConceptArt/03_Outer_Gate_And_Gorge.jpg)
+- **Visual Reference:** [`ConceptArt/03_Outer_Gate_And_Gorge.jpg`](ConceptArt/Walkthrough/06_Outer_Gate_And_Gorge.jpg)
 - **Function:** Hard boundary separating the open southern/eastern wilderness from the fortified valley. Features a twin-turret dark stone Gothic-industrial gatehouse, recessed pointed arch with iron portcullis and external winch gear, arched stone viaduct spanning the icy river gorge, wooden cheval-de-frise barricades, and warm gas lanterns on stone bollards.
 - **Gameplay:** Rifle-armed corrupted sentries hold the viaduct and gate turrets. Players can fight straight through the barricades or discover the **frozen river drainage culvert** beneath the east viaduct pier to flank inside and crank the portcullis winch open permanently.
 
 #### 2. Hostile Base Village — Moraine Amphitheater (`~210 m`, Pad P3)
-- **Visual References:** [`ConceptArt/01_Establishing_Valley_And_CrownSpire.jpg`](ConceptArt/01_Establishing_Valley_And_CrownSpire.jpg), [`ConceptArt/02_Village_Square_CombatDistrict.jpg`](ConceptArt/02_Village_Square_CombatDistrict.jpg), [`ConceptArt/08_Village_Safe_Outpost_Refuge.jpg`](ConceptArt/08_Village_Safe_Outpost_Refuge.jpg)
+- **Visual References:** [`ConceptArt/01_Establishing_Valley_And_CrownSpire.jpg`](ConceptArt/Walkthrough/00b_Establishing_Overview_Valley_And_Citadel.jpg), [`ConceptArt/02_Village_Square_CombatDistrict.jpg`](ConceptArt/Walkthrough/08_Village_Square_CombatDistrict.jpg), [`ConceptArt/08_Village_Safe_Outpost_Refuge.jpg`](ConceptArt/Walkthrough/10_Village_Bonfire_SafeOutpost.jpg)
 - **Architecture Pipeline:** Reuse and adapt the procedural buildings from `SourceArt/Houses/` (`house_kit.py` + `make_house_materials_ue.py`), reskinned for wet slate, snow-capped gables, brick smokestacks, iron drainage pipes, and flickering orange gas streetlamps across the three stepped glacial terraces.
 - **Combat District Role:** This is a **hostile, corrupted Souls/Bloodborne district**—not a safe town. Tight snow-slush cobblestone lanes, stepped stone stairways between terraces, arched street overpasses, patrolling infected militia/hunters, ambush rooftops, and locked shortcut gates connecting Terrace 1 ↔ Terrace 2 ↔ Terrace 3.
 - **Small Bonfire Safe Outpost (`~205 m`, tucked on Terrace 2 east side):**
@@ -176,13 +267,15 @@ Once the Gaea heightmap is imported into UE5, verify these 5 camera sightlines *
   - Houses **1–2 weary frontier NPCs** (e.g., a lantern-keeper scout / emergency ammo & consumable peddler) — **intentionally NOT a full crafting or upgrade hub**, creating strong tension and motivation to push up to the Citadel.
 
 #### 3. Canyon Pinch & Weeping Chasm (`~420 m`, Pad P2)
-- **Visual Reference:** [`ConceptArt/04_Canyon_Pinch_And_WeepingChasm.jpg`](ConceptArt/04_Canyon_Pinch_And_WeepingChasm.jpg)
+- **Visual Reference:** [`ConceptArt/04_Canyon_Pinch_And_WeepingChasm.jpg`](ConceptArt/Walkthrough/13_Canyon_Pinch_And_WeepingChasm.jpg)
 - **Function:** High-tension vertical gauntlet climbing out of the village along a narrow wet-cobblestone cliff switchback bordered by broken wrought-iron fencing. The `90 m` Weeping Chasm waterfall roars directly beside the path, drenching the stone and filling the chasm with mist.
-- **Gameplay:** Ends at a `22 m`-wide fortified stone-and-iron arch bridge and watchtower guarding the upper ascent (ideal placement for a heavy-poise elite such as a **Stone Golem** from `AI.md` or rifle crossfire). Unlocking the **kick-down iron ladder / cliff winch** above the watchtower creates a permanent bypass past the switchback ambush. A **hidden grotto behind the waterfall plunge pool** holds a secret crafting tome / weapon mod blueprint.
+- **Gameplay:** Ends at a `22 m`-wide fortified stone-and-iron arch bridge and watchtower guarding the upper ascent (ideal placement for a heavy-poise elite such as a **Stone Golem** from `AI.md` or rifle crossfire). Unlocking the **cliff winch cage** above the watchtower creates a permanent bypass past the switchback ambush. A **hidden grotto behind the waterfall plunge pool** holds a secret crafting tome / weapon mod blueprint.
+- **Layout (Gate 2 decisions, 5 December 2026):** The climb from the village arrives on a ledge inside the gorge and crosses to the pad on a low stone bridge about 30 m below the falls, with the water only about 5 m under the deck. That is accepted: the bridge is about spray, noise and close water, and the big drop belongs to the ledge before it. A **lantern checkpoint** (no NPCs, room for a full party to respawn) stands on the pad past the bridge fight and the watchtower. The way on leaves through a gate at the south end of the pad and a causeway round the foot of the east gorge wall. The **cliff winch** is a slanted cage on the gorge wall, from a platform on the wall top (reached from the Spire Foot shelf) down to the pad's north-east corner.
 
 #### 4. The Highland Citadel & Throne Room Safe Hub (`~780 m`, Pad P1)
-- **Visual References:** [`ConceptArt/05_CrownSpire_Upper_Terrace.jpg`](ConceptArt/05_CrownSpire_Upper_Terrace.jpg), [`ConceptArt/07_Citadel_ThroneRoom_SafeHub.jpg`](ConceptArt/07_Citadel_ThroneRoom_SafeHub.jpg)
+- **Visual References:** [`ConceptArt/05_CrownSpire_Upper_Terrace.jpg`](ConceptArt/Walkthrough/19_Citadel_Upper_Terrace_Overlook.jpg), [`ConceptArt/07_Citadel_ThroneRoom_SafeHub.jpg`](ConceptArt/Walkthrough/21_Citadel_ThroneRoom_SafeHub.jpg)
 - **Architecture Pipeline:** Adapt `SourceArt/Cathedral/` (`gothic_kit.py`) into dark weathered basalt masonry, pointed ribbed vaults, iron spires, and buttresses fused directly into the Crown Spire rock.
+- **Approach (Gate 2 decision, revised 5 December 2026 to match concept 01):** The climb arrives at the **front**. Switchbacks take the east shoulder up to about 696 m. From there an arched viaduct swings round the foot of the south face and crosses the deep cleft east of the Crown. A stair built on buttresses against the sheer south face then climbs in two flights, under the cathedral front, to a forecourt between the two south towers, facing the main portal. The valley opens below the whole way up, so the arrival is the great door, not a hidden view. The quiet south-west balcony (concept 05) stays the overlook. The Citadel fast-travel point is in the courtyard east of the nave. The earlier plan, a north-east back gate, was dropped because it gave the cathedral front no approach.
 - **Upper Terrace (`~780 m`, South/West Rim):** Quiet, snow-covered Gothic cloister overlook with ruined pointed arches, ornate wrought-iron railings, a solitary warm gas lamp, and a breathtaking vista down over the entire `2 km × 2 km` world. Ideal for story beat dialogues, vista rewards, and resting between expeditions.
 - **The Throne Room — Primary Safe Hub (*Ward 13* Model):**
   - **Geometry:** Grand **rectangular** vaulted dark basalt Gothic nave with tall leaded lancet windows overlooking swirling mountain clouds and snow-dusted peaks, and a weathered stone-and-iron high-backed throne on a stepped dais at the north end.
@@ -191,7 +284,7 @@ Once the Gaea heightmap is imported into UE5, verify these 5 camera sightlines *
     - **Alchemical / Tradeskill Workbench:** Item experimentation & hidden recipe discovery (*Anarchy Online* style).
     - **Cartographic War Table:** Fast travel to unlocked bonfire outposts (and future Biomes 2, 3, etc.) + co-op host expedition staging (`MULTIPLAYER.md`).
     - **Full NPC Roster:** Gunsmith, scholar/lore-keeper, armor/gear quartermaster, trait reset attendant (`PROGRESSION.md`).
-- **Master Loop-Back Shortcut:** Once the player reaches the Citadel courtyard, they unlock a **19th-century counterweighted iron pulley cage lift** descending a vertical basalt shaft directly back to the upper terrace of the Moraine Village (near the Bonfire Outpost), turning the entire vertical mountain into a tight interconnected loop.
+- **Master Loop-Back Shortcut (changed at Gate 2, 5 December 2026):** Once the player reaches the Citadel courtyard, they unlock a **19th-century counterweighted iron cable cage** that runs in one span from a headframe on the Crown's south rim down to the north-east corner of the Moraine Village upper terrace (near the Bonfire Outpost), turning the entire vertical mountain into a tight interconnected loop. It replaces the vertical-shaft lift, which can't work because the Citadel and the upper terrace are about 420 m apart horizontally. The cable is about 690 m long and stays above the ground the whole way; the iron cage swinging over the gorge in the fog is meant to be seen from the whole village.
 
 ---
 
@@ -206,7 +299,7 @@ Once the Gaea heightmap is imported into UE5, verify these 5 camera sightlines *
   - *Man-Made:* Flickering warm amber gas streetlamps (`2200K–2700K`), braziers, forge embers, and warm Throne Room hearthlight—creating immediate visual readability between human refuges and cold wilderness.
 
 ### Overcast Maritime Lighting & 3-Layer Fog (UE5.8 Lumen)
-- **Sky & Sun:** Real-time capture `SkyLight` + low-angle weak `DirectionalLight` (`18°–25°` elevation) breaking selectively through `VolumetricCloud` gaps to rake across basalt cliff strata.
+- **Sky & Sun:** Real-time capture `SkyLight` + low-angle weak `DirectionalLight` (`18°–25°` elevation) raking across basalt cliff strata. The sky is an authored dome (graded sky-only HDRI with paint-over, flagged *Is Sky*), not `VolumetricCloud` (decided 21 December 2026, realism rule 3). Breaks in the cloud are painted into the dome. Full rig: [Specs/STEP1_LIGHTING_RIG.md](Specs/STEP1_LIGHTING_RIG.md).
 - **Roughness Contrast:** Under diffused overcast skies, roughness sells realism: wet basalt, snow-slush, cobbles, and riverbanks at `0.15–0.30` roughness vs. dry moss, pine bark, and sedge grass at `0.75–0.92`.
 - **3-Layer Fog:**
   1. *Local Ground Mist:* Tightly bounded `ExponentialHeightFog` / local volumetric fog actors in the Weeping Chasm gorge, Sunken Mirror lake surface, and Lowland Peat Fens.
@@ -219,14 +312,21 @@ Once the Gaea heightmap is imported into UE5, verify these 5 camera sightlines *
 
 | # | Filename | Covers | Reference Type |
 |---|---|---|---|
-| `00` | [`00_Biome1_World_Map.jpg`](ConceptArt/00_Biome1_World_Map.jpg) | Full `2 km × 2 km` topography & hydrology | Illustrated expedition map |
-| `01` | [`01_Establishing_Valley_And_CrownSpire.jpg`](ConceptArt/01_Establishing_Valley_And_CrownSpire.jpg) | Moraine Village + Highland Citadel + Cloven Tooth | Key silhouette & scale shot |
-| `02` | [`02_Village_Square_CombatDistrict.jpg`](ConceptArt/02_Village_Square_CombatDistrict.jpg) | Hostile Moraine Amphitheater village streets | Street architecture & mood |
-| `03` | [`03_Outer_Gate_And_Gorge.jpg`](ConceptArt/03_Outer_Gate_And_Gorge.jpg) | Valley Mouth Outer Gate (`~140 m`) & river viaduct | Choke-point gate design |
-| `04` | [`04_Canyon_Pinch_And_WeepingChasm.jpg`](ConceptArt/04_Canyon_Pinch_And_WeepingChasm.jpg) | Canyon Pinch (`~420 m`) + 90 m waterfall + bridge | Cliff traversal & VFX target |
-| `05` | [`05_CrownSpire_Upper_Terrace.jpg`](ConceptArt/05_CrownSpire_Upper_Terrace.jpg) | Highland Citadel Upper Terrace (`~780 m`) | Summit exterior & vista |
-| `06` | [`06_Outer_Wilderness_Highlands_And_Fens.jpg`](ConceptArt/06_Outer_Wilderness_Highlands_And_Fens.jpg) | Highlands, Basalt Ribs, Boreal edge, Bleached Grove | Multi-biome PCG target |
-| `07` | [`07_Citadel_ThroneRoom_SafeHub.jpg`](ConceptArt/07_Citadel_ThroneRoom_SafeHub.jpg) | Highland Citadel Throne Room (Ward 13 Safe Hub) | Primary safe hub interior |
-| `08` | [`08_Village_Safe_Outpost_Refuge.jpg`](ConceptArt/08_Village_Safe_Outpost_Refuge.jpg) | Moraine Village small Bonfire Safe Outpost | Checkpoint refuge & contrast |
-| `09` | [`09_GlacialLake_And_PeatFens_Natural.jpg`](ConceptArt/09_GlacialLake_And_PeatFens_Natural.jpg) | Sunken Mirror, Lakehead Bluff, Peat Fens (zero buildings) | Pure Gaea & Water Plugin target |
-| `Map` | [`BIOME_MAP_SCHEMATIC.svg`](BIOME_MAP_SCHEMATIC.svg) | Exact `2000 m × 2000 m` gridded schematic | Codex coordinate blueprint |
+| `00` | [`00_Biome1_World_Map.jpg`](ConceptArt/Walkthrough/00a_World_Map_Illustrated.jpg) | Full `2 km × 2 km` topography & hydrology | Illustrated expedition map |
+| `01` | [`01_Establishing_Valley_And_CrownSpire.jpg`](ConceptArt/Walkthrough/00b_Establishing_Overview_Valley_And_Citadel.jpg) | Moraine Village + Highland Citadel + Cloven Tooth | Key silhouette & scale shot |
+| `02` | [`02_Village_Square_CombatDistrict.jpg`](ConceptArt/Walkthrough/08_Village_Square_CombatDistrict.jpg) | Hostile Moraine Amphitheater village streets | Street architecture & mood |
+| `03` | [`03_Outer_Gate_And_Gorge.jpg`](ConceptArt/Walkthrough/06_Outer_Gate_And_Gorge.jpg) | Valley Mouth Outer Gate (`~140 m`) & river viaduct | Choke-point gate design |
+| `04` | [`04_Canyon_Pinch_And_WeepingChasm.jpg`](ConceptArt/Walkthrough/13_Canyon_Pinch_And_WeepingChasm.jpg) | Canyon Pinch (`~420 m`) + 90 m waterfall + bridge | Cliff traversal & VFX target |
+| `05` | [`05_CrownSpire_Upper_Terrace.jpg`](ConceptArt/Walkthrough/19_Citadel_Upper_Terrace_Overlook.jpg) | Highland Citadel Upper Terrace (`~780 m`) | Summit exterior & vista |
+| `06` | [`06_Outer_Wilderness_Highlands_And_Fens.jpg`](ConceptArt/Walkthrough/03_Outer_Wilderness_Highlands_Trail.jpg) | Highlands, Basalt Ribs, Boreal edge, Bleached Grove | Multi-biome PCG target |
+| `07` | [`07_Citadel_ThroneRoom_SafeHub.jpg`](ConceptArt/Walkthrough/21_Citadel_ThroneRoom_SafeHub.jpg) | Highland Citadel Throne Room (Ward 13 Safe Hub) | Primary safe hub interior |
+| `08` | [`08_Village_Safe_Outpost_Refuge.jpg`](ConceptArt/Walkthrough/10_Village_Bonfire_SafeOutpost.jpg) | Moraine Village small Bonfire Safe Outpost | Checkpoint refuge & contrast |
+| `09` | [`09_GlacialLake_And_PeatFens_Natural.jpg`](ConceptArt/Walkthrough/01_Start_GlacialLake_And_PeatFens.jpg) | Sunken Mirror, Lakehead Bluff, Peat Fens (zero buildings) | Pure Gaea & Water Plugin target |
+| `Map` | [`BIOME_MAP_SCHEMATIC.svg`](BIOME_MAP_SCHEMATIC.svg) | Exact `2000 m × 2000 m` gridded schematic | Coordinate blueprint for the implementer |
+
+### Continuous Walkable Sequence (`ConceptArt/Walkthrough/`)
+For uninterrupted South → North visual traversal open [`ConceptArt/Walkthrough/`](ConceptArt/Walkthrough/) and step straight through all **21 continuous frames (`01` → `21`)**:
+- **`01` → `02` → `03` → `04` → `05` → `06`:** Sunken Mirror shoreline (`01`) → Climbing Lakehead Bluff (`02`) → Outer Highlands ridge (`03`) → Descending off moors into snowy pine & river valley (`04`) → Snowy gorge river approach (`05`) → Outer Gate & Viaduct (`06`)
+- **`06` → `07` → `08` → `09` → `10`:** Stepping through Outer Gate portcullis into Terrace 1 (`07`) → Village Square (`08`) → Past forge toward covered arch & Bonfire gate (`09`) → Inside Bonfire Safe Outpost (`10`)
+- **`10` → `11` → `12` → `13` → `14` → `15`:** Stepping under the covered street arch up Upper Village Terraces (`11`) → Terrace 3 exit onto cliff path (`12`) → Canyon Pinch ledge & Weeping Chasm (`13`) → Past waterfall spray to enlarged watchtower gate & bridge (`14`) → Off far end of bridge onto alpine snow stairs (`15`)
+- **`15` → `16` → `17` → `18` → `19` → `20` → `21`:** Cresting top of chained alpine stairs revealing 40 m chasm & girder bridge (`16`) → Crossing chasm girder bridge to Citadel main gate & cloister (`17`) → Stepping through main gate arch showing cloister steps branching right (`18`) → Upper Terrace overlook (`19`) → Vaulted cloister gallery to open Throne Room doors (`20`) → Throne Room Safe Hub (`21`)

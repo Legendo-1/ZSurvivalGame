@@ -2,7 +2,9 @@
 
 How every biome in *Cinder Wardens* goes from an idea to a playable, dressed level. Every biome uses the same gates, roles and folder layout. Biome 1, The Highland Citadel, is the first to use it. Its status and next steps are in [Biome1_HighlandCitadel/WORKFLOW.md](Biome1_HighlandCitadel/WORKFLOW.md).
 
-This replaces the environment workflow ChatGPT suggested (ChatGPT as lead, Claude for PCG, Gemini as art director, nine phases in four weeks). The good parts of that workflow are kept. See [What changed from the ChatGPT workflow](#what-changed-from-the-chatgpt-workflow) at the bottom.
+This replaces the environment workflow ChatGPT suggested (ChatGPT as lead, Claude for PCG, Gemini as art director, nine steps in four weeks). The good parts of that workflow are kept. See [What changed from the ChatGPT workflow](#what-changed-from-the-chatgpt-workflow) at the bottom.
+
+**Gate or phase?** A **gate** is one step in building a single biome: Gates 0–8 below, each ending with a check Kevin does before the next gate starts. A **phase** is a stage of the whole game's development roadmap in [DESIGN.md](DESIGN.md): Phase 1 combat, Phase 2 items, Phase 3 loot and crafting, Phase 4 level assembly. Biomes are built during Phase 4, gate by gate. Biome documents use only gates.
 
 ## Principles
 
@@ -24,23 +26,28 @@ This replaces the environment workflow ChatGPT suggested (ChatGPT as lead, Claud
 | **Reviewer: ChatGPT / Codex** | The strongest model in the ChatGPT picker (6.2 High) | Reviews the implementer's plan before a big step: mistakes, missing cases, simpler options. Second opinion on material graphs, water and PCG setups. | Edit files at the same time as the implementer |
 | **Art director: Gemini / Antigravity** | The strongest Gemini model on the plan for briefs and reviews, a lighter one for simple asset searches | Biome brief, concept art, paint-overs of in-engine screenshots, asset shopping lists, screenshot reviews of colour, light, density and realism | Write coordinates or specs the implementer must follow without a playtest |
 
-To keep Codex as the implementer instead, swap the implementer and reviewer rows. What matters is that only one of them writes.
+Codex is a reviewer here: it reads the plan and answers, but does not edit the project. (Codex built Biome 1's draft terrain, import and water before this workflow existed.) If you ever make Codex the implementer, swap the two rows. What matters is that only one of them writes.
+
+**Tools that aren't AI.** Gaea (terrain erosion) runs only in its own window unless you buy the Professional edition, so at Gate 3 Kevin runs Gaea by hand from a step-by-step recipe, and Claude Code prepares the inputs and takes over the exported files.
 
 ## Folder layout per biome
 
 ```
 BiomeN_Name/                      Design and process docs
-  PLAN.md                         Goals, locked decisions, gate checklist
-  WORLD_DESIGN_DOC.md             What the biome is (numbers locked at Gate 2)
-  HANDOFF.md                      What happened last session, with the "paste into a fresh chat" block
+  PLAN.md                         The Gate 1 brief: name, creative decisions, concept-art index (rarely changes)
+  WORLD_DESIGN_DOC.md             The spec: what the biome is, with every number (locked at Gate 2)
+  WORKFLOW.md                     Status by gate, checklists, and the next prompts and which AI gets each
+  HANDOFF.md                      What was built and measured, how to rerun it, and the "paste into a fresh chat" block
+  Specs/                          Specs for the big steps: lighting rig, landscape material, asset palette
   ConceptArt/                     Concept art and paint-overs
 SourceArt/BiomeN_Name/            Terrain sources, masks, biome-specific scripts
 Content/Maps/BiomeN_Name/         The biome's World Partition map and biome-only assets
 Content/Environment/Shared/       Shared library (all biomes)
-SourceArt/WorldTools/             Shared scripts (all biomes)
+SourceArt/WorldTools/             Shared scripts and the HCCheckpoint editor plugin's source (all biomes)
 ```
 
-Biome 1 uses `PHASE_2_HANDOFF.md` as its handoff. New biomes use `HANDOFF.md`.
+
+Which one to open: *"Where are we and what do I do next?"* → WORKFLOW.md. *"How high is the Citadel, where does the route go?"* → WORLD_DESIGN_DOC.md. *"What exactly was built, and how do I rebuild or check it?"* → the handoff. *"What was the original idea?"* → PLAN.md and the concept art.
 
 ## Shared library
 
@@ -48,15 +55,49 @@ Everything that more than one biome will need is built as a template with a per-
 
 | Shared | Per biome |
 |---|---|
-| Master landscape material (slope, height, wetness, snow, biome weights, paint override) | Material instance with that biome's textures and colours |
+| Master landscape material (layers with height blending, tiling breakup, wetness, snow, Runtime Virtual Texture output, a physical material per layer) | Material instance with that biome's textures and colours |
+| Master rock, foliage and architecture materials, all reading one grade Material Parameter Collection (desaturation, tint, brightness, wetness, snow) | Collection values and texture sets for that biome |
 | PCG graph templates (trees, debris, ground cover, shoreline, exclusion) | Parameters and mesh lists for that biome |
 | Asset library under `Content/Environment/Shared/` | Only species and rocks unique to that biome |
-| Lighting and fog presets (overcast, night, interior hub, …) | Tweaks for that biome's mood |
+| Lighting rigs: authored sky dome, sun, sky light, height fog, local fog volumes, post-process (overcast, night, interior hub, …) | Tweaks for that biome's mood |
+| Trim sheets and modular kit pieces (Gothic stone, slate, timber, iron) | Kit variants and decals for that biome |
 | Terrain, mask and verification scripts | A config file with that biome's size, pads and channels |
 | Physical surface types and footstep sounds | — |
 | Performance budget table | Measured numbers for that biome |
 
 Don't generalize too early. Biome 1 builds things for itself, but keeps them parameterized. When Biome 2 needs one, move it to `Shared/` or `WorldTools/` then.
+
+## Realism rules (decided 21 December 2026)
+
+Biome 1's walkthrough was matched to the concept paintings in 22 review captures. Much of that look came from tricks that only work for those cameras: an emissive "ambient" added to every surface material, mist and sky cards that switch on by camera position, and captures with their own exposure and no Lumen. A player walking the map doesn't see that. These rules apply to every biome from now on. The target is FromSoftware-style dark fantasy (mood, silhouette, wet dark materials), not a bright photoreal tech demo.
+
+**Light and atmosphere**
+
+1. **Lighting rig and grade first.** The biome gets its final lighting rig and post-process before any asset is imported or judged (Gate 5, step 1). Assets are approved under that light.
+2. **One rig, real lights only.** One sun, one sky light, height fog, local fog volumes, and one unbound post-process volume per map. Fill lights are fine when they are real light actors that work from every viewpoint. No second "fill" sun, and no emissive ambient in surface materials.
+3. **Authored sky, not Volumetric Clouds by default.** A painted or HDRI sky dome (material flagged *Is Sky*, captured by the sky light), with Exponential Height Fog and Local Fog Volumes. It is cheaper on the RTX 2070 laptop and closer to the brooding skies of the paintings. Use Volumetric Clouds only where a view needs them and the measured budget allows.
+4. **Materials use the camera only through distance.** Fading detail or wind with distance to the camera is fine. Switching anything on or off by where the camera stands (camera x/y/z windows, distance to a fixed review point) is not.
+5. **Review captures show what the player sees.** Captures use the map's own post-process volume, Lumen, eye adaptation and bloom. No capture-only exposure, show flags or per-view biases. An interior that needs a different exposure gets a bound post-process volume, which the player walks through too.
+6. **Grade the assets, then the frame.** Every master material reads the grade Material Parameter Collection, so scanned assets land on the biome's palette (darker, less saturated). Roughness carries the look: wet stone 0.15–0.30, dry moss, bark and grass 0.75–0.92.
+
+**Organic assets**
+
+7. **Organic assets come from scans, not scripts.** Rocks, cliffs, trees, grass and ground cover come from Fab/Megascans, Poly Haven or our own RealityScan captures. Blender and Python scripts stay for greybox, layout, exact constraints (pads, routes, water beds) and architecture kits.
+8. **A small palette, many instances.** Each unique mesh costs memory and streaming; more instances of the same mesh are cheap. Per biome: about 5 rock and cliff meshes, 2–3 tree species with 2–3 variants each, and 2–3 ground-cover clumps per sub-biome. Variation comes from rotation, scale, tint, dead and broken variants, and placement rules.
+9. **Nanite is not free.** Dense source meshes still cost disk, streaming memory and raster time. Dense Nanite meshes are for rocks, cliffs and hero props. Foliage stays lean: game-ready LODs, or solid-geometry Nanite foliage proven in the test map. When cliffs are kitbashed from overlapping rocks, check the Nanite Overdraw view and don't bury large hidden volumes.
+10. **Cull per layer.** Starting end-cull distances: grass about 50 m, small plants about 100 m, bushes and ferns about 200 m, small rocks about 150 m. Trees, boulders and cliffs stream on a second, wider runtime grid (about 400–512 m loading range) with HLOD beyond it, so they don't pop in across long views. World Position Offset (wind) is off beyond 60–80 m.
+11. **Stream it.** Organic dressing is placed by partitioned PCG or as instances in World Partition cells. No merged meshes of hundreds of trees. Actors stay spatially loaded unless they must always be resident (the sky dome).
+12. **Experimental features only after a packaged build.** The Procedural Vegetation Editor, Nanite Foliage and Mesh Terrain stay in a test map until a packaged Windows build that uses them runs.
+
+**Architecture**
+
+13. **Modular kits on trim sheets.** Buildings are modular kits (walls, corners, windows, arches, trims) textured with 1–2 trim sheets plus tiling materials, at one texel density. Kit pieces get 2–4 cm bevels on stone and 1–2 cm on wood, with weighted normals. Don't bevel greybox boxes that will be replaced.
+14. **AI meshes for props only.** Meshy and Tripo models are fine for statues, gargoyles and organic props once their materials are fixed (no baked light, real roughness). Not for walkable buildings: they bring baked lighting, uneven texel density, warped UVs and bad collision.
+15. **Masks, not hand-painted vertex colours.** Moss, dirt, snow and wetness come from vertex-colour masks written by our scripts, world-aligned masks in the material, decals, or Mesh Texture Color painting. Don't brush vertex colours by hand onto dense Nanite meshes.
+
+**Measure early**
+
+16. **Benchmark the renderer at Gate 5, step 1:** Lumen with software tracing against hardware ray tracing, Virtual Shadow Maps, volumetric fog and Substrate, with `stat unit` and `stat gpu` on the RTX 2070 laptop. Keep what the budget allows.
 
 ## How the biomes connect (decided 5 December 2026)
 
@@ -98,8 +139,9 @@ What that means for every biome:
 
 **Done when:** Kevin walks the critical path at normal speed, the sightlines pass, and the numbers are locked.
 
-### Gate 3 — Natural terrain (Claude Code + Gaea or UE sculpting)
+### Gate 3 — Natural terrain (Claude Code + Kevin in Gaea, or UE sculpting)
 - Rebuild the terrain for the look, with the greybox numbers as fixed constraints: erosion, natural benches around the pads, varied channels and cliffs.
+- With Gaea: Claude Code exports the guide images (current heightmap, pad, route and water masks) and writes the node recipe. Kevin builds it in Gaea and exports the heightmap and masks. Claude Code resamples them, re-stamps the pads, routes and beds exactly, imports and verifies.
 - Export the masks: slope, flow/wetness, scree, snow, moisture, biome weights, pads.
 - Re-run the Gate 2 walk and sightlines. Terrain changes can break the route.
 - Gemini review: the shaded relief and an overhead shot next to the concept map.
@@ -112,35 +154,36 @@ What that means for every biome:
 
 **Done when:** all water renders and sits correctly in its beds, seen in play.
 
-### Gate 5 — Assets and materials
-1. **Gemini:** an asset shopping list from the concept art and sub-biome table. Check the shared library first, and buy only what is missing. Requirements: licence allows a commercial game, several variations per species, wind support, Nanite or good LODs, one visual style.
-2. **Kevin** approves the list.
-3. **Claude Code:** import, set up the material instance of the master landscape material, physical materials.
+### Gate 5 — Light, assets and materials
+1. **Claude Code:** the lighting rig, sky dome, fog and post-process grade (realism rules 1–6), and the renderer benchmark (rule 16). Kevin checks it in PIE before any asset is chosen.
+2. **Gemini:** an asset shopping list from the concept art and sub-biome table, within the palette caps of realism rule 8. Check the shared library first, and buy only what is missing. Requirements: licence allows a commercial game, several variations per species, wind support, game-ready LODs or tested Nanite, one visual style.
+3. **Kevin** approves the list.
+4. **Claude Code:** import, the master landscape material and its biome instance (tiling breakup, Runtime Virtual Texture, a physical material per layer), and master rock and foliage materials that read the grade collection.
 
-**Done when:** the ground material uses real textures, and footsteps sound right on every surface.
+**Done when:** the rig is locked, the ground uses real textures with no visible tiling from 2 to 50 m, and footsteps sound right on every surface.
 
 ### Gate 6 — Dress the critical path (Claude Code)
 A corridor of about 150 m on each side of the critical path, at final quality, before the rest of the map:
 1. Cliff and rock kit on steep slopes.
 2. PCG in three passes (trees, debris, ground cover) with exclusion zones for pads, paths and water. Partitioned, so one area can be regenerated alone.
-3. Lighting and fog.
+3. Tune light and fog per area. The rig itself was set at Gate 5.
 4. VFX (waterfall mist, embers, dust) with Niagara.
 5. **Gemini** reviews ground-level screenshots against the concept art.
 6. **Profile** on the RTX 2070 laptop, and give the numbers to Claude for cull distances, HLOD, shadows and PCG grid sizes.
 
-Experimental features (Nanite Foliage, Procedural Vegetation Editor, Mesh Terrain) only in a separate test map until they are proven.
+Experimental features (Nanite Foliage, Procedural Vegetation Editor, Mesh Terrain) only in a separate test map until a packaged Windows build that uses them runs (realism rule 12).
 
 **Done when:** the corridor matches the key concept images and runs at the target FPS on the RTX 2070 laptop.
 
 ### Gate 7 — Architecture and gameplay on the critical path
-Buildings with the Blender kits, safe outposts, shortcuts, enemies, a boss. With this done, the biome has a playable vertical slice.
+Buildings as modular kits on trim sheets with bevelled edges (realism rules 13–15), grime and moss decals where they meet the ground, then safe outposts, shortcuts, enemies and a boss. With this done, the biome has a playable vertical slice.
 
 ### Gate 8 — Expand
 The rest of the biome, off the critical path: landmarks, hidden areas, gathering nodes, side routes. Each new area goes through: walk → look → dress → review → measure.
 
 ## Session routine
 
-**Implementer, at the start:** read this file, the biome's PLAN.md and HANDOFF.md, and run `git status`. Say which biome, gate and checkbox you are working on.
+**Implementer, at the start:** read this file, the biome's WORKFLOW.md and HANDOFF.md, and run `git status`. Say which biome, gate and checkbox you are working on.
 
 **Before a big step** (new PCG system, material rewrite, terrain change): write the plan in a few lines and wait. Kevin pastes it to the reviewer and brings the answer back.
 
@@ -160,7 +203,7 @@ Replace `{BIOME}` with the biome folder name, for example `Biome1_HighlandCitade
 > Attached: concept art [names] and in-engine screenshots from the same positions. Compare them as an environment art director. List the 5 biggest differences in shape, colour, light, density and realism, most important first, and say what to change for each. Be concrete (e.g. "fog too dense past 200 m"), not general.
 
 **Gemini (strongest model): asset shopping list**
-> Attached: concept art and this sub-biome table: [paste]. Make a shopping list of Fab/Megascans assets that fits all of it: trees, bushes, ground cover, rocks, cliffs, debris. For each: what it is, how many variations are needed, and why. Requirements: licence for a commercial game, wind support, Nanite or good LODs, one consistent style. Don't list anything already in this library: [paste list].
+> Attached: concept art and this sub-biome table: [paste]. Make a shopping list of Fab/Megascans assets that fits all of it: trees, bushes, ground cover, rocks, cliffs, debris. For each: what it is, how many variations are needed, and why. Requirements: licence for a commercial game, wind support, game-ready LODs or Nanite, one consistent style, and a small palette: about 5 rocks and cliffs, 2–3 tree species with 2–3 variants each, 2–3 ground-cover clumps per sub-biome. Prefer dead, gnarled and broken variants that suit dark fantasy. Don't list anything already in this library: [paste list].
 
 ## What changed from the ChatGPT workflow
 
@@ -170,7 +213,7 @@ Replace `{BIOME}` with the biome folder name, for example `Biome1_HighlandCitade
 |---|---|---|
 | ChatGPT (chat) leads and implements terrain, setup, materials, water and lighting. Claude does PCG and optimization. | One implementer that works directly in the project. The others review or make images. | Regular ChatGPT can't touch the project, so everything gets copied by hand. Two agents editing the same map and materials overwrite each other. |
 | Gemini decides the biomes, landmarks, heights and reserved areas before Unreal is opened. | Gemini writes the brief and draws. Numbers are locked after the greybox is walked. | In Biome 1 this produced building pads at heights that can't be walked between (40–50° average). |
-| "A playable but bare landscape" is one line in phase 3. | A walkable route is its own gate, with paths, sightlines and timing. | It is the most important check, and the one that failed in Biome 1. |
+| "A playable but bare landscape" is one line in step 3. | A walkable route is its own gate, with paths, sightlines and timing. | It is the most important check, and the one that failed in Biome 1. |
 | Optimization comes last. | Measure at every gate on the RTX 2070 laptop. | Problems found late cost much more to fix. |
 | A 1 km² test area, then expand. | The critical path first, then expand. | Same "small first", built where the game actually happens. |
 | Four-week plan. | Gates with done criteria. | Done criteria matter more than dates, and work rarely happens in the planned order. |

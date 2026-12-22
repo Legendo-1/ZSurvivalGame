@@ -1,0 +1,344 @@
+{
+ "SM_HC_Cliff_Tall": {
+  "slot": "R1",
+  "source": "rock_face_01",
+  "triangles": 20174,
+  "size": [
+   7.108,
+   5.624,
+   4.98
+  ],
+  "hulls": 17,
+  "hull_triangles": 458,
+  "metres_per_uv": 9.584,
+  "albedo": [
+   0.1509,
+   0.1138,
+   0.0665
+  ],
+  "sink": 0.0
+ },
+ "SM_HC_Cliff_Ledge": {
+  "slot": "R2",
+  "source": "mountainside",
+  "triangles": 153472,
+  "size": [
+   10.209,
+   5.247,
+   10.522
+  ],
+  "hulls": 20,
+  "hull_triangles": 772,
+  "metres_per_uv": 16.108,
+  "albedo": [
+   0.1549,
+   0.111,
+   0.0665
+  ],
+  "sink": 0.0
+ },
+ "SM_HC_Boulder_Large": {
+  "slot": "R3",
+  "source": "boulder_01",
+  "triangles": 66122,
+  "size": [
+   1.272,
+   1.83,
+   1.004
+  ],
+  "hulls": 4,
+  "hull_triangles": 216,
+  "metres_per_uv": 2.929,
+  "albedo": [
+   0.1812,
+   0.1204,
+   0.0778
+  ],
+  "sink": 0.12
+ },
+ "SM_HC_Rock_Moss_A": {
+  "slot": "R4",
+  "source": "rock_moss_set_01",
+  "triangles": 11000,
+  "size": [
+   2.238,
+   3.369,
+   1.473
+  ],
+  "hulls": 1,
+  "hull_triangles": 90,
+  "metres_per_uv": 15.533,
+  "albedo": [
+   0.1159,
+   0.07,
+   0.0284
+  ],
+  "sink": 0.45
+ },
+ "SM_HC_Rock_Moss_B": {
+  "slot": "R4",
+  "source": "rock_moss_set_01",
+  "triangles": 10996,
+  "size": [
+   2.655,
+   3.264,
+   1.262
+  ],
+  "hulls": 1,
+  "hull_triangles": 80,
+  "metres_per_uv": 13.996,
+  "albedo": [
+   0.098,
+   0.0628,
+   0.0296
+  ],
+  "sink": 0.45
+ },
+ "SM_HC_Rock_Moss_C": {
+  "slot": "R4",
+  "source": "rock_moss_set_01",
+  "triangles": 5000,
+  "size": [
+   2.109,
+   2.08,
+   1.1
+  ],
+  "hulls": 1,
+  "hull_triangles": 82,
+  "metres_per_uv": 11.471,
+  "albedo": [
+   0.0872,
+   0.0593,
+   0.0319
+  ],
+  "sink": 0.45
+ },
+ "SM_HC_Rock_Moss_D": {
+  "slot": "R4",
+  "source": "rock_moss_set_01",
+  "triangles": 10589,
+  "size": [
+   2.128,
+   1.965,
+   1.768
+  ],
+  "hulls": 1,
+  "hull_triangles": 88,
+  "metres_per_uv": 13.659,
+  "albedo": [
+   0.1232,
+   0.0779,
+   0.0323
+  ],
+  "sink": 0.45
+ },
+ "SM_HC_Rock_Moss_E": {
+  "slot": "R4",
+  "source": "rock_moss_set_01",
+  "triangles": 16548,
+  "size": [
+   1.817,
+   2.999,
+   1.205
+  ],
+  "hulls": 1,
+  "hull_triangles": 92,
+  "metres_per_uv": 13.526,
+  "albedo": [
+   0.1388,
+   0.0914,
+   0.0407
+  ],
+  "sink": 0.45
+ },
+ "SM_HC_Rock_Moss_F": {
+  "slot": "R4",
+  "source": "rock_moss_set_01",
+  "triangles": 8994,
+  "size": [
+   2.126,
+   2.757,
+   1.262
+  ],
+  "hulls": 1,
+  "hull_triangles": 68,
+  "metres_per_uv": 13.096,
+  "albedo": [
+   0.1464,
+   0.0931,
+   0.0383
+  ],
+  "sink": 0.45
+ },
+ "SM_HC_Slab": {
+  "slot": "R5",
+  "source": "rock_face_02",
+  "triangles": 59083,
+  "size": [
+   4.9,
+   3.918,
+   4.901
+  ],
+  "hulls": 9,
+  "hull_triangles": 406,
+  "metres_per_uv": 7.073,
+  "albedo": [
+   0.1841,
+   0.1345,
+   0.0608
+  ],
+  "sink": 0.35
+ },
+ "SM_HC_Log": {
+  "slot": "D1",
+  "source": "dead_tree_trunk_02",
+  "triangles": 83128,
+  "size": [
+   4.051,
+   1.056,
+   1.055
+  ],
+  "hulls": 5,
+  "hull_triangles": 192,
+  "metres_per_uv": 2.821,
+  "albedo": [
+   0.1464,
+   0.094,
+   0.0502
+  ],
+  "sink": 0.08
+ },
+ "SM_HC_Driftwood": {
+  "slot": "D2",
+  "source": "dead_tree_trunk",
+  "triangles": 101802,
+  "size": [
+   3.051,
+   0.278,
+   0.29
+  ],
+  "hulls": 3,
+  "hull_triangles": 120,
+  "metres_per_uv": 1.568,
+  "albedo": [
+   0.0461,
+   0.0332,
+   0.0165
+  ],
+  "sink": 0.04
+ },
+ "SM_HC_Stump": {
+  "slot": "D3",
+  "source": "tree_stump_01",
+  "triangles": 41046,
+  "size": [
+   1.426,
+   1.59,
+   0.573
+  ],
+  "hulls": 1,
+  "hull_triangles": 68,
+  "metres_per_uv": 2.139,
+  "albedo": [
+   0.1249,
+   0.0864,
+   0.0471
+  ],
+  "sink": 0.14
+ },
+ "SM_HC_BranchPile": {
+  "slot": "D4",
+  "source": "dry_branches_medium_01",
+  "triangles": 50726,
+  "size": [
+   2.043,
+   1.396,
+   0.765
+  ],
+  "hulls": 0,
+  "hull_triangles": 0,
+  "metres_per_uv": 0.928,
+  "albedo": [
+   0.0855,
+   0.069,
+   0.055
+  ],
+  "sink": 0.03
+ },
+ "SM_HC_Fern_A": {
+  "slot": "G3 stand-in",
+  "source": "fern_02",
+  "triangles": 784,
+  "size": [
+   0.552,
+   0.613,
+   0.287
+  ],
+  "hulls": 0,
+  "hull_triangles": 0,
+  "metres_per_uv": 0.672,
+  "albedo": [
+   0.0872,
+   0.1126,
+   0.0214
+  ],
+  "sink": 0.02
+ },
+ "SM_HC_Fern_B": {
+  "slot": "G3 stand-in",
+  "source": "fern_02",
+  "triangles": 2384,
+  "size": [
+   0.99,
+   0.894,
+   0.428
+  ],
+  "hulls": 0,
+  "hull_triangles": 0,
+  "metres_per_uv": 0.895,
+  "albedo": [
+   0.0887,
+   0.116,
+   0.0209
+  ],
+  "sink": 0.02
+ },
+ "SM_HC_Fern_C": {
+  "slot": "G3 stand-in",
+  "source": "fern_02",
+  "triangles": 2248,
+  "size": [
+   0.874,
+   0.765,
+   0.349
+  ],
+  "hulls": 0,
+  "hull_triangles": 0,
+  "metres_per_uv": 0.801,
+  "albedo": [
+   0.0884,
+   0.116,
+   0.0209
+  ],
+  "sink": 0.02
+ },
+ "SM_HC_Fern_D": {
+  "slot": "G3 stand-in",
+  "source": "fern_02",
+  "triangles": 816,
+  "size": [
+   0.573,
+   0.593,
+   0.213
+  ],
+  "hulls": 0,
+  "hull_triangles": 0,
+  "metres_per_uv": 0.728,
+  "albedo": [
+   0.0893,
+   0.1182,
+   0.0205
+  ],
+  "sink": 0.02
+ }
+}

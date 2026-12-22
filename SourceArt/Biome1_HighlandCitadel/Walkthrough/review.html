@@ -1,0 +1,77 @@
+﻿<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>High Citadel · Walkthrough</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;background:#12181e;color:#f3f3f1;font:16px system-ui;max-width:1850px;padding:3vw}
+header,nav,aside{display:flex;gap:14px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}
+h1{margin:.3em 0;font:normal clamp(22px,3vw,44px) Georgia}small,aside{font-size:14px;color:#bdc9d2}button,select{padding:.7em;background:#22303c;color:inherit;border:1px solid #506170;border-radius:5px;font:inherit;max-width:100%;cursor:pointer}
+main{display:grid;grid-template-columns:1fr 1fr;gap:1vw;margin:2em 0 1em}figure{margin:0}img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+figcaption{font-size:.77em;color:#cad5dd;letter-spacing:2px;margin-bottom:1em}
+main.overlay{position:relative;display:block;max-width:1250px}main.overlay figure+figure{position:absolute;inset:0;clip-path:inset(0 0 0 var(--edge,50%))}main.overlay figcaption{display:none}
+main.blend figure+figure{clip-path:none;opacity:var(--mix,.5)}
+input{accent-color:#dbaf70;width:240px}footer{margin-top:1.8em;color:#a3b3bc}button:hover{border-color:#dbaf70}
+@media(max-width:870px){main{grid-template-columns:1fr;gap:1.4em}}
+</style>
+<header><div><small>BIOME 01 &nbsp; / &nbsp; HIGH CITADEL</small><h1 id="title"></h1></div>
+<nav><button id="prev" aria-label="Previous view">←</button><select id="views" aria-label="Walkthrough view"></select><button id="next" aria-label="Next view">→</button></nav></header>
+<main id="stage"><figure><figcaption>WALKTHROUGH ART</figcaption><img id="ref" alt="Concept painting"></figure><figure><figcaption>UNREAL GREYBOX</figcaption><img id="shot" alt="Unreal capture"></figure></main>
+<aside><select id="mode" aria-label="Comparison mode"><option value="pair">Side by side</option><option value="wipe">Split slider</option><option value="blend">Overlay</option></select>
+<input hidden type="range" id="split" value="50" aria-label="Image split"><label id="baseline">Compare with <select id="before"><option value="">Walkthrough art</option><option value="Before05">Previous pass</option><option value="Before04">Third shoreline pass</option><option value="Before03">Second shoreline pass</option><option value="Before02">First shoreline pass</option><option value="Before01">First blockout</option></select></label><span id="camera"></span></aside>
+<footer><a style="color:#dbaf70" href="../../../Saved/HighCitadel/Crossing.jpg">Walk from the west ledge to the cathedral stairs</a> &nbsp; · &nbsp; <a style="color:#dbaf70" href="../../../Saved/HighCitadel/CitadelWalk.jpg">Walk from the alpine stairs through the citadel gate</a> &nbsp; · &nbsp; Use the arrow keys to move between views. To visit the same spot in Unreal, pilot the named camera in the HighCitadel/Walkthrough folder.</footer>
+<script>
+const names=["00b_Establishing_Overview_Valley_And_Citadel","01_Start_GlacialLake_And_PeatFens","02_Path_Shoreline_Up_To_Highlands","03_Outer_Wilderness_Highlands_Trail","04_Path_Highlands_Into_SnowyRiverValley","05_Path_GorgeRoad_Approach_To_OuterGate","06_Outer_Gate_And_Gorge","07_Path_Through_OuterGate_Into_LowerVillage","08_Village_Square_CombatDistrict","09_Path_VillageAlley_To_BonfireOutpost","10_Village_Bonfire_SafeOutpost","11_Path_UnderCoveredArch_Up_UpperVillageTerraces","12_Path_UpperVillage_Exit_To_CliffSwitchback","13_Canyon_Pinch_And_WeepingChasm","14_Path_PastWaterfallSpray_To_WatchtowerBridge","15_Path_Crossing_CanyonBridge_To_ChasmAscent","16_Path_TopOfAlpineStairs_Reveal_ChasmBridge","17_Path_ChasmBridge_To_CitadelMainGate","18_Path_ThroughCitadelGate_To_UpperTerraceSteps","19_Citadel_Upper_Terrace_Overlook","20_Path_UpperTerrace_Cloister_To_ThroneRoomDoors","21_Citadel_ThroneRoom_SafeHub"]
+const el=id=>document.getElementById(id),v=el('views')
+for(const n of names)v.add(new Option(n.split('_')[0]+'   '+n.slice(n.indexOf('_')+1).replaceAll('_',' ').replace(/([a-z])([A-Z])/g,'$1 $2')))
+function show(i){
+ v.selectedIndex=(i+names.length)%names.length
+ let n=names[v.selectedIndex],k=n.split('_')[0]
+ el('title').textContent=v.selectedOptions[0].text
+ const valley=['04','05','06'].includes(k)
+ const village=['07','08','09'].includes(k)
+ const upper=['10','11','12'].includes(k)
+ const chasm=['13','14','15'].includes(k)
+ const citadel=['16','17','18'].includes(k)
+ const proof=k==='07'||k==='10'||k==='15'
+ const revised=citadel||chasm||upper||village||valley||['01','02','03'].includes(k)
+ el('baseline').hidden=!revised
+ const before=el('before')
+ const town=[['BeforeTown','Previous pass']]
+ const entries=citadel?[...town,['BeforeCitadel','Before the citadel finish']]:chasm?[...town,['BeforeCitadel','Before the citadel'],['BeforePass02','Earlier pass'],['BeforePass','Before the cliff walk'],['BeforeChasm','First blockout']]:upper?[...town,['BeforeChasm','Before the chasm pass'],['BeforeTerraces02','Earlier terraces'],['BeforeTerraces','First blockout']]:
+   village?[...town,['BeforeChasm','Before the chasm pass'],['BeforeTerraces02','Earlier terraces'],['BeforeCathedral','Before cathedral correction'],['BeforeVillage02','Earlier village'],['BeforeVillage','First village blockout']]:
+   valley?[['BeforeGateDressing','Previous pass'],['BeforeGorgeFinish','Before the gorge finish'],['BeforeBend','Before the gate turn'],['BeforeValley','First valley blockout']]:
+   [['Before05','Previous pass'],['Before04','Third shoreline pass'],['Before03','Second shoreline pass'],['Before02','First shoreline pass'],['Before01','First blockout']]
+ if(proof)entries.push(['Cathedral','Hide the cathedral'])
+ const last=before.value,index=before.selectedIndex
+ before.replaceChildren(new Option('Walkthrough art',''),...entries.map(([key,text])=>new Option(text,key)))
+ before.selectedIndex=!revised||!index||(!proof&&last==='Cathedral')?0:last==='Cathedral'?before.options.length-1:Math.min(index,entries.length-(proof?1:0))
+ const baseline=before.value
+ const suffix=baseline==='Cathedral'?'_hidden':''
+ el('ref').src=baseline?'../../../Saved/HighCitadel/'+baseline+'/'+k+suffix+'.png':'../../../Biome1_HighlandCitadel/ConceptArt/Walkthrough/'+n+'.jpg'
+ el('ref').alt=baseline?el('before').selectedOptions[0].text:'Walkthrough art'
+ el('ref').previousElementSibling.textContent=el('ref').alt.toUpperCase()
+ el('shot').previousElementSibling.textContent=(village||upper||chasm||citadel)?'TOWN FINISH':revised?'REVISED TERRAIN':'UNREAL GREYBOX'
+ el('shot').src='../../../Saved/HighCitadel/Views/'+k+'.png'
+ el('camera').textContent='HCW_View_'+k
+}
+el('before').onchange=()=>show(v.selectedIndex)
+el('prev').onclick=()=>show(v.selectedIndex-1)
+el('next').onclick=()=>show(v.selectedIndex+1)
+v.onchange=()=>show(v.selectedIndex)
+function compare(){
+ const mode=el('mode').value,slider=el('split'),stage=el('stage')
+ stage.classList.toggle('overlay',mode!=='pair')
+ stage.classList.toggle('blend',mode==='blend')
+ slider.hidden=mode==='pair'
+ slider.setAttribute('aria-label',mode==='blend'?'Opacity of Unreal capture':'Image split')
+ stage.style.setProperty('--mix',slider.value/100)
+ stage.style.setProperty('--edge',slider.value+'%')
+}
+el('mode').onchange=compare
+el('split').oninput=compare
+window.onkeydown=e=>{if(e.target.tagName==='SELECT'||e.target===el('split'))return
+ if(e.key==='ArrowRight')show(v.selectedIndex+1)
+ if(e.key==='ArrowLeft')show(v.selectedIndex-1)}
+const initial=names.findIndex(n=>n.startsWith(location.hash.slice(1)+'_'))
+show(initial<0?16:initial)
+</script></html>
+
