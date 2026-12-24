@@ -1,7 +1,7 @@
 # Statues for the cathedral front (to generate in Meshy)
 
 The eight niches on the main front get one statue each. The pictures in this folder are cut from
-`SourceArt/Cathedral/References/Front_statues_closeup.JPG`, `Front_closeup_3.jpg` and `Front_statues_closeup_2.jpg`.
+`SourceArt/Cathedral/References/Front_statues_closeup.JPG`, `Front_closeup_3.jpg` and `Front_statues_closeup_2.jpg` (local only, not in Git).
 They are small, so give Meshy the picture **and** the prompt; the prompt carries most of the detail.
 
 ## Meshy settings

@@ -24,6 +24,9 @@ __pycache__/
 # Blender's backup of the previous save
 *.blend1
 
+# Reference photos from the web: kept on disk only, they aren't ours to share
+SourceArt/Cathedral/References/
+
 # Editor tool state
 .Aura/
 

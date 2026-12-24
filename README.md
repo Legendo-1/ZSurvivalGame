@@ -2,9 +2,9 @@
 
 A co-op, third-person dark fantasy action-RPG set in the 19th century, made with Unreal Engine 5.8 and C++ (work in progress).
 
-![The village square in The Highland Citadel: timber houses, lamps and forges along a cobbled street](Docs/Media/biome1_08_village_square.jpg)
+![A trail along a river through a wooded highland valley, with a lit gatehouse and rock spires in the distance](Docs/Media/biome1_04_valley_trail.jpg)
 
-*The village square in Biome 1, The Highland Citadel. All in-engine pictures on this page are captured in the Unreal editor viewport.*
+*The highland valley trail in Biome 1, The Highland Citadel. All in-engine pictures on this page are captured in the Unreal editor viewport.*
 
 The repository is called **ZSurvivalGame** because the project started as a zombie survival prototype. I later decided to make an action-RPG instead, but kept the repo name.
 
@@ -24,13 +24,13 @@ A walk from a glacial loch, over the moor and up a gorge, through a fortified mo
 
 | | |
 |:-:|:-:|
-| ![A glacial loch with a sea stack and driftwood on the shore](Docs/Media/biome1_01_loch.jpg)<br>Loch and sea stack | ![A trail through a wooded valley beside a river](Docs/Media/biome1_04_valley_trail.jpg)<br>Highland valley trail |
+| ![A glacial loch with a sea stack and driftwood on the shore](Docs/Media/biome1_01_loch.jpg)<br>Loch and sea stack | ![Ruined stone arches beside a moor path above a misty loch](Docs/Media/biome1_03_moor_abbey.jpg)<br>Moor abbey ruins above the loch |
 | ![A snowy road along a river to a gatehouse between basalt cliffs](Docs/Media/biome1_05_gorge_road.jpg)<br>Gorge road to the outer gate | ![The village street seen from inside the gatehouse arch](Docs/Media/biome1_07_outer_gate.jpg)<br>Through the outer gate |
-| ![A terrace with an iron railing above a misty mountain valley](Docs/Media/biome1_19_citadel_overlook.jpg)<br>Citadel overlook | ![A vaulted stone hall with a fire pit and a throne](Docs/Media/biome1_21_throne_hall.jpg)<br>Throne hall |
+| ![Timber houses, lamps and forges along a cobbled street](Docs/Media/biome1_08_village_square.jpg)<br>Village square | ![A cliff path beside a waterfall, with a watchtower and a bridge over a misty chasm](Docs/Media/biome1_13_weeping_chasm.jpg)<br>Weeping chasm, watchtower and bridge |
 
-Every area is built towards a concept painting and checked from the same camera position:
+Every area is built towards a concept painting and checked from the same camera position. Painting on the left, Unreal Engine 5.8 on the right:
 
-![The citadel overlook: concept painting on the left, the same view in Unreal Engine on the right](Docs/Media/biome1_19_concept_vs_engine.jpg)
+![Two rows, the loch and the valley trail: concept painting on the left, the same view in Unreal Engine 5.8 on the right](Docs/Media/biome1_concept_vs_engine.jpg)
 
 ## Repository layout
 

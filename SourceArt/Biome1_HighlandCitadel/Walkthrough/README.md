@@ -16,7 +16,7 @@ The landscape uses `MI_HC_Landscape` (textures, weightmaps, Runtime Virtual Text
 
 `grade.py` holds the values of `MPC_HC_Grade`. `renderflags.py` runs before every save: it keeps the far ranges out of shadows and ray tracing, the small plants out of ray tracing and Nanite on the rock skins, and rebuilds the landscape's physical materials, so the map opens without warnings (`run.ps1 renderflags` runs it alone). `audit_meshes.py` is the read-only check behind it (`HC_PROBE_EXEC`).
 
-`run.ps1` now fails when a material doesn't compile, because such captures show Unreal's grey default. `probe.py` can profile the GPU: `HC_PROBE_PROFILE=4` with `HC_PROBE_VIEWPORT=1`.
+`run.ps1` now fails when a material doesn't compile, because such captures show Unreal's grey default. `probe.py` can profile the GPU: `HC_PROBE_PROFILE=4` with `HC_PROBE_VIEWPORT=1`. `HC_SHOT_SIZE=1920x1080` sets the size of viewport shots (the README pictures use it; the default is 1152x648).
 
 ## Realism Step 3 (22 December 2026)
 

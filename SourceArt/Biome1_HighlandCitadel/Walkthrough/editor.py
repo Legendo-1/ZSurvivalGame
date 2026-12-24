@@ -47,7 +47,7 @@ def viewport_shot(name,x,y,z,az,pitch,fov,dest,frames,commands=()):
     yield
     path=(Path(dest)/(name+'.png')).as_posix()
     if os.path.exists(path):os.remove(path)
-    u.SystemLibrary.execute_console_command(world,'HighResShot 1152x648 filename="%s"'%path)
+    u.SystemLibrary.execute_console_command(world,'HighResShot %s filename="%s"'%(os.environ.get('HC_SHOT_SIZE','1152x648'),path))   # HC_SHOT_SIZE=1920x1080 for README pictures
     for _ in range(600):
         yield
         if os.path.exists(path):break
