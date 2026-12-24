@@ -40,7 +40,7 @@ def compare(root,shell):
     with_crags(H,root)
     return {k:skyline(H,cameras[k],pts,shell)[:,0] for k,pts in profile.items()}
 if __name__=='__main__':
-    before=compare(out/'Before04',(-260,-850,60,920,620,880))
+    before=compare(out/'_Archive/Before04',(-260,-850,60,920,620,880))
     after=compare(out,(-260,-850,60,920,620,880))
     data={}
     for k,pts in profile.items():

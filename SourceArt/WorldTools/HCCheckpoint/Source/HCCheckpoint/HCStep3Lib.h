@@ -3,7 +3,7 @@
 #include "HCStep3Lib.generated.h"
 class UMaterialInterface;
 class UUserDefinedStruct;
-// Realism Step 3 (Biome1_HighlandCitadel/Specs/STEP3_ORGANIC_PALETTE.md): the test map's landscape patch, the two
+// Realism Step 3 (Docs/Biomes/Biome1_HighlandCitadel/Specs/STEP3_ORGANIC_PALETTE.md): the test map's landscape patch, the two
 // World Partition runtime grids, and the row type of the PCG mesh table. Editor only; no asset refers to this plugin.
 UCLASS()
 class UHCStep3Lib : public UBlueprintFunctionLibrary {

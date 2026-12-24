@@ -2,7 +2,7 @@
 import math,json,numpy as np
 from pathlib import Path
 out=Path(__file__).resolve().parents[3]/'Saved/HighCitadel'
-previous=out/'BeforeVillage'
+previous=out/'_Archive/BeforeVillage'
 def read(f):return json.loads(f.read_text())
 def height(d):return np.fromfile(d/'HighCitadel.r16','<u2').reshape(2017,-1)
 site=read(out/'site.json')
@@ -14,7 +14,7 @@ x,y=(i-1008)/1.008,(1008-j)/1.008
 lower=(x>-27)&(x<51)&(y>-33)&(y<102)
 cliff=(x>-159)&(x<18)&(y>217)&(y<390)
 cliff|=(x>-171)&(x<12)&(y>346)&(y<560)
-before=out/'BeforePass'
+before=out/'_Archive/BeforePass'
 M=height(before)
 J,I=np.where(M!=H)
 assert np.all((J>=417)&(J<737)&(I>=909)&(I<1280)), 'Unrelated terrain edits'

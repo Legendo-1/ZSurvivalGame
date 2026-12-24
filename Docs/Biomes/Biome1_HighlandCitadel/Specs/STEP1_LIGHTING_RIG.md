@@ -1,6 +1,6 @@
 # Step 1: lighting rig, sky, fog and grade (Biome 1)
 
-> Part of the realism track in [WORKFLOW.md](../WORKFLOW.md#realism-track-from-21-december-2026). It follows the [realism rules](../../ENVIRONMENT_WORKFLOW.md#realism-rules-decided-21-december-2026). Written 21 December 2026.
+> Part of the realism track in [WORKFLOW.md](../WORKFLOW.md#realism-track-from-21-december-2026). It follows the [realism rules](../../../ENVIRONMENT_WORKFLOW.md#realism-rules-decided-21-december-2026). Written 21 December 2026.
 > Values marked *start* are first guesses, to be tuned against the reference images. They aren't locked.
 > **Done 21 December 2026:** rig built, camera-keyed tricks stripped, tuning pass, Kevin's PIE check and benchmark (below). The retired actors were deleted (`run.ps1 strip` with `HC_STRIP=purge`).
 
@@ -12,7 +12,7 @@ Keep the mood of the 22 walkthrough views with one real lighting rig that the pl
 
 - Step 1 works in `/Game/Maps/Biome1_HighlandCitadel/HighCitadel_Biome1`, **the Biome 1 map** (decided 21 December 2026). It is built by the scripts in `SourceArt/Biome1_HighlandCitadel/Walkthrough/` (see its README). `L_HC_Phase3A_Test` is frozen as the legacy Gate 2 reference: don't change it.
 - When Step 1 started, the walkthrough work was not committed, so it was backed up first (`Saved/HighCitadel/Backup_*`). It was committed with Steps 1–3 on 22 December 2026.
-- Copy the current 22 captures to `Saved/HighCitadel/BeforeStep1/` as the reference.
+- Copy the current 22 captures to `Saved/HighCitadel/_Archive/BeforeStep1/` as the reference.
 
 Coordinates below are walkthrough coordinates (`cameras.py`): metres, x east, y north, z up. Unreal units are centimetres with y flipped.
 

@@ -21,6 +21,9 @@ Build/
 # Python cache
 __pycache__/
 
+# Blender's backup of the previous save
+*.blend1
+
 # Editor tool state
 .Aura/
 

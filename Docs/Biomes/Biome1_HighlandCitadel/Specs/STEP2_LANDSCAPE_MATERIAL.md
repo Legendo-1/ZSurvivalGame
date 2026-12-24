@@ -1,6 +1,6 @@
 # Step 2: terrain and master landscape material (Biome 1)
 
-> Part of the realism track in [WORKFLOW.md](../WORKFLOW.md#realism-track-from-21-december-2026). It follows the [realism rules](../../ENVIRONMENT_WORKFLOW.md#realism-rules-decided-21-december-2026). Written 21 December 2026.
+> Part of the realism track in [WORKFLOW.md](../WORKFLOW.md#realism-track-from-21-december-2026). It follows the [realism rules](../../../ENVIRONMENT_WORKFLOW.md#realism-rules-decided-21-december-2026). Written 21 December 2026.
 > Values marked *start* are first guesses, to be tuned under the Step 1 rig.
 > **Done and committed 22 December 2026.** Kevin's PIE check passed and Gemini's review is worked in: [As built](#as-built-21-december-2026) and [Polish pass](#polish-pass-22-december-2026).
 

@@ -3,7 +3,7 @@ import numpy as np,json
 out=Path(__file__).resolve().parents[3]/'Saved/HighCitadel'
 def read(f):return np.fromfile(f,dtype='<u2').reshape(2017,2017)* (1100./65536)
 H=read(out/'HighCitadel.r16')
-old=read(out/'Before01/HighCitadel.r16')
+old=read(out/'_Archive/Before01/HighCitadel.r16')
 def ground(x,y):
     return H[np.rint((1000-y)*1.008).astype(int),np.rint((1000+x)*1.008).astype(int)]
 def sight(a,b):
@@ -26,20 +26,20 @@ for a in [-49,-43,-38,-34,-30,-27,-20,-15,-8,1,10,20]:
     print(a,round(angle[i],1),np.round([x[i],y[i],g[i]]))
 print('arch',ground(-79,-638),'ribs',ground(-60,-649),ground(-62,-608))
 current=json.loads((out/'site.json').read_text())
-prior=json.loads((out/'Before01/site.json').read_text())
+prior=json.loads((out/'_Archive/Before01/site.json').read_text())
 pts=current['road']
-pre_valley=read(out/'BeforeValley/HighCitadel.r16')
+pre_valley=read(out/'_Archive/BeforeValley/HighCitadel.r16')
 assert np.array_equal(pre_valley[:1432,833:],old[:1432,833:]),'Unexpected changes in shoreline baseline'
 assert np.array_equal(H[1432:],pre_valley[1432:]),'Shoreline heights changed'
-before_town=read(out/'BeforeVillage/HighCitadel.r16')
+before_town=read(out/'_Archive/BeforeVillage/HighCitadel.r16')
 assert np.array_equal(before_town[:1031,981:],old[:1031,981:]),'Unexpected changes east of the tributary before village pass'
 assert np.array_equal(before_town[:905,833:],old[:905,833:]),'Unexpected changes north of the tributary before village pass'
-assert prior['plots']==json.loads((out/'BeforeVillage/site.json').read_text())['plots']
+assert prior['plots']==json.loads((out/'_Archive/BeforeVillage/site.json').read_text())['plots']
 assert prior['road'][10:15]==pts[36:41]
 # Preserve the original high route through the previous pass, then check
 # that exactly the designed 13 to 15 section has taken its place.
 from pass_ground import WEST,EAST
-before_pass=json.loads((out/'BeforePass/site.json').read_text())['road']
+before_pass=json.loads((out/'_Archive/BeforePass/site.json').read_text())['road']
 assert [p for p in prior['road'] if p[1]>=277]==[p for p in before_pass if p[1]>=277]
 assert pts==([p for p in before_pass if p[1]<277]+[list(p) for p in WEST[:-1]+EAST]+
             [p for p in before_pass if p[1]>581])

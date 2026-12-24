@@ -1,6 +1,6 @@
 # Step 3: organic asset palette and PCG (Biome 1)
 
-> Part of the realism track in [WORKFLOW.md](../WORKFLOW.md#realism-track-from-21-december-2026). It follows the [realism rules](../../ENVIRONMENT_WORKFLOW.md#realism-rules-decided-21-december-2026), especially 7–12. Written 21 December 2026.
+> Part of the realism track in [WORKFLOW.md](../WORKFLOW.md#realism-track-from-21-december-2026). It follows the [realism rules](../../../ENVIRONMENT_WORKFLOW.md#realism-rules-decided-21-december-2026), especially 7–12. Written 21 December 2026.
 > This is the shopping list for Gate 5. Kevin approves it before anything is downloaded or bought.
 
 ## Status (24 December 2026)
@@ -319,7 +319,7 @@ Editor viewport on the RTX 2070, High. Compare the numbers with each other, not 
 - Nanite Overdraw: low on all scans, high in tree crowns. Views 12 and 14 are very hot round the falls; how much of that was there before Step 3b was not measured.
 - `M_HC_Rock`: the Icelandic Rock Cliff normal makes no visible difference and is not used. The Icelandic Moss colour makes a barely visible one, costs under 3 MB and stays. `HC_ROCK_DETAIL=fab` and `HC_ROCK_MOSS=plain` rebuild the variants.
 
-Sheets (painting, Step 3a, now): `Saved/HighCitadel/Step3b_Moor`, `Step3b_Gate`, `Step3b_TownCitadel`, `Step3b_AssetTest`.
+Sheets (painting, Step 3a, now): `Saved/HighCitadel/_Archive/Step3b_Moor`, `_Archive/Step3b_Gate`, `_Archive/Step3b_TownCitadel`, `_Archive/Step3b_AssetTest`.
 
 ### Open after Step 3b
 

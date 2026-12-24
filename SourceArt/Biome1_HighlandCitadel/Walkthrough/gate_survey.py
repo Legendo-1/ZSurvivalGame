@@ -48,8 +48,8 @@ def measure(directory):
 if __name__=='__main__':
     targets=[[509,107],[679,77],[363,357],[642,358],[602,190]]
     summary={'image_size':[960,540],'sequence':['left window','right window','left lamp','right lamp','arch crest'],
-             'reference_points':targets,'before_turn':measure(out/'BeforeBend'),
-             'previous':measure(out/'BeforeGorgeFinish'),'current':measure(out)}
+             'reference_points':targets,'before_turn':measure(out/'_Archive/BeforeBend'),
+             'previous':measure(out/'_Archive/BeforeGorgeFinish'),'current':measure(out)}
     for key in ('before_turn','previous','current'):
         data=summary[key]
         data['mean_landmark_error_px']=round(sum(math.dist(p,q) for p,q in zip(data['landmarks'],targets))/len(targets),1)

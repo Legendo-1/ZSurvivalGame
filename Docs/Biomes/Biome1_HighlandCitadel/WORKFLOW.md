@@ -1,6 +1,6 @@
 # Biome 1 — The Highland Citadel: status and next steps
 
-> Biome 1 follows the shared [ENVIRONMENT_WORKFLOW.md](../ENVIRONMENT_WORKFLOW.md), which is used for every biome. This file only covers where Biome 1 stands and what Biome 1 needs.
+> Biome 1 follows the shared [ENVIRONMENT_WORKFLOW.md](../../ENVIRONMENT_WORKFLOW.md), which is used for every biome. This file only covers where Biome 1 stands and what Biome 1 needs.
 > Updated 21 December 2026: the walkthrough look target is finished, and the realism track (Steps 1–3, specs in [Specs/](Specs/)) is planned and ready for prompt 11. Kevin decided:
 >
 > - `HighCitadel_Biome1` is the Biome 1 map.
@@ -9,19 +9,19 @@
 >
 > Realism Steps 1 (lighting rig) and 2 (landscape material) are done. Step 3 (organic palette) is built, polished and committed (24 December 2026): scanned rocks, trees and plants in every area, ground snow on trees and rocks, real firs in the chasm, and HLOD. One thing is open: Kevin's [PIE test](#step-3--organic-palette).
 >
-> The open Gate 2 items moved to the new map ([HANDOFF.md](HANDOFF.md) has the legacy greybox checkpoint of 6 December). Biome work is counted in **gates** (see [ENVIRONMENT_WORKFLOW.md](../ENVIRONMENT_WORKFLOW.md)). "Phase" only means a stage of the whole game's roadmap in [DESIGN.md](../DESIGN.md).
+> The open Gate 2 items moved to the new map ([HANDOFF.md](HANDOFF.md) has the legacy greybox checkpoint of 6 December). Biome work is counted in **gates** (see [ENVIRONMENT_WORKFLOW.md](../../ENVIRONMENT_WORKFLOW.md)). "Phase" only means a stage of the whole game's roadmap in [DESIGN.md](../../DESIGN.md).
 
 ## Which file does what
 
 | File | What it is | Who changes it | Open it when you ask… |
 |---|---|---|---|
-| [ENVIRONMENT_WORKFLOW.md](../ENVIRONMENT_WORKFLOW.md) | The method for every biome: the gates, the roles, the prompt templates | Rarely; Claude Code when Kevin changes the method | "How do we work, and who does what?" |
+| [ENVIRONMENT_WORKFLOW.md](../../ENVIRONMENT_WORKFLOW.md) | The method for every biome: the gates, the roles, the prompt templates | Rarely; Claude Code when Kevin changes the method | "How do we work, and who does what?" |
 | [PLAN.md](PLAN.md) | The Gate 1 brief: name, creative decisions, concept-art index, the first roadmap. History and creative direction | Almost never | "What was the original idea?" |
 | [WORLD_DESIGN_DOC.md](WORLD_DESIGN_DOC.md) | The spec: every coordinate, height, landmark, sightline and design decision | Claude Code, in the same session as any decision that changes a number | "Where is it, how high, why this way?" |
 | **WORKFLOW.md** (this file) | Status by gate, the checklists, and the next prompts with which AI gets each | Claude Code at the end of each session (ticks boxes) | "Where are we and what do I do next?" |
 | [HANDOFF.md](HANDOFF.md) | The build log: what was built and measured, how to rebuild and re-check it, and the "paste into a fresh chat" block | Claude Code at the end of each session | "What exactly exists, and how do I rerun it?" or starting a fresh chat |
 | [Specs/](Specs/) | Specs for the realism track: [lighting rig](Specs/STEP1_LIGHTING_RIG.md), [landscape material](Specs/STEP2_LANDSCAPE_MATERIAL.md), [organic palette](Specs/STEP3_ORGANIC_PALETTE.md) | Claude Code, when a step's plan changes | "What exactly does this step build, and when is it done?" |
-| [Walkthrough README](../SourceArt/Biome1_HighlandCitadel/Walkthrough/README.md) | How the walkthrough map and its 22 review views are built and captured | Claude Code, with each walkthrough pass | "How do I rebuild or re-capture the views?" |
+| [Walkthrough README](../../../SourceArt/Biome1_HighlandCitadel/Walkthrough/README.md) | How the walkthrough map and its 22 review views are built and captured | Claude Code, with each walkthrough pass | "How do I rebuild or re-capture the views?" |
 
 ## What Biome 1 taught us
 
@@ -105,7 +105,7 @@ The ticked items were done in the legacy map `L_HC_Phase3A_Test`. The open ones 
 
 ## Realism track (from 21 December 2026)
 
-Decided on 21 December 2026, after Kevin asked how to make the walkthrough look real: stones with poor shapes and repeating textures, trees that all look alike, and hard building edges. The rules are in [ENVIRONMENT_WORKFLOW.md](../ENVIRONMENT_WORKFLOW.md#realism-rules-decided-21-december-2026). The order is light first, then ground, then organic assets, then architecture. Each step is judged in PIE and against the 22 review views, with the paintings and `SecondPass.jpg` as the target.
+Decided on 21 December 2026, after Kevin asked how to make the walkthrough look real: stones with poor shapes and repeating textures, trees that all look alike, and hard building edges. The rules are in [ENVIRONMENT_WORKFLOW.md](../../ENVIRONMENT_WORKFLOW.md#realism-rules-decided-21-december-2026). The order is light first, then ground, then organic assets, then architecture. Each step is judged in PIE and against the 22 review views, with the paintings and `SecondPass.jpg` as the target.
 
 | Step | Spec | Depends on | Model |
 |---|---|---|---|
@@ -115,7 +115,7 @@ Decided on 21 December 2026, after Kevin asked how to make the walkthrough look 
 | 4 Architecture | Gate 7, realism rules 13–15: modular Gothic kit on 1–2 trim sheets, bevels, decals | Steps 1–3, the hub decision | Opus 5.5 |
 
 ### Step 1 — lighting rig (done 21 December 2026)
-- [x] Commit or back up the walkthrough work. Copy the current captures to `Saved/HighCitadel/BeforeStep1/`.
+- [x] Commit or back up the walkthrough work. Copy the current captures to `Saved/HighCitadel/_Archive/BeforeStep1/`.
 - [x] Captures through the map's post-process with Lumen, no capture-only settings (the editor's level viewport: scene captures run without Lumen here).
 - [x] Build the rig (as built: EV100 2.25–2.65 and no interior volumes, see the spec's findings):
   - one sun;
@@ -192,7 +192,7 @@ Decided on 21 December 2026, after Kevin asked how to make the walkthrough look 
 ## Open question for Kevin: where does the hub live?
 
 Biomes are reached through the hub or fast travel. Two documents disagree on what the hub is:
-- [DESIGN.md](../DESIGN.md) says the hub is **its own small static level**.
+- [DESIGN.md](../../DESIGN.md) says the hub is **its own small static level**.
 - [WORLD_DESIGN_DOC.md](WORLD_DESIGN_DOC.md) makes the **Throne Room inside the Citadel at the top of Biome 1** the game's main hub.
 
 Options:
@@ -220,10 +220,10 @@ Codex is not in this list on purpose: since Gate 2, **Claude Code is the only on
 Steps 1–4 below are done. Continue at step 5.
 
 **1. Claude Code — Sonnet 5.5: Gate 0** *(done)*
-> Read ENVIRONMENT_WORKFLOW.md and Biome1_HighlandCitadel/WORKFLOW.md. Do the Gate 0 checklist for Biome 1: enable the PCG plugin, add `__pycache__/` to .gitignore, and propose a mapping for the missing physical surface types (Rock, Mud, Grass, Cobble, Water) and the AUDIO.md footsteps, but wait for my yes before changing them. Then show me git status and the commit you'd make for the Highland Citadel work. Don't commit until I say so. Tick the boxes when done.
+> Read Docs/ENVIRONMENT_WORKFLOW.md and Docs/Biomes/Biome1_HighlandCitadel/WORKFLOW.md. Do the Gate 0 checklist for Biome 1: enable the PCG plugin, add `__pycache__/` to .gitignore, and propose a mapping for the missing physical surface types (Rock, Mud, Grass, Cobble, Water) and the Docs/Systems/AUDIO.md footsteps, but wait for my yes before changing them. Then show me git status and the commit you'd make for the Highland Citadel work. Don't commit until I say so. Tick the boxes when done.
 
 **2. Claude Code — Opus 5.5: Gate 2 plan** *(done)*
-> Read ENVIRONMENT_WORKFLOW.md, Biome1_HighlandCitadel/WORKFLOW.md, WORLD_DESIGN_DOC.md and HANDOFF.md, and look at concept images 01, 04 and 05. Plan Gate 2 for Biome 1: the switchback routes from the upper Moraine bench to Canyon Pinch and from Canyon Pinch to Crown Spire (grade 25–30°), the summit fix, and greybox boxes for the buildings at real heights. Keep all five pad cores, the three Moraine terraces and the water beds. Give me the plan as a short list with coordinates and path lengths, plus anything you'd change in the design. Don't build anything yet.
+> Read Docs/ENVIRONMENT_WORKFLOW.md, Docs/Biomes/Biome1_HighlandCitadel/WORKFLOW.md, WORLD_DESIGN_DOC.md and HANDOFF.md, and look at concept images 01, 04 and 05. Plan Gate 2 for Biome 1: the switchback routes from the upper Moraine bench to Canyon Pinch and from Canyon Pinch to Crown Spire (grade 25–30°), the summit fix, and greybox boxes for the buildings at real heights. Keep all five pad cores, the three Moraine terraces and the water beds. Give me the plan as a short list with coordinates and path lengths, plus anything you'd change in the design. Don't build anything yet.
 
 **3. ChatGPT — 6.2 High: review the plan** *(done)*
 Paste the plan from step 2 with the "review a plan" prompt in ENVIRONMENT_WORKFLOW.md. Bring the answer back to Claude Code.
@@ -241,7 +241,7 @@ Use the "screenshot review" prompt in ENVIRONMENT_WORKFLOW.md with concept image
 **8. You: try Gaea Community (free).** Install it and follow a beginner mountain-and-erosion tutorial for an hour, to judge whether you like working in it before step 9 asks you to.
 
 **9. Claude Code — Opus 5.5: Gate 3 plan**
-> Read ENVIRONMENT_WORKFLOW.md, Biome1_HighlandCitadel/WORKFLOW.md (Gate 3) and HANDOFF.md, and look at concept images 00, 01, 06 and 09 next to TerrainRelief.png. Plan Gate 3 with Gaea: which guide images you export for me, the node recipe I build step by step, what I export, and how you re-stamp the pads, routes and water beds and re-check everything. Don't change the map yet.
+> Read Docs/ENVIRONMENT_WORKFLOW.md, Docs/Biomes/Biome1_HighlandCitadel/WORKFLOW.md (Gate 3) and HANDOFF.md, and look at concept images 00, 01, 06 and 09 next to TerrainRelief.png. Plan Gate 3 with Gaea: which guide images you export for me, the node recipe I build step by step, what I export, and how you re-stamp the pads, routes and water beds and re-check everything. Don't change the map yet.
 
 **10. ChatGPT — 6.2 High:** review the Gate 3 plan, then back to Claude Code to build it with you running Gaea.
 
@@ -250,16 +250,16 @@ Use the "screenshot review" prompt in ENVIRONMENT_WORKFLOW.md with concept image
 Step 1 doesn't wait for steps 5–10 above: their walk, timing and lock now happen in `HighCitadel_Biome1` (prompts 5 and 7 apply to it). The map decision is made. Before prompt 11, commit the walkthrough work, or let prompt 11 back it up first.
 
 **11. Claude Code — Opus 5.5: Step 1, lighting rig**
-> Read ENVIRONMENT_WORKFLOW.md (realism rules), Biome1_HighlandCitadel/WORKFLOW.md (realism track) and Specs/STEP1_LIGHTING_RIG.md. Back up the walkthrough as the spec says. Then switch the captures to the game's post-process with Lumen and capture the 22 views as they stand. Build the rig and grade, then remove the camera-keyed tricks area by area (moor, river gate, town, citadel), capturing after each. Keep the look of SecondPass.jpg. Report the brightness check per view, and anything that lost its look. Don't commit.
+> Read Docs/ENVIRONMENT_WORKFLOW.md (realism rules), Docs/Biomes/Biome1_HighlandCitadel/WORKFLOW.md (realism track) and Docs/Biomes/Biome1_HighlandCitadel/Specs/STEP1_LIGHTING_RIG.md. Back up the walkthrough as the spec says. Then switch the captures to the game's post-process with Lumen and capture the 22 views as they stand. Build the rig and grade, then remove the camera-keyed tricks area by area (moor, river gate, town, citadel), capturing after each. Keep the look of SecondPass.jpg. Report the brightness check per view, and anything that lost its look. Don't commit.
 
 **12. You:** look at it in PIE at views 01, 08 and 19. Run the benchmark switches from the spec with `stat unit` and `stat gpu` on the RTX 2070 laptop, at 1080p, TSR 67–75% and High. Software Lumen always goes with `r.Lumen.TraceMeshSDFs 1`. Then decide which renderer features stay, against the 60 fps target.
 
 **13. Claude Code — Opus 5.5: Step 2, landscape material**
-> Read Specs/STEP2_LANDSCAPE_MATERIAL.md. Download the listed Poly Haven ground sets, recompute the masks from the current heightfield, write the layer weightmaps, and build the master landscape material, its Biome 1 instance, the Runtime Virtual Texture and the physical materials. Retire M_Fell. Capture the 22 views and close-ups at 03 and 16. Don't commit.
+> Read Docs/Biomes/Biome1_HighlandCitadel/Specs/STEP2_LANDSCAPE_MATERIAL.md. Download the listed Poly Haven ground sets, recompute the masks from the current heightfield, write the layer weightmaps, and build the master landscape material, its Biome 1 instance, the Runtime Virtual Texture and the physical materials. Retire M_Fell. Capture the 22 views and close-ups at 03 and 16. Don't commit.
 
 **14. Gemini — strongest model: tiling and palette review** of the step 13 captures against the paintings, with the "screenshot review" prompt. Then review the shopping list in Specs/STEP3_ORGANIC_PALETTE.md: fill in exact Fab products for each search term that meet its acceptance rules, with links and prices.
 
 **15. You:** approve the list, and claim or buy the Fab items.
 
 **16. Claude Code — Opus 5.5: Step 3, organic palette** (done 24 December 2026, except the PIE test)
-> Read Specs/STEP3_ORGANIC_PALETTE.md, As built. The Fab packs are in Content/[folder]. Check them against the acceptance rules, give them instances of our master materials, put them in DT_HC_Biome1_Palette (and ROWS in step3_pcg.py), and generate all passes in L_HC_AssetTest first. After my yes, switch passes 1 and 3 on for the moor, build HLOD for Trees_Cliffs, then do the river gate (04–06). Don't commit.
+> Read Docs/Biomes/Biome1_HighlandCitadel/Specs/STEP3_ORGANIC_PALETTE.md, As built. The Fab packs are in Content/[folder]. Check them against the acceptance rules, give them instances of our master materials, put them in DT_HC_Biome1_Palette (and ROWS in step3_pcg.py), and generate all passes in L_HC_AssetTest first. After my yes, switch passes 1 and 3 on for the moor, build HLOD for Trees_Cliffs, then do the river gate (04–06). Don't commit.

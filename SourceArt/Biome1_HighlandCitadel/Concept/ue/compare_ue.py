@@ -17,7 +17,7 @@ from img import write_png, resize  # noqa: E402
 
 REPO = HERE.parents[3]
 BAKE = REPO / "Saved/HighlandConcept/ue"
-ART = REPO / "Biome1_HighlandCitadel/ConceptArt/Walkthrough"
+ART = REPO / "Docs/Biomes/Biome1_HighlandCitadel/ConceptArt/Walkthrough"
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 WIDTH = int(argv[0]) if argv else 560
 

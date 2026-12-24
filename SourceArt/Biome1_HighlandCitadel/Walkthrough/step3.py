@@ -1,4 +1,4 @@
-"""Realism Step 3: the organic palette (Biome1_HighlandCitadel/Specs/STEP3_ORGANIC_PALETTE.md).
+"""Realism Step 3: the organic palette (Docs/Biomes/Biome1_HighlandCitadel/Specs/STEP3_ORGANIC_PALETTE.md).
 run.ps1 step3, with HC_STEP3 = the stages, comma separated:
   import     textures and meshes from SourceArt/Environment/Shared (after fetch_models.py and prepare_models.py)
   materials  M_HC_Rock, M_HC_Bark, M_HC_Foliage and one instance per asset; assigns them

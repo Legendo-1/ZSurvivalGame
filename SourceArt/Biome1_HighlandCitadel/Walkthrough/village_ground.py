@@ -265,7 +265,7 @@ def mark_village(trail,data):
 
 if __name__=='__main__' and 'stage' not in globals():
     out=Path(__file__).resolve().parents[3]/'Saved/HighCitadel'
-    old=out/'BeforeVillage'
+    old=out/'_Archive/BeforeVillage'
     site=json.loads((old/'site.json').read_text())
     H=np.fromfile(old/'HighCitadel.r16','<u2').reshape(2017,-1).astype('d')*1100/65536
     site['village'],mask_data=town(H,site['road'],site['plots'])

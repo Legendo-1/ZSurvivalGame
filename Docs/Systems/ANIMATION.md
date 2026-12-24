@@ -36,6 +36,8 @@ Event Blueprint Update Animation
 
 It's read **from left to right**, and each node changes the pose a little:
 
+![ABP_Manny's AnimGraph: the cached locomotion pose, the upper-body blend, the slot, the rifle and pistol aim offsets, the Control Rig and the output pose](AnimGraph.png)
+
 ```
 Locomotion (state machine) → Main States (+ jumping/falling) → LocomotionPose (cached)
   → Layered blend per bone (the UpperBody slot from spine_01 up) → Slot (DefaultSlot) → aim offsets → Control Rig → Output Pose

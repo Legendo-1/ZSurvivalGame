@@ -5,7 +5,7 @@
 > **Official In-Game Name:** **The Highland Citadel** (Biome 1 & Summit Citadel)  
 > **Project:** ZSurvivalGame (*Cinder Wardens*) — Unreal Engine 5.8 (C++ / GAS / 1–4 Player Co-op Dark-Fantasy Action-RPG)  
 > **Genre & Tone:** 19th-century Gothic/Victorian dark fantasy (*Bloodborne*, *Dark Souls*, *Remnant*, *Anarchy Online* crafting)  
-> **Workflow Split** (roles are set in [`ENVIRONMENT_WORKFLOW.md`](../ENVIRONMENT_WORKFLOW.md)):
+> **Workflow Split** (roles are set in [`ENVIRONMENT_WORKFLOW.md`](../../ENVIRONMENT_WORKFLOW.md)):
 > - **Gate 1 (Antigravity/Gemini — Design & Art Direction, done):** World Design Document ([`WORLD_DESIGN_DOC.md`](WORLD_DESIGN_DOC.md)), annotated Biome Map ([`BIOME_MAP_SCHEMATIC.svg`](BIOME_MAP_SCHEMATIC.svg) + [`00_Biome1_World_Map.jpg`](ConceptArt/Walkthrough/00a_World_Map_Illustrated.jpg)), and complete Visual Reference suite ([`ConceptArt/`](ConceptArt/)).
 > - **Before the gates (Codex, done 5 December 2026):** the draft Python terrain, masks, vista skirt, Unreal import and water. Codex was the implementer then.
 > - **From Gate 2 on (Claude Code — implementer):** routes, greybox, terrain look, materials, PCG, lighting, architecture. **ChatGPT/Codex reviews plans** and does not edit the project. **Gemini/Antigravity** does concept art and screenshot reviews. **Kevin** plays, decides and commits.
@@ -84,7 +84,7 @@
 
 ## 3. Original Production Roadmap (replaced by the gates)
 
-This roadmap came before [`ENVIRONMENT_WORKFLOW.md`](../ENVIRONMENT_WORKFLOW.md). Each section is labelled with the gate it belongs to now. Don't tick boxes here; [WORKFLOW.md](WORKFLOW.md) tracks the status.
+This roadmap came before [`ENVIRONMENT_WORKFLOW.md`](../../ENVIRONMENT_WORKFLOW.md). Each section is labelled with the gate it belongs to now. Don't tick boxes here; [WORKFLOW.md](WORKFLOW.md) tracks the status.
 
 ### Gate 1 — World Design, Biome Map & Visual References *(Antigravity, done)*
 - [x] Create `Biome1_HighlandCitadel/` folder and lock design decisions.
@@ -107,5 +107,5 @@ This roadmap came before [`ENVIRONMENT_WORKFLOW.md`](../ENVIRONMENT_WORKFLOW.md)
 - [ ] Outer Gate (`~140 m`) + drainage culvert shortcut.
 - [ ] Hostile Moraine Amphitheater Village (`~210 m`, adapting `SourceArt/Houses/house_kit.py`) + Bonfire Safe Outpost (`1–2` NPCs).
 - [ ] Canyon Pinch (`~420 m`) switchbacks, checkpoint watchtower, and kick-down shortcut.
-- [ ] The Highland Citadel (`~780 m`, adapting `SourceArt/Cathedral/gothic_kit.py`), Upper Terrace, **Throne Room Safe Hub**, and counterweighted iron pulley-lift shortcut to the village.
+- [ ] The Highland Citadel (`~780 m`, adapting `SourceArt/Cathedral/v3/gothic_kit.py`), Upper Terrace, **Throne Room Safe Hub**, and counterweighted iron pulley-lift shortcut to the village.
 - [ ] Populate co-op enemy spawners, boss arena, environmental harvesting nodes, and hidden crafting tomes.

@@ -18,7 +18,7 @@ import img  # noqa: E402
 
 REPO = HERE.parents[2]
 OUT = REPO / "Saved/HighlandConcept"
-CONCEPT = REPO / "Biome1_HighlandCitadel/ConceptArt/Walkthrough"
+CONCEPT = REPO / "Docs/Biomes/Biome1_HighlandCitadel/ConceptArt/Walkthrough"
 import glob as _glob
 NAMES = {Path(f).name.split("_")[0]: Path(f).stem for f in _glob.glob(str(CONCEPT / "*.jpg"))}
 

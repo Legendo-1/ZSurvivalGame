@@ -1,4 +1,4 @@
-"""Realism Step 2: the master landscape material (Biome1_HighlandCitadel/Specs/STEP2_LANDSCAPE_MATERIAL.md).
+"""Realism Step 2: the master landscape material (Docs/Biomes/Biome1_HighlandCitadel/Specs/STEP2_LANDSCAPE_MATERIAL.md).
 run.ps1 landscape, with HC_LAND = the stages, comma separated:
   export    the final heights of the map -> Saved/HighCitadel/Ground/land.r16
             (then, outside Unreal: fetch_ground.py, ground_layers.py, pack_ground.py)

@@ -1,4 +1,4 @@
-"""Realism Step 1: the one lighting rig of HighCitadel_Biome1 (Biome1_HighlandCitadel/Specs/STEP1_LIGHTING_RIG.md).
+"""Realism Step 1: the one lighting rig of HighCitadel_Biome1 (Docs/Biomes/Biome1_HighlandCitadel/Specs/STEP1_LIGHTING_RIG.md).
 run.ps1 rig   builds the rig, turns the old global lights off (they stay in the map, hidden), saves and captures.
 probe.py runs it unsaved with HC_PROBE_RIG=1. HC_RIG (json) overrides entries of RIG for tests.
 

@@ -11,7 +11,7 @@ for($i=0;$i -lt $shots.Count;$i+=4){
     for($j=0;$j -lt $n;$j++){
         $shot=$shots[$i+$j]
         $k=$shot.BaseName
-        $ref=Get-ChildItem "$root/Biome1_HighlandCitadel/ConceptArt/Walkthrough/${k}_*.jpg"
+        $ref=Get-ChildItem "$root/Docs/Biomes/Biome1_HighlandCitadel/ConceptArt/Walkthrough/${k}_*.jpg"
         foreach($pic in @($ref,$shot)){
             $a=[System.Drawing.Image]::FromFile($pic.FullName)
             $gfx.DrawImage($a,576*[int]($pic.Extension -eq '.png'),324*$j,576,324)
@@ -36,7 +36,7 @@ function New-WalkthroughSheet($start,$previous,$outputName,$places){
     $titles=@('Walkthrough painting','Previous pass','Revised terrain')
     for($j=0;$j -lt 3;$j++){
         $k=($j+$start).ToString('00')
-        $ref=Get-ChildItem "$root/Biome1_HighlandCitadel/ConceptArt/Walkthrough/${k}_*.jpg"
+        $ref=Get-ChildItem "$root/Docs/Biomes/Biome1_HighlandCitadel/ConceptArt/Walkthrough/${k}_*.jpg"
         $paths=@($ref.FullName,"$dest/$previous/$k.png","$dest/Views/$k.png")
         $y=83+$j*($h+43)
         $gfx.DrawString($places[$j],$small,[System.Drawing.Brushes]::LightSteelBlue,12,($y-30))
@@ -54,22 +54,22 @@ function New-WalkthroughSheet($start,$previous,$outputName,$places){
     $font.Dispose()
     $small.Dispose()
 }
-New-WalkthroughSheet 1 'Before04' 'Lakeshore' @('01    Glacial lake and peat fens','02    Shoreline ascent','03    Looking back from the highlands')
-New-WalkthroughSheet 4 'BeforeGorgeFinish' 'RiverGate' @('04    Snowy river valley','05    Gorge road','06    Outer gate and gorge')
-New-WalkthroughSheet 13 'BeforePass02' 'Chasm' @('13    The ravine','14    Waterfall and crossing','15    Ascent to the cathedral')
-New-WalkthroughSheet 16 'BeforeCitadel' 'Citadel' @('16    Top of the alpine stairs, chasm bridge revealed','17    Chasm bridge to the citadel main gate','18    Through the gate to the upper terrace steps')
-New-WalkthroughSheet 19 'BeforeThrone' 'Throne' @('19    Upper terrace overlook','20    Cloister to the throne room doors','21    Throne room safe hub')
-New-WalkthroughSheet 10 'BeforeChasm' 'UpperVillage' @('10    Inside the outpost','11    Under the covered arch','12    Out to the cliff road')
-New-WalkthroughSheet 7 'BeforeChasm' 'LowerVillage' @('07    Through the river gate','08    Market street','09    Turn to the bonfire outpost')
-if(Test-Path "$dest/BeforeGorgeFinish/06.png"){
-    $reference=Get-ChildItem "$root/Biome1_HighlandCitadel/ConceptArt/Walkthrough/06_*.jpg"
+New-WalkthroughSheet 1 '_Archive/Before04' 'Lakeshore' @('01    Glacial lake and peat fens','02    Shoreline ascent','03    Looking back from the highlands')
+New-WalkthroughSheet 4 '_Archive/BeforeGorgeFinish' 'RiverGate' @('04    Snowy river valley','05    Gorge road','06    Outer gate and gorge')
+New-WalkthroughSheet 13 '_Archive/BeforePass02' 'Chasm' @('13    The ravine','14    Waterfall and crossing','15    Ascent to the cathedral')
+New-WalkthroughSheet 16 '_Archive/BeforeCitadel' 'Citadel' @('16    Top of the alpine stairs, chasm bridge revealed','17    Chasm bridge to the citadel main gate','18    Through the gate to the upper terrace steps')
+New-WalkthroughSheet 19 '_Archive/BeforeThrone' 'Throne' @('19    Upper terrace overlook','20    Cloister to the throne room doors','21    Throne room safe hub')
+New-WalkthroughSheet 10 '_Archive/BeforeChasm' 'UpperVillage' @('10    Inside the outpost','11    Under the covered arch','12    Out to the cliff road')
+New-WalkthroughSheet 7 '_Archive/BeforeChasm' 'LowerVillage' @('07    Through the river gate','08    Market street','09    Turn to the bonfire outpost')
+if(Test-Path "$dest/_Archive/BeforeGorgeFinish/06.png"){
+    $reference=Get-ChildItem "$root/Docs/Biomes/Biome1_HighlandCitadel/ConceptArt/Walkthrough/06_*.jpg"
     $sheet=New-Object System.Drawing.Bitmap 1184,2104
     $gfx=[System.Drawing.Graphics]::FromImage($sheet)
     $gfx.Clear([System.Drawing.Color]::FromArgb(20,27,33))
     $gfx.InterpolationMode=[System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
     $font=New-Object System.Drawing.Font 'Segoe UI',15
     $titles=@('06    Outer gate and gorge    /    Walkthrough painting','Revised approach    /    Unreal','Previous approach    /    Unreal')
-    $paths=@($reference.FullName,"$dest/Views/06.png","$dest/BeforeGorgeFinish/06.png")
+    $paths=@($reference.FullName,"$dest/Views/06.png","$dest/_Archive/BeforeGorgeFinish/06.png")
     for($i=0;$i -lt 3;$i++){
         $y=$i*696
         $gfx.DrawString($titles[$i],$font,[System.Drawing.Brushes]::White,16,($y+11))

@@ -1,5 +1,5 @@
 """Builds SM_Girona_SidePortal: the Gothic side portal of the Girona cathedral
-(reference: "Cathedral images/Right_door.jpg", "Right_side_door.jpg", "Right_side.jpg";
+(reference: "SourceArt/Cathedral/References/Right_door.jpg", "Right_side_door.jpg", "Right_side.jpg";
 "Left_door.jpg" and "Left_side_door.jpg" show the same door).
 
 The portal is built in the coordinate space of the Meshy cathedral shell

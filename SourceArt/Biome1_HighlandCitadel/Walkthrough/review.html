@@ -46,7 +46,7 @@ function show(i){
  before.selectedIndex=!revised||!index||(!proof&&last==='Cathedral')?0:last==='Cathedral'?before.options.length-1:Math.min(index,entries.length-(proof?1:0))
  const baseline=before.value
  const suffix=baseline==='Cathedral'?'_hidden':''
- el('ref').src=baseline?'../../../Saved/HighCitadel/'+baseline+'/'+k+suffix+'.png':'../../../Biome1_HighlandCitadel/ConceptArt/Walkthrough/'+n+'.jpg'
+ el('ref').src=baseline?'../../../Saved/HighCitadel/'+(baseline.startsWith('Before')?'_Archive/':'')+baseline+'/'+k+suffix+'.png':'../../../Docs/Biomes/Biome1_HighlandCitadel/ConceptArt/Walkthrough/'+n+'.jpg'
  el('ref').alt=baseline?el('before').selectedOptions[0].text:'Walkthrough art'
  el('ref').previousElementSibling.textContent=el('ref').alt.toUpperCase()
  el('shot').previousElementSibling.textContent=(village||upper||chasm||citadel)?'TOWN FINISH':revised?'REVISED TERRAIN':'UNREAL GREYBOX'

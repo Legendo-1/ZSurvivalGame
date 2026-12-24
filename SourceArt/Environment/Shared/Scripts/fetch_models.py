@@ -1,4 +1,4 @@
-"""Realism Step 3: download the Poly Haven (CC0) scans of Biome1_HighlandCitadel/Specs/STEP3_ORGANIC_PALETTE.md.
+"""Realism Step 3: download the Poly Haven (CC0) scans of Docs/Biomes/Biome1_HighlandCitadel/Specs/STEP3_ORGANIC_PALETTE.md.
 python -I fetch_models.py <dest> <sources.md>   (Blender's Python; one subfolder per asset)
 Per asset: <id>.fbx, <id>_diff.jpg (sRGB colour), <id>_nor_dx.jpg (DirectX normal), <id>_arm.jpg (R ambient occlusion,
 G roughness, B metal), and _alpha.png for plants. 2K; 4K for the hero cliffs R1 and R2. Checks every file's MD5 against

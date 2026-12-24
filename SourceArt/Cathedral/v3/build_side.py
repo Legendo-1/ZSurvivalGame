@@ -1,6 +1,6 @@
 """Builds the long sides of the Girona cathedral as sharp new stonework.
 
-Reference photos: "Cathedral images/Right_side*.jpg", "Right_door.jpg", "Left_door.jpg", "Left_side_door.jpg",
+Reference photos: "SourceArt/Cathedral/References/Right_side*.jpg", "Right_door.jpg", "Left_door.jpg", "Left_side_door.jpg",
 "Rear_right.jpg", "Tower_closeup.JPG" (the nave window beside the tower). Coordinates are those of the Meshy
 model (front = -Y, bell tower = +X, metres), as in build_front.py.
 

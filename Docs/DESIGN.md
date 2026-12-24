@@ -101,7 +101,7 @@ Built around a modular C++ system rather than separate class files per gun:
 ### **Phase 4: Level Assembly**
 
 * Construct 1 complete gray-box zone with a loop-back shortcut to checkpoint.  
-* Each biome is built gate by gate (Gates 0–8), as described in [ENVIRONMENT_WORKFLOW.md](ENVIRONMENT_WORKFLOW.md). Each biome's status is in its own WORKFLOW.md, e.g. [Biome1_HighlandCitadel/WORKFLOW.md](Biome1_HighlandCitadel/WORKFLOW.md).  
+* Each biome is built gate by gate (Gates 0–8), as described in [ENVIRONMENT_WORKFLOW.md](ENVIRONMENT_WORKFLOW.md). Each biome's status is in its own WORKFLOW.md, e.g. [Docs/Biomes/Biome1_HighlandCitadel/WORKFLOW.md](Biomes/Biome1_HighlandCitadel/WORKFLOW.md).  
 
 ## **MVP Deliverable Target**
 

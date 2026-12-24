@@ -1,4 +1,4 @@
-"""Realism Step 3: turn the Poly Haven scans into game meshes (Biome1_HighlandCitadel/Specs/STEP3_ORGANIC_PALETTE.md).
+"""Realism Step 3: turn the Poly Haven scans into game meshes (Docs/Biomes/Biome1_HighlandCitadel/Specs/STEP3_ORGANIC_PALETTE.md).
 blender -b --factory-startup --python prepare_models.py -- <PolyHaven> <Meshes>
 Reads what fetch_models.py downloaded, LOD0 only, and writes to <Meshes>:
   SM_HC_*.fbx     one mesh per file, real size, +Z up, pivot at the base centre (middle of the footprint, lowest point),

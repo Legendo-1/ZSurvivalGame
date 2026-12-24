@@ -3,7 +3,7 @@ The last alpine run turns west along a new ledge to the top of the stairs
 (view 16). A short iron bridge crosses the chasm to a rock promontory that
 carries the gate, the vaulted porch and the lower terrace (views 17 and 18).
 Called by village_ground.town() after pass_ground.py. Run it directly with
-NumPy to rebuild only this part from the copies in Saved/HighCitadel/BeforeCitadel."""
+NumPy to rebuild only this part from the copies in Saved/HighCitadel/_Archive/BeforeCitadel."""
 from pathlib import Path
 import json, struct, zlib
 import numpy as np
@@ -150,7 +150,7 @@ def citadel(H,road):
 
 if __name__=='__main__' and 'stage' not in globals():
     out=Path(__file__).resolve().parents[3]/'Saved/HighCitadel'
-    old=out/'BeforeCitadel'
+    old=out/'_Archive/BeforeCitadel'
     site=json.loads((old/'site.json').read_text())
     H=np.fromfile(old/'HighCitadel.r16','<u2').reshape(2017,-1).astype('d')*1100/65536
     before=H.copy()

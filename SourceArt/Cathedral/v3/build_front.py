@@ -1,6 +1,6 @@
 """Builds the main (west) front of the Girona cathedral as sharp new stonework.
 
-Reference photos: "Cathedral images/Front_*.jpg", "front_closeup_2.jpg", "Door_somewhere_2.jpg".
+Reference photos: "SourceArt/Cathedral/References/Front_*.jpg", "front_closeup_2.jpg", "Door_somewhere_2.jpg".
 The template is the Meshy model in /Game/Buildings/Cathedral/Version_0_2: everything here is in
 that model's Blender coordinates (front = -Y, bell tower = +X, metres), so the result lines up
 when placed with the same transform. Level position = (21180 + 100*y, 3430 + 100*x, 1300 + 100*z).

@@ -1,6 +1,6 @@
 """Builds the bell tower of the Girona cathedral as sharp new stonework.
 
-Reference photos: "Cathedral images/Tower_closeup.JPG", "Right_side*.jpg", "Right.jpg", "Rear_left.jpg",
+Reference photos: "SourceArt/Cathedral/References/Tower_closeup.JPG", "Right_side*.jpg", "Right.jpg", "Rear_left.jpg",
 "Rear_right.jpg". Coordinates are those of the Meshy model (front = -Y, bell tower = +X, metres), as in
 build_front.py. The tower is an eight-sided shaft whose front face and front-right corner are part of the
 main front (build_front.py, part "frame"); this script continues from the stubs that part leaves.

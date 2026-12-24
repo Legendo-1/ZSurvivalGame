@@ -1,7 +1,7 @@
 """Builds the rear of the Girona cathedral as sharp new stonework: the two-tier apse and the low annexes
 in the corners between the apse and the side chapels.
 
-Reference photos: "Cathedral images/Rear_left.jpg", "Rear_right.jpg", "Rear_side.jpg". Coordinates are those of
+Reference photos: "SourceArt/Cathedral/References/Rear_left.jpg", "Rear_right.jpg", "Rear_side.jpg". Coordinates are those of
 the Meshy model (front = -Y, bell tower = +X, metres), as in build_front.py. On the template the apse is a
 twelve-sided body round the point C with a buttress on every corner; a narrower twelve-sided upper tier
 rises out of it.

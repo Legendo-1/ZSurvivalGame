@@ -1,7 +1,7 @@
 #pragma once
 #include "Kismet/BlueprintFunctionLibrary.h"
 #include "HCGroundLib.generated.h"
-// Realism Step 2 (Biome1_HighlandCitadel/Specs/STEP2_LANDSCAPE_MATERIAL.md): the heights as they stand in
+// Realism Step 2 (Docs/Biomes/Biome1_HighlandCitadel/Specs/STEP2_LANDSCAPE_MATERIAL.md): the heights as they stand in
 // the map, and the layer weightmaps written by SourceArt/Biome1_HighlandCitadel/Walkthrough/ground_layers.py.
 UCLASS()
 class UHCGroundLib : public UBlueprintFunctionLibrary {

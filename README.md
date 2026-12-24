@@ -1,8 +1,12 @@
-# ZSurvival
+# Cinder Wardens
 
-Action-RPG in C++ with Unreal Engine 5 (work in progress).
+A co-op, third-person dark fantasy action-RPG set in the 19th century, made with Unreal Engine 5.8 and C++ (work in progress).
 
-The name is **ZSurvival** because the project started as a zombie survival prototype. I later decided to make an action-RPG instead, but kept the repo name. Will change name later.
+![The village square in The Highland Citadel: timber houses, lamps and forges along a cobbled street](Docs/Media/biome1_08_village_square.jpg)
+
+*The village square in Biome 1, The Highland Citadel. All in-engine pictures on this page are captured in the Unreal editor viewport.*
+
+The repository is called **ZSurvivalGame** because the project started as a zombie survival prototype. I later decided to make an action-RPG instead, but kept the repo name.
 
 ## The game
 
@@ -10,11 +14,45 @@ A co-op, third-person **dark fantasy action-RPG set in the 19th century**, souls
 
 * **Souls-like combat** with melee weapons and period firearms (revolvers, early automatic pistols and rifles). Once you start an attack or a dodge you're committed to it, and enemies have to be read and dodged.
 * **Co-op for up to 4 players.** One player hosts, and each player brings their own saved character into any game.
-* **Hub and zones:** a safe hub for crafting and upgrades, and hand-made zones with loop-back shortcuts, hidden areas, puzzles and bosses. The first zone is a city district built around a cathedral.
+* **Hub and zones:** a safe hub for crafting and upgrades, and hand-made zones with loop-back shortcuts, hidden areas, puzzles and bosses. Two are in progress: a city district built around a cathedral, and Biome 1, The Highland Citadel.
 * **Deep crafting you discover yourself:** there's no recipe list. Players combine items and experiment to find out what works.
 * **Builds come from traits and gear,** not stats that lock you into one play style. Traits can be reset at any time.
 
-## Systems
+## Biome 1: The Highland Citadel
+
+A walk from a glacial loch, over the moor and up a gorge, through a fortified mountain village and past a waterfall chasm to the citadel at the top. Light, landscape and vegetation are in place in every area. Next, detailed modular buildings replace the current script-made ones.
+
+| | |
+|:-:|:-:|
+| ![A glacial loch with a sea stack and driftwood on the shore](Docs/Media/biome1_01_loch.jpg)<br>Loch and sea stack | ![A trail through a wooded valley beside a river](Docs/Media/biome1_04_valley_trail.jpg)<br>Highland valley trail |
+| ![A snowy road along a river to a gatehouse between basalt cliffs](Docs/Media/biome1_05_gorge_road.jpg)<br>Gorge road to the outer gate | ![The village street seen from inside the gatehouse arch](Docs/Media/biome1_07_outer_gate.jpg)<br>Through the outer gate |
+| ![A terrace with an iron railing above a misty mountain valley](Docs/Media/biome1_19_citadel_overlook.jpg)<br>Citadel overlook | ![A vaulted stone hall with a fire pit and a throne](Docs/Media/biome1_21_throne_hall.jpg)<br>Throne hall |
+
+Every area is built towards a concept painting and checked from the same camera position:
+
+![The citadel overlook: concept painting on the left, the same view in Unreal Engine on the right](Docs/Media/biome1_19_concept_vs_engine.jpg)
+
+## Repository layout
+
+```
+ZSurvivalGame/
+├── Source/                      C++ game code
+│   └── ZSurvivalGame/           AbilitySystem, AI, Combat, Crafting, Items, Progression, SaveGame, UI, Weapons, World, Tests, ...
+├── Content/                     Unreal assets and maps (Git LFS)
+│   ├── Maps/                    Zone1_CityDistrict and Biome1_HighlandCitadel
+│   └── Environment/Shared/      Landscape and master materials, PCG graphs, rocks and plants for every biome
+├── SourceArt/                   Blender and Unreal Python scripts, source meshes and textures
+├── Docs/                        Setup, design and workflow
+│   ├── Systems/                 One guide per gameplay system
+│   ├── Biomes/                  Plan, world design, specs and build log per biome
+│   └── Media/                   The pictures on this page
+├── Config/                      Project settings, input and gameplay tags
+└── ZSurvivalGame.uproject
+```
+
+To build and run it, start with [SETUP.md](Docs/SETUP.md). The Fab packs behind most of Biome 1's trees, plants and cliff scans aren't in the repository, because their licence doesn't allow sharing the files. A clone opens without them; [SOURCES.md](SourceArt/Environment/Shared/SOURCES.md) explains how to add them.
+
+## Gameplay systems (C++ / GAS)
 
 * **Combat:** light and heavy melee combos, hitboxes that follow the blade, poise and staggers, dodges with invulnerability frames, lock-on, hit feedback (hit-stop, hit flash, camera shake), and an input buffer. Guns use hitscan shooting with aiming, reloading and headshots.
 * **Enemy AI:** sight, close-range and hit senses, co-op targeting by distance and threat, combat states (approach, circle, attack, stagger), and enemies that pick between several attacks. Zombies and a Stone Golem so far.
@@ -26,32 +64,70 @@ A co-op, third-person **dark fantasy action-RPG set in the 19th century**, souls
 * **UI:** HUD and an inventory screen with drag-and-drop combining and a character panel.
 * **Audio and effects:** GameplayCue-driven sounds and effects set per weapon, enemy and item, plus surface-aware footsteps.
 
+## Environment and technical art pipeline (UE 5.8, Biome 1)
+
+* **Lighting:** one rig for the whole map, with no per-camera tricks. Lumen global illumination and reflections with hardware ray tracing, Virtual Shadow Maps, a sky dome from a graded HDRI panorama that also colours the fog, volumetric fog, and Local Fog Volumes in the valley and the chasm.
+* **Landscape:** a master material with eight height-blended layers (rock, scree, turf, forest, mud, snow, shingle, cobble), a Runtime Virtual Texture, and world-aligned rock on slopes over 38°. Each layer has its own physical material for footsteps. Python computes the masks from the heightfield, and a small C++ editor plugin (`HCCheckpoint`) writes the weightmaps and builds the physical materials.
+* **Vegetation and rocks:** three partitioned PCG passes (trees; rocks, cliffs and dead wood; ground cover) place about 220,000 instances from one mesh table and keep them off routes, buildings and water. Rocks and trees read the landscape's snow mask, so their snow follows the ground.
+* **Asset preparation:** scripted in Blender. The pines come as experimental Procedural Vegetation Editor trees and are converted offline to plain static meshes with baked needle cards and three LODs.
+* **Streaming:** two World Partition grids (ground cover to 256 m, trees and cliffs to 512 m) and instanced HLOD for trees and cliffs out to 2.5 km.
+* **Buildings:** made by Blender scripts. The city district's cathedral and houses come from two reusable kits, `gothic_kit.py` and `house_kit.py`.
+* **Checks:** 22 fixed review cameras are captured by script and compared with the paintings, and an automated check tests the whole route for gaps and obstacles.
+
+**Performance.** The target is 60 fps at 1080p (High, TSR at about 70%) on an RTX 2070 laptop.
+
+|Measured|GPU time|
+|-|-|
+|In play, lighting rig, before the vegetation: loch / village / overlook|15.1 / 13.2 / 10.4 ms|
+|Editor viewport, everything placed, 22 views|7.8–11.7 ms|
+|In play, everything placed|Not measured yet|
+
+Ray tracing geometry takes 30 MiB of always-resident memory and at most 77 MiB in any view, against a limit of 80 MiB.
+
 ## Documentation
 
-The Markdown files in the repo root explain how each system works and how to extend it in the editor.
+**Project** ([Docs/](Docs/))
 
 |File|What it's for|
 |-|-|
-|[SETUP.md](SETUP.md)|What to install and do after cloning: Unreal Engine 5.8, plugins, Git LFS, the Visual Studio components needed to compile|
-|[DESIGN.md](DESIGN.md)|The original architecture and roadmap: the hub-and-zones world, core mechanics and the development phases with what's done. Written when the game was still a zombie survival game|
-|[Art\_and\_Environment\_design.md](Art_and_Environment_design.md)|The art direction (19th-century dark fantasy) and the list of period firearms the weapons are based on|
-|[COMBAT.md](COMBAT.md)|Melee combat: controls, combos, hitboxes, hit feedback, spacing, poise and staggers, dodging, lock-on, and how to make melee weapons and attack animations|
-|[AI.md](AI.md)|How enemies notice you, choose whom to fight in co-op, their combat states, their attacks, and how to set up a new kind of enemy (including the Stone Golem)|
-|[ITEMS.md](ITEMS.md)|Items, inventory, equipment, weapons and ammo, pickups, loot and interacting, and how to add new items|
-|[CRAFTING.md](CRAFTING.md)|Crafting by combining items, tradeskills, tools, crafting stations, weapon upgrades and mods, and how to add recipes|
-|[PROGRESSION.md](PROGRESSION.md)|Character levels, trait points and traits, and how to add new traits|
-|[SAVING.md](SAVING.md)|How characters and world progress are saved, save slots, what the host checks, and the plan for a Steam release|
-|[MULTIPLAYER.md](MULTIPLAYER.md)|How actions, abilities, weapons, enemies, damage and death work across host and clients, and which class owns what|
-|[UI.md](UI.md)|The inventory screen and HUD, changing their keys, and giving them your own look|
-|[ANIMATION.md](ANIMATION.md)|How the character's animations are connected, from the C++ character through the Animation Blueprint to montages|
-|[AUDIO.md](AUDIO.md)|How sounds, particle effects and animations are hooked up to game events (GameplayCues, anim notifies, footsteps)|
-|[EDITOR\_TASKS.md](EDITOR_TASKS.md)|A temporary checklist of work to do in the editor (animations, meshes, sounds, tuning). Deleted once everything in it is done|
-|[NOTES.md](NOTES.md)|Lessons learned (Mixamo animations, editing animations, foot IK, ...) and known issues|
+|[SETUP.md](Docs/SETUP.md)|What to install and do after cloning: Unreal Engine 5.8, plugins, Git LFS, the Visual Studio components needed to compile|
+|[DESIGN.md](Docs/DESIGN.md)|The original architecture and roadmap: the hub-and-zones world, core mechanics and the development phases with what's done. Written when the game was still a zombie survival game|
+|[Art\_and\_Environment\_design.md](Docs/Art_and_Environment_design.md)|The art direction (19th-century dark fantasy) and the list of period firearms the weapons are based on|
+|[ENVIRONMENT\_WORKFLOW.md](Docs/ENVIRONMENT_WORKFLOW.md)|How every biome goes from an idea to a playable, dressed level: the gates, the roles and the realism rules|
+|[EDITOR\_TASKS.md](Docs/EDITOR_TASKS.md)|A temporary checklist of work to do in the editor (animations, meshes, sounds, tuning). Deleted once everything in it is done|
+|[NOTES.md](Docs/NOTES.md)|Lessons learned (Mixamo animations, editing animations, foot IK, ...) and known issues|
 
-Notes for specific art pipelines live next to their source files:
+**Gameplay systems** ([Docs/Systems/](Docs/Systems/)): how each one works and how to extend it in the editor
 
 |File|What it's for|
 |-|-|
+|[COMBAT.md](Docs/Systems/COMBAT.md)|Melee combat: controls, combos, hitboxes, hit feedback, spacing, poise and staggers, dodging, lock-on, and how to make melee weapons and attack animations|
+|[AI.md](Docs/Systems/AI.md)|How enemies notice you, choose whom to fight in co-op, their combat states, their attacks, and how to set up a new kind of enemy (including the Stone Golem)|
+|[ITEMS.md](Docs/Systems/ITEMS.md)|Items, inventory, equipment, weapons and ammo, pickups, loot and interacting, and how to add new items|
+|[CRAFTING.md](Docs/Systems/CRAFTING.md)|Crafting by combining items, tradeskills, tools, crafting stations, weapon upgrades and mods, and how to add recipes|
+|[PROGRESSION.md](Docs/Systems/PROGRESSION.md)|Character levels, trait points and traits, and how to add new traits|
+|[SAVING.md](Docs/Systems/SAVING.md)|How characters and world progress are saved, save slots, what the host checks, and the plan for a Steam release|
+|[MULTIPLAYER.md](Docs/Systems/MULTIPLAYER.md)|How actions, abilities, weapons, enemies, damage and death work across host and clients, and which class owns what|
+|[UI.md](Docs/Systems/UI.md)|The inventory screen and HUD, changing their keys, and giving them your own look|
+|[ANIMATION.md](Docs/Systems/ANIMATION.md)|How the character's animations are connected, from the C++ character through the Animation Blueprint to montages|
+|[AUDIO.md](Docs/Systems/AUDIO.md)|How sounds, particle effects and animations are hooked up to game events (GameplayCues, anim notifies, footsteps)|
+
+**Biome 1** ([Docs/Biomes/Biome1\_HighlandCitadel/](Docs/Biomes/Biome1_HighlandCitadel/))
+
+|File|What it's for|
+|-|-|
+|[WORKFLOW.md](Docs/Biomes/Biome1_HighlandCitadel/WORKFLOW.md)|Status and checklists: where the biome stands and what comes next|
+|[WORLD\_DESIGN\_DOC.md](Docs/Biomes/Biome1_HighlandCitadel/WORLD_DESIGN_DOC.md)|The spec: coordinates, heights, landmarks, sightlines and design decisions|
+|[PLAN.md](Docs/Biomes/Biome1_HighlandCitadel/PLAN.md)|The original brief and the index of the concept paintings|
+|[HANDOFF.md](Docs/Biomes/Biome1_HighlandCitadel/HANDOFF.md)|The build log: what was built and measured, and how to rebuild it|
+|[Lighting rig](Docs/Biomes/Biome1_HighlandCitadel/Specs/STEP1_LIGHTING_RIG.md), [landscape material](Docs/Biomes/Biome1_HighlandCitadel/Specs/STEP2_LANDSCAPE_MATERIAL.md), [vegetation and rocks](Docs/Biomes/Biome1_HighlandCitadel/Specs/STEP3_ORGANIC_PALETTE.md)|The specs, with what was built, what it costs and what is still open|
+
+**Art pipelines** ([SourceArt/](SourceArt/README.md)), next to their source files
+
+|File|What it's for|
+|-|-|
+|[SourceArt/README.md](SourceArt/README.md)|What is in each source art folder|
+|[Walkthrough/README.md](SourceArt/Biome1_HighlandCitadel/Walkthrough/README.md)|How the Biome 1 map is generated, dressed, checked and captured|
 |[SourceArt/AnimationTools/README.md](SourceArt/AnimationTools/README.md)|The Blender tools for creating character animations (starting with a keypoint dataset generator) and how to run them|
 |[SourceArt/Houses/HOUSE\_LEDGER.md](SourceArt/Houses/HOUSE_LEDGER.md)|The plan, rules and progress for rebuilding 30 houses for the city district as clean, procedural buildings|
 |[SourceArt/Cathedral/v3/statues/STATUES.md](SourceArt/Cathedral/v3/statues/STATUES.md)|The statues for the cathedral front: one per niche, with the prompts and settings used to generate them|
@@ -67,10 +143,11 @@ Notes for specific art pipelines live next to their source files:
 **Art pipeline**
 * **Blender 5.2**, scripted with Python. The cathedral and the city houses are built procedurally from reusable kits (`gothic_kit.py`, `house_kit.py`) instead of being modelled by hand, and then imported and placed in the level by Unreal Python scripts.
 * **Meshy** (AI image and text to 3D) for concept models, used as visual and colour references for the buildings, and for props such as the cathedral's statues.
+* **Gemini** for the concept paintings, and for reviewing screenshots against them.
+* **Poly Haven** (CC0) and **Fab / Quixel Megascans** scans for rocks, trees, plants and ground. Sources and licences are in [SOURCES.md](SourceArt/Environment/Shared/SOURCES.md).
 * **Mixamo** and an animation pack for character animations, retargeted to the UE5 mannequin.
 * **Unreal Python editor scripting** for importing, setting up materials and collision, and placing assets, so the pipeline from Blender to the level is repeatable.
 
 **Workflow**
 * **Git** with **Git LFS** for the large binary assets.
 * **AI-assisted development with Claude Code**, for the C++, the Blender and Unreal Python scripts, and the documentation. It also runs scripts directly in the open Unreal editor and in headless Blender.
-

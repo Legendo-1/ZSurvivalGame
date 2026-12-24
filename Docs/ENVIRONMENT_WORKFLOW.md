@@ -1,6 +1,6 @@
 # Environment Workflow (all biomes)
 
-How every biome in *Cinder Wardens* goes from an idea to a playable, dressed level. Every biome uses the same gates, roles and folder layout. Biome 1, The Highland Citadel, is the first to use it. Its status and next steps are in [Biome1_HighlandCitadel/WORKFLOW.md](Biome1_HighlandCitadel/WORKFLOW.md).
+How every biome in *Cinder Wardens* goes from an idea to a playable, dressed level. Every biome uses the same gates, roles and folder layout. Biome 1, The Highland Citadel, is the first to use it. Its status and next steps are in [Docs/Biomes/Biome1_HighlandCitadel/WORKFLOW.md](Biomes/Biome1_HighlandCitadel/WORKFLOW.md).
 
 This replaces the environment workflow ChatGPT suggested (ChatGPT as lead, Claude for PCG, Gemini as art director, nine steps in four weeks). The good parts of that workflow are kept. See [What changed from the ChatGPT workflow](#what-changed-from-the-chatgpt-workflow) at the bottom.
 
@@ -33,7 +33,7 @@ Codex is a reviewer here: it reads the plan and answers, but does not edit the p
 ## Folder layout per biome
 
 ```
-BiomeN_Name/                      Design and process docs
+Docs/Biomes/BiomeN_Name/          Design and process docs
   PLAN.md                         The Gate 1 brief: name, creative decisions, concept-art index (rarely changes)
   WORLD_DESIGN_DOC.md             The spec: what the biome is, with every number (locked at Gate 2)
   WORKFLOW.md                     Status by gate, checklists, and the next prompts and which AI gets each
@@ -109,7 +109,7 @@ What that means for every biome:
 - **Arrival and travel points.** Every biome has at least one arrival point from the hub. Every checkpoint (bonfire, outpost) is a fast-travel target once it has been found. These are placed at Gate 2 and walked like the rest of the route.
 - **Co-op and saving.** The host's world save records unlocked travel points and shortcuts per biome. Each map is loaded on its own, so one biome's size doesn't affect another's.
 
-**Open:** where the hub lives. The hub can be its own small map (as DESIGN.md says), or a room inside a biome (as the Throne Room in Biome 1 is designed). See the question in [Biome1_HighlandCitadel/WORKFLOW.md](Biome1_HighlandCitadel/WORKFLOW.md).
+**Open:** where the hub lives. The hub can be its own small map (as DESIGN.md says), or a room inside a biome (as the Throne Room in Biome 1 is designed). See the question in [Docs/Biomes/Biome1_HighlandCitadel/WORKFLOW.md](Biomes/Biome1_HighlandCitadel/WORKFLOW.md).
 
 ## Gates for each biome
 
@@ -194,7 +194,7 @@ The rest of the biome, off the critical path: landmarks, hidden areas, gathering
 Replace `{BIOME}` with the biome folder name, for example `Biome1_HighlandCitadel`.
 
 **Claude Code (Opus 5.5): start or resume a session**
-> Read ENVIRONMENT_WORKFLOW.md, then {BIOME}/WORKFLOW.md or PLAN.md, then the latest handoff in {BIOME}/, and check git status. Tell me which gate we are at and what the next unchecked item is. Propose a plan for it in a few lines and wait for my yes before you change terrain, maps or materials.
+> Read Docs/ENVIRONMENT_WORKFLOW.md, then Docs/Biomes/{BIOME}/WORKFLOW.md or PLAN.md, then the latest handoff in Docs/Biomes/{BIOME}/, and check git status. Tell me which gate we are at and what the next unchecked item is. Propose a plan for it in a few lines and wait for my yes before you change terrain, maps or materials.
 
 **ChatGPT (6.2 High): review a plan**
 > I'm building a 19th-century dark-fantasy co-op action-RPG in Unreal Engine 5.8 (C++, World Partition, PCG, Water plugin). Here is my implementer's plan for the next step: [paste plan]. Review it as a senior Unreal environment and technical artist. List mistakes, missing cases, performance risks on an RTX 2070 laptop, and anything simpler that would give the same result. Don't rewrite the whole plan.

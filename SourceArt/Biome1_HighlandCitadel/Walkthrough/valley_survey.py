@@ -3,11 +3,11 @@ from pathlib import Path
 import json,numpy as np,math
 root=Path(__file__).resolve().parent
 out=root.parents[2]/'Saved/HighCitadel'
-previous=out/'BeforeValley'
+previous=out/'_Archive/BeforeValley'
 def load_h(folder):return np.fromfile(folder/'HighCitadel.r16','<u2').reshape(2017,2017)*(1100./65536)
 def sample(x,y):return H[np.rint((1000-y)*1.008).astype(int),np.rint((1000+x)*1.008).astype(int)]
 prior=json.loads((previous/'site.json').read_text())
-town_base=out/'BeforeVillage'
+town_base=out/'_Archive/BeforeVillage'
 site=json.loads((town_base/'site.json').read_text())
 H=load_h(town_base)
 H0=load_h(previous)
@@ -19,7 +19,7 @@ assert np.array_equal(H[protected],H0[protected])
 for px,py,*_ in site['plots']:
     region=np.ix_(abs(coords+py)<=7,abs(coords-px)<=7)
     assert np.array_equal(H[region],H0[region]),(px,py)
-last=out/'BeforeGorgeFinish'
+last=out/'_Archive/BeforeGorgeFinish'
 if last.exists():
     assert site['road']==json.loads((last/'site.json').read_text())['road']
     prior_heights=load_h(last)
