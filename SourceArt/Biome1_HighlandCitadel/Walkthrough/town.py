@@ -223,7 +223,7 @@ return C.rgb*hue*I*n*lead*low*flame;''',gi,F3,-500,0)
      'IceRock':pbr('IceRock','dark_rock',4.,(1.2,1.28,1.4),Desat=.6,NSnow=.3,NormalStrength=1.2,amb=1.8,GorgeSnow=.4),
      'Paving':pbr('Paving','cobblestone_floor_001',2.2,(.27,.275,.29),Desat=.6,amb=.95),
      'Pine':pbr('Pine','dark_rock',3.,(.1,.16,.12),Desat=.9,NormalStrength=.5,amb=.9,Rough=.9),
-     'Crag':pbr('Crag','dark_rock',7.,(1.45,1.52,1.65),Desat=.6,NormalStrength=1.3,Moss=.6,MossColor=(.07,.08,.05),amb=2.4,GorgeSnow=.35),
+     'Crag':pbr('Crag','dark_rock',7.,(1.45,1.52,1.65),Desat=.6,NSnow=.62,NormalStrength=1.3,Moss=.6,MossColor=(.07,.08,.05),amb=2.4,GorgeSnow=.35),
      # Rock skins over the steep Landscape (town_props.py): mid grey, layered.
      'Cliff':pbr('Cliff','dark_rock',5.,(1.55,1.62,1.75),Desat=.7,NormalStrength=1.4,Moss=.5,MossColor=(.07,.08,.05),amb=3.),
      # The massif west of the citadel (16 to 18), 250 m and more away: darker, ledge snow.

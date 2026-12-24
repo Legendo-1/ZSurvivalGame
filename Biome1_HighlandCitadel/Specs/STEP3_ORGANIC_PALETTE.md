@@ -2,7 +2,15 @@
 
 > Part of the realism track in [WORKFLOW.md](../WORKFLOW.md#realism-track-from-21-december-2026). It follows the [realism rules](../../ENVIRONMENT_WORKFLOW.md#realism-rules-decided-21-december-2026), especially 7–12. Written 21 December 2026.
 > This is the shopping list for Gate 5. Kevin approves it before anything is downloaded or bought.
-> **Built so far (committed 22 December 2026):** the whole pipeline with free Poly Haven scans, and rocks and dead wood on the moor and loch (views 01–03): [As built](#as-built-22-december-2026). Trees and ground cover wait for the Fab packs.
+
+## Status (24 December 2026)
+
+- [x] Pipeline with free Poly Haven scans, rocks and dead wood on the moor and loch: [As built](#as-built-22-december-2026)
+- [x] Fab packs wired in, every area dressed: [As built, Step 3b](#as-built-step-3b-23-december-2026)
+- [x] Kevin's review of Step 3b, polish, HLOD and cleanup: [As built, Step 3c](#as-built-step-3c-23-december-2026)
+- [x] Sources, licences and tiers: `SourceArt/Environment/Shared/SOURCES.md`
+- [x] Committed: the pipeline on 22 December, Steps 3b and 3c on 24 December 2026
+- [ ] **Kevin's PIE test:** High, `r.ScreenPercentage 70`, `stat unit` and `stat gpu` at 01, 04, 08 and 19, and HLOD pop-in at 512 m. Steps: [WORKFLOW.md, Step 3](../WORKFLOW.md#step-3--organic-palette). Results: [PIE test](#pie-test-to-fill-in)
 
 ## Goal
 
@@ -280,6 +288,107 @@ Captures: `Saved/HighCitadel/Step3_Moor` (`sheet_01-03.jpg`: painting, Step 2, S
 ### Rebuild
 
 From `SourceArt/Biome1_HighlandCitadel/Walkthrough/`, scripts in `SourceArt/Environment/Shared/Scripts` first: `fetch_models.py`, `prepare_models.py`, then `pcg_masks.py` (after `ground_layers.py`). Then `run.ps1 step3` with `HC_SKIP_CHECK=1`, `HC_LOCH_LEVEL=60` and `HC_STEP3` = `import,materials,report`, `tables,graphs`, `testmap`, `pcgtest` (with `HC_LEVEL=L_HC_AssetTest`) or `grids,beach,place`.
+
+## As built, Step 3b (23 December 2026)
+
+Committed together with Step 3c, which works in Kevin's review of it. This replaces the stand-ins and the "Swapping in the Fab packs" steps above.
+
+**Palette.** 28 meshes against a cap of about 25; the table is `ROWS` in `Walkthrough/step3_pcg.py`, written to `DT_HC_Biome1_Palette`. Assets, ids and what was left out: `SourceArt/Environment/Shared/SOURCES.md`. The packs themselves stay outside the game's references: every mesh used is a copy in `Content/Environment/Shared` with an `M_HC_Rock`, `M_HC_Bark` or `M_HC_Foliage` instance.
+
+- The Megaplant pines are rebuilt as plain static meshes. No PVE skeletal tree is in any map, so the packaged-build test of Rule 12 was not needed or run.
+- Trees are Nanite with preserved area and a ray tracing fallback of about 2,500 triangles, and have no Lumen cards. Plants have four plain levels, no collision and no shadow. Wind stops at 70 m for trees and 35 m for plants.
+- Leaf textures keep their alpha coverage in the mips. Without it the grass vanished at 15 m.
+
+**Placement.** `HC_AREA` = `Moor`, `RiverGate`, `Town` or `Citadel` limits `place` to one area. Areas don't overlap. The mask (`pcg_masks.py`) also holds the river banks, the old fir sites at the gate, the cliff patches of the gorge, a band near the routes for ground cover, and a view cone per review camera without trees (14 m deep over the whole picture, 45 m in the middle).
+
+**Retired** (and deleted in Step 3c). `SM_MR_Trees`, `SM_LochPines`, `SM_MR_Grass`, `SM_FellGrass`, `SM_Tussocks`, `SM_MR_Reeds`, `SM_RG_Firs`, `SM_RG_Plants`, `SM_RiverHeather`, `SM_RG_Stones` and `SM_TH_Firs` were hidden in the outliner folder `HighCitadel/Retired`; Git has their meshes in `d8bdc62`. `REPLACED` in `editor.py` stops the area scripts from placing them again. The terrace firs are 11 hand-placed heroes, `HC_Hero_Fir_01` to `11`. `SM_PineBelts`, `SM_V_CragPines` and `SM_TH_Forest` stay as distant stand-ins until there is tree HLOD.
+
+**Rebuild:** `HC_STEP3` = `tables,graphs,place` with `HC_AREA`, after `pcg_masks.py`. The graphs are shared: after changing them, place every area again.
+
+### Results of Step 3b
+
+Editor viewport on the RTX 2070, High. Compare the numbers with each other, not with PIE.
+
+| View | 01 | 02 | 03 | 04 | 05 | 06 | 12 | 14 | 16 | 19 | 20 | 21 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Before (ms GPU) | 8.89 | 8.58 | 8.31 | 9.58 | 9.61 | 9.48 | 8.15 | 8.84 | 8.19 | 7.33 | 7.74 | 8.05 |
+| After | 9.44 | 8.93 | 9.72 | 11.97 | 10.01 | 8.96 | 8.51 | 8.97 | 8.42 | 8.51 | 9.04 | 8.57 |
+
+- Always-resident ray tracing memory: 69.4 → 31.2 MiB (limit 80). Video memory in use about 4.0 GB.
+- Every tree, plant, rock, cliff and log placed (about 221,000): none on a route or building, none reaching the track. The full route check passed after all areas were placed; the moor was replanted once more afterwards and passed the instance check.
+- Nanite Overdraw: low on all scans, high in tree crowns. Views 12 and 14 are very hot round the falls; how much of that was there before Step 3b was not measured.
+- `M_HC_Rock`: the Icelandic Rock Cliff normal makes no visible difference and is not used. The Icelandic Moss colour makes a barely visible one, costs under 3 MB and stays. `HC_ROCK_DETAIL=fab` and `HC_ROCK_MOSS=plain` rebuild the variants.
+
+Sheets (painting, Step 3a, now): `Saved/HighCitadel/Step3b_Moor`, `Step3b_Gate`, `Step3b_TownCitadel`, `Step3b_AssetTest`.
+
+### Open after Step 3b
+
+- **View 01:** the reeds read as thin and leafy against the painting's bulrushes, and the big driftwood in the left foreground is gone.
+- **Views 02, 03:** the outcrops are straight blocks, closer to the paintings, but not columns.
+- **View 04:** the forest on the right stands taller, darker and nearer than painted, and is the dearest view (+2.4 ms).
+- **Views 05, 06:** trees and boulders carry much less snow than the paintings; the firs beside the gatehouse and the boulders in the yard are gone. The yard counts as route, so nothing is planted there.
+- **Town and gorge (07–18):** the change is small. The script rock skins stay; the cliff scans only dress patches of them.
+- HLOD for `Trees_Cliffs`, PIE frame times, and a packaged build are not done.
+
+## As built, Step 3c (23 December 2026)
+
+Kevin's review of Step 3b (five fixes), the polish list before it, and HLOD. Committed 24 December 2026.
+
+**Snow on trees and rocks** (`foliage.hlsl`, `surface.hlsl`). At 135–145 m the Step 3b curve gave no snow at all. Now:
+
+- The height curve starts at 115 m (`SnowLine` − 125), and both shaders read the snow lying on the ground from `T_HC_GroundSnow`; the larger of the two counts.
+- Needle cards stand at every angle, so on trees the shader asks how open a spot is to the sky (far out on its limb, or near the top) instead of using `Nw.z`. Small plants still use the normal.
+- Snow scales with each leaf's own mean brightness (`Leaf brightness`). Against a fixed value whole cards went flat white and looked like paper.
+
+**Leaves far away.** The bare trunks on the skylines came from the opacity mask in the small mips, not from Nanite. The mask is multiplied from 15 to 75 m (`Leaf fill far away`: pine and hemlock 1.83, spruce 1.38) and left alone up close.
+
+**Palette.** The summer alder is out. `SM_HC_Cliff_Quarry` only stands on the river gorge walls; the moor outcrops are coast slabs and basalt ledges, leaning up to 36°. The two pines are rebuilt: trunk cut below the crown, lowest limbs reused further down, wind-swept, 21 m with the crown from 2.5 m, on their three baked levels without Nanite. The headlands mix them with hemlock and tall spruce. No dead pines are planted: 10 m of bare trunk reads as a telephone pole. The 24 pale trunks in `SM_FellFence` are gone too.
+
+**Chasm and cliff walk.** 420 paper-cone firs were built into `SM_VX_CragPines`, `SM_VX_ChasmWall`, `SM_VX_PassRock` and `SM_VX_CitadelRock`. `cone_firs.py` cuts them out (the rock itself is unchanged) and `step3c.py chasmfirs` stands real spruces and hemlocks on the same spots, and on those of the belts in `SM_PineBelts`: 1,358 trees, 631 of them within 350 m of the route. `SM_PineBelts` is hidden in `HighCitadel/Replaced`, not deleted.
+
+**Citadel firs.** Four of the 11 hero firs were rooted on the slope far below the hall terrace and came out 60–100 m tall, with needles as big as paddles. They now stand on the shoulder right behind the railing, 13–22 m tall.
+
+**HLOD.** Layer `HLOD_HC_TreesCliffs` (instancing, nothing under 1.5 m), 512 m cells, seen to 2,500 m. 46 HLOD actors, 3.2 MB, which hold references only. The layer has to be on the PCG volume before it generates; set on the partition actors afterwards it crashes the next generation. Rebuild after every planting: `HC_STEP3=chasmfirs,hlod`, then `run.ps1 hlod`, again with `HC_HLOD_RESUME` if it asks for it.
+
+**Deleted.** The 11 retired script meshes (Git: `d8bdc62`), the alder, and 155 old copies of Fab-made assets outside `Content/Environment/Shared/Fab`.
+
+### Results of Step 3c
+
+Editor viewport on the RTX 2070, High, as in Step 3b. Runs differ by about 0.3 ms.
+
+| View | 01 | 02 | 03 | 04 | 05 | 06 | 08 | 12 | 13 | 14 | 16 | 19 | 20 | 21 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Step 3b (ms GPU) | 9.44 | 8.93 | 9.72 | 11.97 | 10.01 | 8.96 | – | 8.51 | – | 8.97 | 8.42 | 8.51 | 9.04 | 8.57 |
+| Step 3c | 10.01 | 9.61 | 10.08 | 11.67 | 9.82 | 9.34 | 8.22 | 8.71 | 8.80 | 9.16 | 8.29 | 8.35 | 9.29 | 8.68 |
+
+- Ray tracing memory (limit 80 MiB): 30.1 always resident; everything referenced, 76.6 at most (view 14). Video memory in use 3.5–3.8 GB.
+- Placed by PCG: 4,075 trees, 16,439 rocks, 373 cliffs, 198,414 plants, 844 dead wood. None on a route or building, none reaching the track. The full route check passes.
+- HLOD against the real thing, views 01, 03 and 04: no visible difference. All 478 cliffs and 5,422 of 5,449 trees are in it (the other 27 are small saplings); 3,100 small boulders are left out on purpose.
+
+Sheets (painting, now): `Saved/HighCitadel/Step3c_Final/sheetA.jpg` (00b–10) and `sheetB.jpg` (11–21).
+
+### PIE test (to fill in)
+
+Kevin runs this; the steps are in [WORKFLOW.md, Step 3](../WORKFLOW.md#step-3--organic-palette). "Game GPU" is the `stat unit` GPU time minus the editor's own UI (1.52 ms in the Step 1 test). The target is 16.6 ms.
+
+| View | Step 1 game GPU in PIE | Step 3 GPU (`stat unit`) | Step 3 game GPU | Notes |
+|---|---|---|---|---|
+| 01 loch | ≈ 15.1 ms | | | |
+| 04 valley | not measured | | | |
+| 08 village square | ≈ 13.2 ms | | | |
+| 19 overlook | ≈ 10.4 ms | | | |
+
+- HLOD switch at 512 m (popping, flashing, colour change):
+- Copies side by side, edge of the ground cover:
+
+### Open after Step 3c
+
+- The PIE test above. No PIE frame times yet, and the switch to HLOD at 512 m has not been seen in play.
+- A packaged build has not been tried.
+- **Views 02, 03:** the outcrops look natural now, but lie lower and flatter than the steep, stacked slabs of the paintings.
+- **View 04:** the forest on the right is still darker and denser than painted, and the view is still the dearest.
+- **View 19:** the valley forest (`SM_TH_Forest`) is still made of far stand-ins.
+- **Views 08–11, 16–18:** hardly touched by this step; their gap to the paintings is buildings and light.
 
 ## Acceptance
 

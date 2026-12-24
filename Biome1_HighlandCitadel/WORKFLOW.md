@@ -7,7 +7,7 @@
 > - The performance target is 60 fps.
 > - The renderer features stay on: hardware ray tracing, Virtual Shadow Maps, volumetric fog and Substrate (Step 1 benchmark, 21 December 2026: views 01, 08 and 19 at about 15.1, 13.2 and 10.4 ms of game GPU).
 >
-> Realism Steps 1 (lighting rig) and 2 (landscape material) are done. Step 3 (organic palette) is built with free scans, and rocks and dead wood stand on the moor and loch. Trees and ground cover wait for the Fab packs.
+> Realism Steps 1 (lighting rig) and 2 (landscape material) are done. Step 3 (organic palette) is built, polished and committed (24 December 2026): scanned rocks, trees and plants in every area, ground snow on trees and rocks, real firs in the chasm, and HLOD. One thing is open: Kevin's [PIE test](#step-3--organic-palette).
 >
 > The open Gate 2 items moved to the new map ([HANDOFF.md](HANDOFF.md) has the legacy greybox checkpoint of 6 December). Biome work is counted in **gates** (see [ENVIRONMENT_WORKFLOW.md](../ENVIRONMENT_WORKFLOW.md)). "Phase" only means a stage of the whole game's roadmap in [DESIGN.md](../DESIGN.md).
 
@@ -43,7 +43,7 @@ Checked against the files in the project, not just the handoff. The map and mate
 | 2 Playable greybox | **In progress** | Rebuilt on 6–7 December to match the concept paintings (WORLD_DESIGN_DOC.md §2A, HANDOFF.md "Concept-match rebuild"): new terrain, water, vista and far ranges, and a `CG_` greybox in `L_HC_Phase3A_Test`, with the eight painting cameras placed in the level. The Gate 2 `G2_` greybox and stamped routes were replaced. That map is now **frozen as the legacy reference**. The open items move to `HighCitadel_Biome1`: Kevin's walk, timing, `stat unit`, edges, lock numbers |
 | 3 Natural terrain | Not started | Heightmap and 12 masks made with Python. They work as constraints, but the look must be redone |
 | 4 Water | Done early | 2 lakes, 6 river reaches, `M_HC_SurfaceWater`. Weeping Chasm sheet needs a final check. Re-check after Gate 3 |
-| 5 Light, assets and materials | **In progress** | Realism track Steps 1–3 below, specs in [Specs/](Specs/). Step 1 (lighting rig) is done and benchmarked. Step 2 is done: `MI_HC_Landscape` replaced the procedural `M_Fell`, with real textures, a Runtime Virtual Texture and a physical material per layer. Step 3 is built with Poly Haven scans and placed on the moor and loch; trees and ground cover wait for the Fab packs ([STEP3_ORGANIC_PALETTE.md](Specs/STEP3_ORGANIC_PALETTE.md)) |
+| 5 Light, assets and materials | **In progress** | Realism track Steps 1–3 below, specs in [Specs/](Specs/). Step 1 (lighting rig) is done and benchmarked. Step 2 is done: `MI_HC_Landscape` replaced the procedural `M_Fell`, with real textures, a Runtime Virtual Texture and a physical material per layer. Step 3 is done except the PIE test: all areas are dressed with Poly Haven and Fab scans, with HLOD to 2,500 m ([STEP3_ORGANIC_PALETTE.md](Specs/STEP3_ORGANIC_PALETTE.md)) |
 | 6 Dress the critical path | Not started | The walkthrough's script-made rocks, trees and lights are a look target, not dressing |
 | 7 Architecture and gameplay | Not started | Blender kits `house_kit.py` and `gothic_kit.py` exist from the city district |
 | 8 Expand | Not started | — |
@@ -146,25 +146,48 @@ Decided on 21 December 2026, after Kevin asked how to make the walkthrough look 
 - [x] Footsteps right on every layer. Cost measured in the editor: level with `M_Fell` (spec, As built).
 - [x] No visible tiling from 2 to 50 m (Gemini, prompt 14; Kevin in PIE). Gemini's three tweaks are in: track water, warmer turf, stone and snow on the alpine path, darker cliffs (spec, Polish pass).
 - [x] Physical materials rebuilt, so the map opens without the landscape warning.
-- [ ] PIE frame time at views 01, 08 and 19 with the Step 2 ground (Kevin). The screenshots of 22 December show the Step 1 ground.
+- [ ] PIE frame time at views 01, 08 and 19 with the Step 2 ground (Kevin). The screenshots of 22 December show the Step 1 ground. *The Step 3 PIE test below covers this: tick both together.*
 
 ### Step 3 — organic palette
-- [ ] **Kevin:** approve the shopping list in the spec (buy or claim the Fab items).
+- [x] **Kevin:** approve the shopping list in the spec (Fab packs claimed and added, 23 December 2026).
 - [x] Test map `L_HC_AssetTest`: every Poly Haven rock, dead wood and the fern stand-in under the Step 1 rig, on real Biome 1 ground; cost measured.
-- [ ] **Kevin:** approve the look of the test map and of views 01–03 in PIE.
+- [x] **Kevin:** approve the look of views 01–03 in PIE (22 December 2026, with the Poly Haven rocks, before the Fab packs).
 - [x] Master materials `M_HC_Rock`, `M_HC_Bark`, `M_HC_Foliage`, the ground blend through the virtual textures, and `SOURCES.md`.
 - [x] PCG graphs for the three passes and the exclusion, driven by one mesh table (spec, As built). All of them run in the test map.
-- [ ] Swap the Fab trees and plants into the mesh table, then switch passes 1 and 3 on.
-- [ ] PCG area by area: moor (rocks and dead wood done), river gate, valley and village edges, citadel. Treeline at about 250–280 m; the citadel terrace firs are placed by hand.
+- [x] Swap the Fab trees and plants into the mesh table, then switch passes 1 and 3 on (Step 3b, 23 December 2026).
+- [x] Step 3c: Kevin's review of Step 3b worked in (snow on trees and rocks, no summer alder, natural outcrops, fuller pines, real firs in the chasm).
+- [x] **Kevin:** review Step 3b (23 December 2026). The five fixes are worked in and measured in the editor (spec, Results of Step 3c).
+- [x] PCG area by area: moor, river gate, town and gorge edges, citadel (Step 3b). Treeline at about 250–280 m; the citadel terrace firs are placed by hand.
 - [x] Fix the two viewport warnings from the Step 1 benchmark: 236 → 72 MiB always-resident ray tracing memory (limit 80), no VSM overflow (`renderflags.py`, STEP2 spec, Polish pass).
-- [x] Two runtime grids (HLOD still open):
+- [x] Two runtime grids:
   - the main grid (128 m cells, 256 m range) for ground cover and small props;
   - `Trees_Cliffs` (about 400–512 m range) for trees, boulders and cliffs, with HLOD beyond.
-- [ ] HLOD for `Trees_Cliffs`: until then, rocks beyond 512 m don't show in play.
+- [x] HLOD for `Trees_Cliffs` out to 2,500 m (Step 3c). Rebuild it after every new planting: `run.ps1 hlod`.
 - [x] Delete the replaced script meshes of the moor: `SM_MR_Wood`, `SM_MR_Slabs` and `SM_LochStrata` (22 December 2026, after Kevin's PIE check of views 01–03; copies in `Saved/HighCitadel/Backup_MoorMeshes_Deleted`).
-- [ ] Delete the replaced script meshes of the other areas, one area at a time.
-- [ ] No visible copies, no cull line, no tree pop-in across the long views, frame time within target.
-- [ ] Sources, licences and tiers written down: Fab Standard (Personal or Professional) or CC0 only.
+- [x] Delete the 11 script meshes Step 3b replaced (Step 3c, on Kevin's word; Git has them in `d8bdc62`).
+- [x] Sources, licences and tiers written down: Fab Standard (Personal or Professional) or CC0 only (`SourceArt/Environment/Shared/SOURCES.md`).
+- [x] No Fab files in the public repository: `.gitignore`, and `check_staged.py` before every commit.
+- [ ] **Kevin: the Step 3 PIE test.** Log the numbers in the [spec](Specs/STEP3_ORGANIC_PALETTE.md#pie-test-to-fill-in).
+  1. Open `HighCitadel_Biome1` and play in a new window at 1920 × 1080, on the RTX 2070 laptop, plugged in.
+  2. In the console, in this order (the first command resets the second):
+     - `Scalability 2` (High; the editor stays on High afterwards)
+     - `r.ScreenPercentage 70` (renders at about 1344 × 756)
+     - `stat unit`
+     - `stat gpu`
+  3. Go to each view, wait about 10 seconds until streaming and shaders settle, and write down the GPU time. The commands teleport to the review cameras; the game camera then stands a little behind that point.
+
+     | View | Teleport |
+     |---|---|
+     | 01 loch | `BugItGo -31000 89300 6400 -2.65 -105.6 0` |
+     | 04 valley | `BugItGo -2150 35700 10435 1.7 -90.6 0` |
+     | 08 village square | `BugItGo 114 -1100 15660 14.5 -99.12 0` |
+     | 19 overlook | `BugItGo 23220 -65680 34500 -6 -27 0` |
+
+  4. HLOD at 512 m. `BugItGo` leaves the character floating: type `Walk`. Then walk from 01 towards 04 and watch the far trees and cliffs as they come within about 512 m. They should swap without popping, flashing or changing colour.
+     - `wp.Runtime.HLOD 0` should make the far trees and cliffs vanish, `wp.Runtime.HLOD 1` should bring them back. If nothing changes, HLOD isn't loading in play.
+     - Loose boulders under 1.5 m only show within 512 m. That is on purpose; note it if it bothers you.
+  5. On the same walk: no neighbouring trees or rocks that read as copies, and no visible edge where the ground cover starts.
+  - **Pass:** at most 16.6 ms GPU at all four views, and no visible pop-in. Subtract the editor's own UI from the GPU time (1.52 ms in the Step 1 test).
 
 ## Open question for Kevin: where does the hub live?
 
@@ -238,5 +261,5 @@ Step 1 doesn't wait for steps 5–10 above: their walk, timing and lock now happ
 
 **15. You:** approve the list, and claim or buy the Fab items.
 
-**16. Claude Code — Opus 5.5: Step 3, organic palette** (pipeline and moor rocks done 22 December 2026)
+**16. Claude Code — Opus 5.5: Step 3, organic palette** (done 24 December 2026, except the PIE test)
 > Read Specs/STEP3_ORGANIC_PALETTE.md, As built. The Fab packs are in Content/[folder]. Check them against the acceptance rules, give them instances of our master materials, put them in DT_HC_Biome1_Palette (and ROWS in step3_pcg.py), and generate all passes in L_HC_AssetTest first. After my yes, switch passes 1 and 3 on for the moor, build HLOD for Trees_Cliffs, then do the river gate (04–06). Don't commit.

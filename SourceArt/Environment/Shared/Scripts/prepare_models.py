@@ -126,9 +126,10 @@ def finish(name, ob, sid, slot, split=None, n=40, sink=0.):
     for h in hulls: bpy.data.objects.remove(h)
 
 
-def close_sheet(ob, k=.34, body=1.5):
+def close_sheet(ob, k=.34, body=1.5, gap=None):
     """Close an open scan sheet: weld, then add a back whose depth is mirrored about the smooth surface through the edge and
-    bulges body metres away from it in the middle, so the slab has mass when seen from its narrow side."""
+    bulges body metres away from it in the middle, so the slab has mass when seen from its narrow side.
+    gap: the back stays at least this far behind the front, also behind a cave."""
     bm = bmesh.new(); bm.from_mesh(ob.data)
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
     # Keep the largest connected piece.
@@ -161,7 +162,9 @@ def close_sheet(ob, k=.34, body=1.5):
         s = np.bincount(E[:, 0], t[E[:, 1]], len(v)) + np.bincount(E[:, 1], t[E[:, 0]], len(v))
         t = np.where(edge, 0., s / np.maximum(deg, 1) + 1.)
     t = np.sqrt(t / t.max())
-    back = v + ((b - k * np.abs(depth - b) - body * t) - depth)[:, None] * nrm
+    to = b - k * np.abs(depth - b) - body * t
+    if gap: to = np.minimum(to, depth - gap * np.minimum(1., t * 4.))
+    back = v + (to - depth)[:, None] * nrm
     uv = bm.loops.layers.uv.active
     front = [([l.vert.index for l in f.loops], [l[uv].uv.copy() for l in f.loops]) for f in bm.faces]   # before any new vertex shifts the indices
     new = [x if edge[i] else bm.verts.new(back[i]) for i, x in enumerate(list(bm.verts))]

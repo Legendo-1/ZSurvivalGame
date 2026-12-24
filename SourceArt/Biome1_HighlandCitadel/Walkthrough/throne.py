@@ -267,6 +267,7 @@ def apply_throne():
         assert mesh,name
         return mesh
     for name in ('SM_TH_Overlook','SM_TH_Cloister','SM_TH_Hall','SM_TH_Iron','SM_TH_Props','SM_TH_Soft','SM_TH_Firs','SM_TH_Forest','SM_TH_Mist'):
+        if name in REPLACED:continue
         mesh=import_mesh(name)
         bs=sme.get_lod_build_settings(mesh,0)
         for k,v in (('use_full_precision_u_vs',True),('recompute_normals',False),('compute_weighted_normals',False),

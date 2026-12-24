@@ -12,6 +12,8 @@
 #include "LandscapeLayerInfoObject.h"
 #include "Materials/MaterialInterface.h"
 #include "Misc/FileHelper.h"
+#include "PCGComponent.h"
+#include "WorldPartition/HLOD/HLODLayer.h"
 #include "WorldPartition/WorldPartition.h"
 #include "WorldPartition/RuntimeHashSet/RuntimePartition.h"
 #include "WorldPartition/RuntimeHashSet/RuntimePartitionLHGrid.h"
@@ -103,6 +105,38 @@ FString UHCStep3Lib::ConfigureGrids(int32 MainCell, int32 MainRange, const FStri
     return GridReport();
 }
 
+int32 UHCStep3Lib::PCGBusy()
+{
+    int32 Busy = 0;
+    for (TActorIterator<AActor> It(GEditor->GetEditorWorldContext().World()); It; ++It)
+        It->ForEachComponent<UPCGComponent>(false, [&Busy](const UPCGComponent* C) { Busy += C->IsGenerating() || C->IsCleaningUp() || C->IsRefreshInProgress(); });
+    return Busy;
+}
+
+FString UHCStep3Lib::ConfigureHLOD(const FString& GridName, UHLODLayer* Layer, int32 Cell, int32 Range)
+{
+    UObject* Hash = nullptr;
+    TArray<FRuntimePartitionDesc>* Grids = Partitions(Hash);
+    if (!Grids || !Layer) return TEXT("No runtime hash set or no layer");
+    FRuntimePartitionDesc* Grid = Grids->FindByPredicate([&](const FRuntimePartitionDesc& D) { return D.Name == FName(*GridName); });
+    if (!Grid || !Grid->MainLayer) return TEXT("No grid ") + GridName;
+    Hash->Modify();
+    UWorldPartition* WP = GEditor->GetEditorWorldContext().World()->GetWorldPartition();
+    WP->Modify();
+    WP->SetDefaultHLODLayer(nullptr);
+    for (FRuntimePartitionDesc& D : *Grids) D.HLODSetups.Empty();
+    FRuntimePartitionHLODSetup& Setup = Grid->HLODSetups.AddDefaulted_GetRef();
+    Setup.Name = FName(*(GridName + TEXT("_HLOD")));
+    Setup.RowDisplayName = Setup.Name;
+    Setup.HLODLayers = { Layer };
+    Setup.PartitionLayer = Grid->MainLayer->CreateHLODRuntimePartition(0);
+    if (auto* Prop = FindFProperty<FNameProperty>(Setup.PartitionLayer->GetClass(), TEXT("Name"))) Prop->SetPropertyValue_InContainer(Setup.PartitionLayer, Setup.Name);
+    SetGrid(Setup.PartitionLayer, Cell, Range);
+    WP->MarkPackageDirty();
+    GEditor->GetEditorWorldContext().World()->MarkPackageDirty();
+    return GridReport();
+}
+
 FString UHCStep3Lib::GridReport()
 {
     UObject* Hash = nullptr;
@@ -116,8 +150,12 @@ FString UHCStep3Lib::GridReport()
         auto* Load = FindFProperty<FIntProperty>(D.MainLayer->GetClass(), TEXT("LoadingRange"));
         Out += FString::Printf(TEXT("; %s (%s) cell %d m, range %d m"), *D.Name.ToString(), *D.MainLayer->GetClass()->GetName(),
             Size ? Size->GetPropertyValue_InContainer(D.MainLayer) / 100 : 0, Load ? Load->GetPropertyValue_InContainer(D.MainLayer) / 100 : 0);
+        for (const FRuntimePartitionHLODSetup& H : D.HLODSetups)
+            Out += FString::Printf(TEXT(" + HLOD %s [%s] cell %d m, range %d m"), *H.Name.ToString(), H.HLODLayers.Num() && H.HLODLayers[0] ? *H.HLODLayers[0]->GetName() : TEXT("no layer"),
+                Size && H.PartitionLayer ? Size->GetPropertyValue_InContainer(H.PartitionLayer) / 100 : 0, Load && H.PartitionLayer ? Load->GetPropertyValue_InContainer(H.PartitionLayer) / 100 : 0);
     }
-    return Out;
+    const UHLODLayer* Default = GEditor->GetEditorWorldContext().World()->GetWorldPartition()->GetDefaultHLODLayer();
+    return Out + TEXT("; default HLOD layer ") + (Default ? Default->GetName() : TEXT("none"));
 }
 
 UUserDefinedStruct* UHCStep3Lib::MakeRowStruct(const FString& PackagePath, const TArray<FString>& Fields)

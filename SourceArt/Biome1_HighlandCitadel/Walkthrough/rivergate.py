@@ -267,6 +267,7 @@ return lerp(float3(.04,.03,.022),bloom,smoothstep(.1,.75,VC.r));'''),
     def no_collision(c):
         c.set_collision_profile_name('NoCollision');c.set_collision_enabled(u.CollisionEnabled.NO_COLLISION)
     for name in RG_PLACED:
+        if name in REPLACED:continue
         mesh=import_mesh(name)
         a=spawn(u.StaticMeshActor,name[3:],(0,0,0),group=group)
         c=a.static_mesh_component
@@ -276,6 +277,7 @@ return lerp(float3(.04,.03,.022),bloom,smoothstep(.1,.75,VC.r));'''),
         if name in ('SM_RG_Mist','SM_RG_Glow'):prop(c,'cast_shadow',False)
     level_actors=actors.get_all_level_actors()
     for name,stage in RG_SWAPS.items():
+        if name in REPLACED:continue
         mesh=import_mesh(name)
         a,=[a for a in level_actors if a.get_actor_label()=='HCW_'+stage]
         a.modify()

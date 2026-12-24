@@ -1,1 +1,1 @@
-{"FileVersion":3,"Version":1,"VersionName":"1","FriendlyName":"HC Checkpoint","Modules":[{"Name":"HCCheckpoint","Type":"Editor","LoadingPhase":"Default"}]}
+{"FileVersion":3,"Version":1,"VersionName":"1","FriendlyName":"HC Checkpoint","Modules":[{"Name":"HCCheckpoint","Type":"Editor","LoadingPhase":"Default"}],"Plugins":[{"Name":"PCG","Enabled":true}]}

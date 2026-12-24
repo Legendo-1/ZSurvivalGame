@@ -15,6 +15,10 @@ public:
  // The main runtime grid's cell and loading range, and a second, wider grid called WideName (all in cm).
  UFUNCTION(BlueprintCallable) static FString ConfigureGrids(int32 MainCell, int32 MainRange, const FString& WideName, int32 WideCell, int32 WideRange);
  UFUNCTION(BlueprintCallable) static FString GridReport();
+ // How many PCG components of the open map are generating, cleaning up or refreshing right now.
+ UFUNCTION(BlueprintCallable) static int32 PCGBusy();
+ // One HLOD layer for one runtime grid, and none for the others (the map's default layers would build merged meshes of everything).
+ UFUNCTION(BlueprintCallable) static FString ConfigureHLOD(const FString& GridName, class UHLODLayer* Layer, int32 Cell, int32 Range);
  // A user-defined struct asset, so the data table needs no C++ type. Fields: "Name:kind", kind = mesh, material, name, float, int or bool.
  UFUNCTION(BlueprintCallable) static UUserDefinedStruct* MakeRowStruct(const FString& PackagePath, const TArray<FString>& Fields);
 };

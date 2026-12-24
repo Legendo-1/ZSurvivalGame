@@ -20,7 +20,8 @@ c *= max(1., Floor / max(lum, 1e-4));                             // rock never 
 float damp = Masks.r;
 float north = saturate(-wn.y * .6 + .4);
 float moss = saturate(wn.z * .55 + north * .45 + .5 * (Macro.g - .5) + .35 * damp + .25 * (1. - ao) - .55) * 2.2;
-moss = saturate(moss * MossAmt) * (1. - smoothstep(SnowLine - 40., SnowLine + 10., p.z));
+float lying = max(smoothstep(.12, .6, GroundSnow) * GroundSnowAmt, SnowMin);     // snow on the ground around it, below the snow line too
+moss = saturate(moss * MossAmt) * (1. - smoothstep(SnowLine - 40., SnowLine + 10., p.z)) * (1. - .6 * lying);
 float3 mc = lerp(float3(.045, .050, .020), float3(.105, .108, .042), saturate(lum * 6. * Macro.b + .2));
 c = lerp(c, mc, moss * .85); rough = lerp(rough, .9, moss); wn = normalize(lerp(wn, gn, moss * .35));
 // Wet: a dark smooth band above the water level, and the damp ground creeping up the first half metre.
@@ -31,10 +32,11 @@ float known = GroundZ > 1. ? 1. : 0.;                             // 0 where the
 wet = max(wet, known * damp * .8 * (1. - smoothstep(.2, .7, hgt)));
 wet = saturate(wet) * (1. - .5 * moss);
 c *= 1. - .45 * wet; rough = lerp(rough, .2, wet * .85);
-// Snow: patches from 110 m under the snow line that close up at it, on faces that look up, hollows first.
-float cover = smoothstep(SnowLine - 110., SnowLine + 5., p.z + 30. * (Macro.a - .5));
+// Snow: patches from 125 m under the snow line (115 m in this biome) that close up at it, and on whatever stands on snowy ground; on faces that look up, hollows first.
+float cover = max(smoothstep(SnowLine - 125., SnowLine + 5., p.z + 30. * (Macro.a - .5)), lying * lerp(.6, .95, Macro.a));
 float hold = saturate(.55 * Macro.g + .3 * (1. - ao) + .35 * saturate(wn.z));
-float snow = smoothstep(1.02 - cover, 1.22 - cover, hold + .2 * cover) * smoothstep(.45, .72, gn.z * .6 + wn.z * .4) * saturate(cover * 5.) * SnowAmt;
+float start = .88 - 1.02 * cover;                                 // a thin cover already shows on the best places
+float snow = smoothstep(start, start + .2, hold) * smoothstep(.45, .72, gn.z * .6 + wn.z * .4) * saturate(cover * 5.) * SnowAmt;
 lum = dot(c, float3(.3, .59, .11)); c *= max(1., Floor / max(lum, 1e-4));
 c = lerp(c, float3(.47, .51, .56) * lerp(.92, 1.05, Macro.b), snow); rough = lerp(rough, .8, snow);
 wn = normalize(lerp(wn, gn, snow * .7)); ao = lerp(ao, 1., snow * .6);

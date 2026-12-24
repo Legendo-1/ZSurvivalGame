@@ -292,6 +292,15 @@ def resample(a):
 wet = np.maximum(wet, .55 * village * ss(.3, .8, path))   # wet setts in the ruts
 save_png(G / 'masks.png', np.stack([resample(np.clip(wet, 0, 1)), resample(path), resample(shelter)], axis=2))
 
+# How snowy the ground is, about 4 m per texel: M_HC_Rock, M_HC_Bark and M_HC_Foliage put snow on what stands there (Step 3c).
+def ground_snow(cover):
+    m = cover[:2016, :2016].reshape(504, 4, 504, 4).mean((1, 3)); i = np.minimum((np.arange(512) * 504 / 512).astype(int), 503); m = m[i][:, i]
+    for _ in range(2): m = (m + np.roll(m, 1, 0) + np.roll(m, -1, 0) + np.roll(m, 1, 1) + np.roll(m, -1, 1)) / 5
+    return np.stack([m] * 3, 2)
+
+
+save_png(G / 'ground_snow.png', ground_snow(w['Snow']))
+
 # ------------------------------------------------------------------ review
 (G / 'masks').mkdir(exist_ok=True)
 for name, a in (('slope', slope / 60.), ('wetness', wet), ('flow', flow), ('scree', scree), ('snow', snow), ('rock', rock),

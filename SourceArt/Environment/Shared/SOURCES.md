@@ -36,4 +36,35 @@ Licence: **CC0**. 2K, in `Biome1_HighlandCitadel/Textures/PolyHavenGround/`.
 
 ## Fab
 
-None yet. Add each pack here with its link, licence (Fab Standard, Personal or Professional tier) and the date it was claimed or bought.
+Licence: **Fab Standard License, Personal tier**; the Quixel Megascans were claimed free (as Kevin stated on 23 December 2026). The licence covers use in the game, not passing the files on as assets, and this repository is public, so **the raw packs, the exported files and everything made from them stay out of Git** (`.gitignore`). Our own copies are all in `Content/Environment/Shared/Fab`; the CC0 meshes, the master materials and the graphs beside that folder are in Git. What the game uses is made from them by `Walkthrough/step3b_export.py`, `Scripts/prepare_fab.py`, `Scripts/prepare_trees.py` and `Walkthrough/step3b_kit.py`. The packs are in `Content/Fab`, `Content/PN_interactiveSpruceForest`, `Content/Frostscape`, `Content/BlackAlder` and `Content/Megaplant_Library`.
+
+| Slot | In the game | Fab asset (id) | Pack |
+|---|---|---|---|
+| R1 | `SM_HC_Cliff_Quarry` (river gorge walls only) | Quarry Cliff (`uchoab3fa`) | Quixel Megascans |
+| R2, R5 | `SM_HC_Cliff_Basalt` | Tundra Icelandic Rock Ledge Volcanic Large 11 (`yicqdew`) | Quixel Megascans |
+| R3 | `SM_HC_SeaStack` | Coast Rauk Cliff L 04 (`wfhkbgwbw`) | Quixel Megascans |
+| R4 | `SM_HC_Boulder_Nordic` | Nordic Forest Cluster Rock Medium (`xfplcbf`) | Quixel Megascans |
+| R5 | `SM_HC_Slab_Coast` | Huge Nordic Coastal Cliff (`vefkehbva`) | Quixel Megascans |
+| R6 | `SM_HC_Debris` | Military Trenches Debris Patch Rock Corner (`ydyqbjds`) | Quixel Megascans |
+| T1 | `SM_HC_Pine_B`, `SM_HC_Pine_C` | Baltic Pine 01 B and C, rebuilt as static meshes with baked needle cards; the bare trunk is cut below the crown, so 25 m forest poles became 21 m open-grown pines | Megaplant Library |
+| T2 | `SM_HC_Spruce_Full`, `SM_HC_Spruce_Tall` | `spruce_full_01`, `spruce_half_02` | PN Interactive Spruce Forest |
+| T2 | `SM_HC_Hemlock` | `SM_Hemlock_E` | Frostscape |
+| T3 | `SM_HC_Snag_A` (made, not planted) | Dead Pine A, rebuilt as a static mesh | Megaplant Library |
+| T3 | `SM_HC_DeadTree_Pruned` | Pruned Tree (`vdeled3va`) | Quixel Megascans |
+| D3 | `SM_HC_Stump_Gnarled` | Shrubland Australian Tree Stump Wood Medium 04 (`ximcbcns`) | Quixel Megascans |
+| G1 | `SM_HC_Grass_Gold`, `SM_HC_Grass_Clump`, `SM_HC_Grass_Tall` | Reed Grass (`slBjG`), Grass Clumps (`rbdoo`), Wheat Grass (`tdcrdbur`) | Quixel Megascans |
+| G2 | `SM_HC_Heather` | Bilberry (`wmqlahuqx`), tinted to heather | Quixel Megascans |
+| G3 | `SM_HC_Bracken`, `SM_HC_Fern` | Bracken Fern (`seEoW`), Common Fern (`rhDso`) | Quixel Megascans |
+| G4 | `SM_HC_Reeds`, `SM_HC_CottonGrass` | Giant Reed (`sjllX`), Cotton Grass (`wlykecdia`) | Quixel Megascans |
+| G5 | `SM_HC_DeadShrub` | Dead Shrubs (`vdknafgha`) | Quixel Megascans |
+
+### After a fresh clone
+
+The maps and the palette table point at `Content/Environment/Shared/Fab`, which a clone doesn't have. Without it the CC0 rocks, dead wood and ferns show, and the trees, plants and cliff scans are missing. To get them back:
+
+1. Claim and add the packs above from your own Fab account.
+2. Run `run.ps1 step3` with `HC_STEP3` = `fabexport`, then `prepare_fab.py` and `prepare_trees.py` in Blender, then `materials,kit,kitmats,kitlods,kitcheck`.
+
+The names and paths come out the same, so the maps should find the meshes again without planting anew. (Not tried on a fresh clone yet.)
+
+Downloaded but not used: the Black Alder pack (summer leaves, wrong for a winter conifer forest; out since Step 3c), Icelandic Moss `smkmagnb` (a barely visible gain in Step 3b, dropped in Step 3c), Huge Nordic Coastal Cliff `ullqbb1ga`, Large Nordic Coastal Cliff `ulkiejkva`, Quarry Cliff `uchwaffda`, Nordic Forest Cluster Rock Moss `tixkdaafa`, Dead Tree `qlEtl` and `rlthg`, Tundra Grass `wk2oaeyqx`, Icelandic Rock Cliff `smokagcp`, and the Megaplant Aleppo Pine, Norway Maple and Norway Spruce.

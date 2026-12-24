@@ -26,6 +26,21 @@ The PCG rocks are the first streamed content in this map. **In the editor they o
 
 `REPLACED` in `editor.py` lists the script meshes that PCG took over, so `refresh` and `moor` don't bring them back. `HC_LEVEL` points `probe` and `step3` at another map in the folder, `HC_PROBE_LIVE=240` writes a CSV profile per shot, and `HC_STREAM_TEXTURES=1` keeps texture streaming on. The scripts need the helper plugin in `Saved/HighlandPhase3A/Plugins/HCCheckpoint`, which Git ignores; its source is tracked (Local tools below).
 
+## Realism Step 3b (23 December 2026)
+
+The Fab packs are in and PCG dresses every area. `audit_packs.py`, `step3b_export.py`, `step3b_pine.py` and `step3b_kit.py` turn the packs into our own meshes and materials; `step3_pcg.py` places one area at a time (`HC_AREA`). The 11 replaced script meshes were deleted in Step 3c. Results, open points and rebuild steps: `Biome1_HighlandCitadel/Specs/STEP3_ORGANIC_PALETTE.md`, "As built, Step 3b".
+
+## Realism Step 3c (23 December 2026)
+
+Snow that follows the ground, wind-battered pines, natural outcrops, real firs in the chasm, and HLOD.
+
+- `cone_firs.py` takes the paper firs out of the rock meshes and lists them in `cone_firs.json`. `town_meshes.py` runs it by itself.
+- `step3c.py` has the stages `heroes`, `cliffwalk`, `chasmfirs`, `hlod`, `purge` and `cleanup`. `cleanup` only lists; it deletes with `HC_CLEANUP=yes`.
+- After any new planting: `HC_STEP3=chasmfirs,hlod`, then `run.ps1 hlod` to rebuild the HLOD actors. That build works on one mesh at a time and stops itself when memory runs out.
+- `check_staged.py` proves before a commit that nothing made from a Fab pack is staged. The repository is public.
+
+Results and open points: the spec, "As built, Step 3c".
+
 ## Lakeshore pass
 
 For views 01–03, compare the artwork or any of the four earlier versions with the latest capture. In **Overlay** mode the slider controls how much of the Unreal capture you see over the reference. In **Split slider** mode it moves the boundary. **Previous pass** reads `Saved/HighCitadel/Before05`. The earlier sets live under `Before04`, `Before03`, `Before02` and `Before01`. [Compare the paintings, previous pass and current terrain](../../../Saved/HighCitadel/Lakeshore.jpg)

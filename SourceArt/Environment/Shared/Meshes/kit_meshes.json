@@ -1,0 +1,510 @@
+{
+ "SM_HC_SeaStack": {
+  "slot": "R3",
+  "source": "wfhkbgwbw",
+  "triangles": 24999,
+  "size": [
+   3.704,
+   3.534,
+   4.783
+  ],
+  "hulls": 3,
+  "hull_triangles": 174,
+  "metres_per_uv": 8.35,
+  "albedo": [
+   0.1501,
+   0.1176,
+   0.0915
+  ],
+  "sink": 0.25,
+  "scan_triangles": 24999,
+  "fab": true
+ },
+ "SM_HC_Slab_Coast": {
+  "slot": "R5",
+  "source": "vefkehbva",
+  "triangles": 282432,
+  "size": [
+   18.707,
+   17.853,
+   10.068
+  ],
+  "hulls": 17,
+  "hull_triangles": 566,
+  "metres_per_uv": 27.271,
+  "albedo": [
+   0.1456,
+   0.1081,
+   0.0688
+  ],
+  "sink": 1.2,
+  "scan_triangles": 4479541,
+  "fab": true
+ },
+ "SM_HC_Cliff_Quarry": {
+  "slot": "R1",
+  "source": "uchoab3fa",
+  "triangles": 289997,
+  "size": [
+   13.518,
+   4.561,
+   5.539
+  ],
+  "hulls": 8,
+  "hull_triangles": 418,
+  "metres_per_uv": 14.169,
+  "albedo": [
+   0.0931,
+   0.0626,
+   0.0394
+  ],
+  "sink": 0.4,
+  "scan_triangles": 3997706,
+  "fab": true
+ },
+ "SM_HC_Cliff_Basalt": {
+  "slot": "R2",
+  "source": "yicqdew",
+  "triangles": 59282,
+  "size": [
+   6.018,
+   3.194,
+   2.759
+  ],
+  "hulls": 3,
+  "hull_triangles": 190,
+  "metres_per_uv": 7.74,
+  "albedo": [
+   0.0296,
+   0.0287,
+   0.0281
+  ],
+  "sink": 0.3,
+  "scan_triangles": 29641,
+  "fab": true
+ },
+ "SM_HC_Debris": {
+  "slot": "R6",
+  "source": "ydyqbjds",
+  "triangles": 6707,
+  "size": [
+   0.548,
+   0.647,
+   0.119
+  ],
+  "hulls": 0,
+  "hull_triangles": 0,
+  "metres_per_uv": 0.771,
+  "albedo": [
+   0.2972,
+   0.2427,
+   0.1511
+  ],
+  "sink": 0.02,
+  "scan_triangles": 6707,
+  "fab": true
+ },
+ "SM_HC_Boulder_Nordic": {
+  "slot": "R4",
+  "source": "xfplcbf",
+  "triangles": 14714,
+  "size": [
+   1.853,
+   1.999,
+   1.002
+  ],
+  "hulls": 4,
+  "hull_triangles": 194,
+  "metres_per_uv": 3.193,
+  "albedo": [
+   0.0772,
+   0.0543,
+   0.0218
+  ],
+  "sink": 0.15,
+  "scan_triangles": 14714,
+  "fab": true
+ },
+ "SM_HC_Stump_Gnarled": {
+  "slot": "D3",
+  "source": "ximcbcns",
+  "triangles": 29393,
+  "size": [
+   2.028,
+   1.303,
+   1.037
+  ],
+  "hulls": 2,
+  "hull_triangles": 106,
+  "metres_per_uv": 1.673,
+  "albedo": [
+   0.134,
+   0.1043,
+   0.0878
+  ],
+  "sink": 0.06,
+  "scan_triangles": 29393,
+  "fab": true
+ },
+ "SM_HC_DeadTree_Pruned": {
+  "slot": "T3",
+  "source": "vdeled3va",
+  "triangles": 16687,
+  "size": [
+   4.433,
+   2.617,
+   4.454
+  ],
+  "hulls": 0,
+  "hull_triangles": 0,
+  "metres_per_uv": 3.921,
+  "albedo": [
+   0.0966,
+   0.0633,
+   0.0454
+  ],
+  "sink": 0.15,
+  "capsule": [
+   0.325,
+   2.6
+  ],
+  "scan_triangles": 16687,
+  "fab": true
+ },
+ "SM_HC_Snag_A": {
+  "slot": "T3",
+  "source": "deadpinebark",
+  "triangles": 109197,
+  "size": [
+   8.947,
+   8.811,
+   23.357
+  ],
+  "hulls": 0,
+  "hull_triangles": 0,
+  "metres_per_uv": 1.0,
+  "albedo": [
+   0.1509,
+   0.1208,
+   0.0954
+  ],
+  "sink": 0.12,
+  "fab": true,
+  "capsule": [
+   0.296,
+   3.0
+  ],
+  "slots": [
+   "deadpinebark",
+   "deadpineplates",
+   "deadpinebroken"
+  ]
+ },
+ "SM_HC_Pine_B": {
+  "slot": "T1",
+  "source": "pinebark",
+  "triangles": 18207,
+  "size": [
+   12.727,
+   13.537,
+   21.282
+  ],
+  "hulls": 0,
+  "hull_triangles": 0,
+  "metres_per_uv": 1.0,
+  "albedo": [
+   0.2219,
+   0.1171,
+   0.0515
+  ],
+  "sink": 0.12,
+  "fab": true,
+  "capsule": [
+   0.218,
+   3.0
+  ],
+  "slots": [
+   "pinebark",
+   "pinenubs",
+   "pineneedles"
+  ],
+  "crown_from": 2.42,
+  "crown_radius": 4.91,
+  "lods": [
+   18207,
+   8554,
+   2883
+  ]
+ },
+ "SM_HC_Pine_C": {
+  "slot": "T1",
+  "source": "pinebark",
+  "triangles": 19239,
+  "size": [
+   10.446,
+   10.812,
+   21.435
+  ],
+  "hulls": 0,
+  "hull_triangles": 0,
+  "metres_per_uv": 1.0,
+  "albedo": [
+   0.2219,
+   0.1171,
+   0.0515
+  ],
+  "sink": 0.12,
+  "fab": true,
+  "capsule": [
+   0.187,
+   3.0
+  ],
+  "slots": [
+   "pinebark",
+   "pinenubs",
+   "pineneedles"
+  ],
+  "crown_from": 2.52,
+  "crown_radius": 3.82,
+  "lods": [
+   19239,
+   9636,
+   3248
+  ]
+ },
+ "SM_HC_Grass_Gold": {
+  "slot": "G1",
+  "source": "SM_slBjG_VarC",
+  "triangles": 3272,
+  "lods": [
+   3272,
+   1309,
+   459,
+   148
+  ],
+  "size": [
+   0.81,
+   0.855,
+   0.782
+  ],
+  "hulls": 0,
+  "sink": 0.02,
+  "fab": true
+ },
+ "SM_HC_Grass_Clump": {
+  "slot": "G1",
+  "source": "SM_rbdoo_VarA",
+  "triangles": 1830,
+  "lods": [
+   1830,
+   732,
+   257,
+   83
+  ],
+  "size": [
+   0.692,
+   0.649,
+   0.263
+  ],
+  "hulls": 0,
+  "sink": 0.03,
+  "fab": true
+ },
+ "SM_HC_Grass_Tall": {
+  "slot": "G1",
+  "source": "SM_tdcrdbur_VarA",
+  "triangles": 2396,
+  "lods": [
+   2396,
+   1079,
+   360,
+   108
+  ],
+  "size": [
+   0.817,
+   1.065,
+   1.329
+  ],
+  "hulls": 0,
+  "sink": 0.05,
+  "fab": true
+ },
+ "SM_HC_Heather": {
+  "slot": "G2",
+  "source": "SM_wmqlahuqx_VarA",
+  "triangles": 3069,
+  "lods": [
+   3069,
+   1075,
+   369,
+   139
+  ],
+  "size": [
+   0.878,
+   0.924,
+   0.437
+  ],
+  "hulls": 0,
+  "sink": 0.02,
+  "fab": true
+ },
+ "SM_HC_Bracken": {
+  "slot": "G3",
+  "source": "SM_seEoW_VarA",
+  "triangles": 88,
+  "lods": [
+   88
+  ],
+  "size": [
+   1.396,
+   1.503,
+   0.857
+  ],
+  "hulls": 0,
+  "sink": 0.04,
+  "fab": true
+ },
+ "SM_HC_Fern": {
+  "slot": "G3",
+  "source": "SM_rhDso_VarB",
+  "triangles": 516,
+  "lods": [
+   516,
+   207
+  ],
+  "size": [
+   1.726,
+   1.489,
+   0.685
+  ],
+  "hulls": 0,
+  "sink": 0.03,
+  "fab": true
+ },
+ "SM_HC_Reeds": {
+  "slot": "G4",
+  "source": "SM_sjllX_VarA",
+  "triangles": 2388,
+  "lods": [
+   2388,
+   956,
+   383,
+   108
+  ],
+  "size": [
+   1.907,
+   1.699,
+   2.559
+  ],
+  "hulls": 0,
+  "sink": 0.04,
+  "fab": true
+ },
+ "SM_HC_CottonGrass": {
+  "slot": "G4",
+  "source": "SM_wlykecdia_VarD",
+  "triangles": 3078,
+  "lods": [
+   3078,
+   1232,
+   379,
+   139
+  ],
+  "size": [
+   1.059,
+   1.049,
+   0.81
+  ],
+  "hulls": 0,
+  "sink": 0.02,
+  "fab": true
+ },
+ "SM_HC_DeadShrub": {
+  "slot": "G5",
+  "source": "SM_vdknafgha_VarG",
+  "triangles": 2124,
+  "lods": [
+   2124,
+   1062,
+   425,
+   96
+  ],
+  "size": [
+   1.232,
+   1.063,
+   0.663
+  ],
+  "hulls": 0,
+  "sink": 0.05,
+  "fab": true
+ },
+ "SM_HC_Spruce_Full": {
+  "slot": "T2",
+  "source": "spruce_full_01",
+  "triangles": 12691,
+  "lods": [
+   12691,
+   4442,
+   2666,
+   1777
+  ],
+  "size": [
+   4.602,
+   5.054,
+   10.517
+  ],
+  "hulls": 0,
+  "sink": 0.15,
+  "fab": true,
+  "capsule": [
+   0.2,
+   3.0
+  ]
+ },
+ "SM_HC_Spruce_Tall": {
+  "slot": "T2",
+  "source": "spruce_half_02",
+  "triangles": 24183,
+  "lods": [
+   24183,
+   3628,
+   1814,
+   907
+  ],
+  "size": [
+   4.187,
+   4.258,
+   14.651
+  ],
+  "hulls": 0,
+  "sink": 0.15,
+  "fab": true,
+  "capsule": [
+   0.2,
+   3.0
+  ]
+ },
+ "SM_HC_Hemlock": {
+  "slot": "T2",
+  "source": "SM_Hemlock_E",
+  "triangles": 239946,
+  "lods": [
+   239946,
+   107975,
+   47990,
+   23995
+  ],
+  "size": [
+   4.882,
+   4.974,
+   23.45
+  ],
+  "hulls": 0,
+  "sink": 0.15,
+  "fab": true,
+  "capsule": [
+   0.3,
+   3.0
+  ]
+ }
+}

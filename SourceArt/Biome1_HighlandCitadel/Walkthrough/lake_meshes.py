@@ -171,9 +171,9 @@ for r,t,height in [(-10.15,17.3,2.25),(-7.49,16.77,1.71),(-4.96,8.88,1.1),(7.6,1
         if j%3==0:
             rod((x,y,z+.31),(x+axis+R(-.2,.2),y+R(-.2,.2),z+height*R(.66,1.1)),.113,.013,6)
 del verts[stumps_v:];del faces[stumps_f:]
-# Pale, bare trees at the front of the pine stand use the same weathered
-# timber as the fences. Their broken limbs catch light between the crowns.
-saved=rng.getstate()
+# 24 pale, bare trees stood at the front of the pine stand here, up to 31 m of trunk without a crown: telephone poles on the skyline of view 03.
+# The planted forest replaced them (realism Step 3c). The loop keeps the random sequence and drops its geometry.
+saved=rng.getstate();poles_v,poles_f=len(verts),len(faces)
 for i in range(24):
     x=R(-144,-113);y=R(-698,-687)
     z=sample(x,y);h=R(18,31)
@@ -187,6 +187,7 @@ for i in range(24):
         rod(root,tip,.089,.021,4)
         rod(tip,(tip[0]+.53*cos(a),tip[1]+.39*sin(a),tip[2]+.57),.031,.013,4)
 rng.setstate(saved)
+del verts[poles_v:];del faces[poles_f:]
 export('SM_FellFence')
 # Open woodland on the far shore, with irregular branch whorls.
 for i in range(4300):

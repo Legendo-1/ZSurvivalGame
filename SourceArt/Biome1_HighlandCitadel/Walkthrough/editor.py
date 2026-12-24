@@ -9,7 +9,9 @@ folder='/Game/Maps/Biome1_HighlandCitadel'
 level=folder+'/'+(os.environ.get('HC_LEVEL') or 'HighCitadel_Biome1')   # HC_LEVEL: the name of another map in this folder (L_HC_AssetTest)
 assets=folder+'/Walkthrough'
 # Script meshes that PCG replaced (realism Step 3, step3_pcg.py): the area modes no longer place them.
-REPLACED=('SM_MR_Wood','SM_MR_Slabs','SM_LochStrata')
+REPLACED=('SM_MR_Wood','SM_MR_Slabs','SM_LochStrata',                                                        # replaced and deleted in Step 3
+          'SM_MR_Trees','SM_LochPines','SM_MR_Grass','SM_FellGrass','SM_Tussocks','SM_MR_Reeds',              # replaced in Step 3b, deleted in Step 3c
+          'SM_RG_Firs','SM_GorgeFir','SM_RG_Plants','SM_RiverHeather','SM_RG_Stones','SM_GorgeStones','SM_TH_Firs')
 levels=u.get_editor_subsystem(u.LevelEditorSubsystem)
 actors=u.get_editor_subsystem(u.EditorActorSubsystem)
 lib=u.EditorAssetLibrary

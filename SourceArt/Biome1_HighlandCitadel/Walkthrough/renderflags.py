@@ -11,8 +11,8 @@ Why (measured 22 December 2026, view 19 and the seven other views in Specs/STEP2
       plants and shingle 87; Nanite gives the rock skins a fallback of 12% of their triangles.
 The script firs stay in ray tracing: without them the gorge at 05 is 0.09 EV brighter."""
 RANGES = ('SM_NorthernRanges', 'SM_WestHorns')
-SMALL_PLANTS = ('SM_MR_Grass', 'SM_RG_Plants', 'SM_FellGrass', 'SM_Tussocks', 'SM_RiverHeather', 'SM_MR_Reeds', 'SM_Shingle')
-ROCK_SKINS = ('SM_VX_PassRock', 'SM_RG_Cliffs', 'SM_RG_Stones', 'SM_TP_Rock_Spire', 'SM_TP_Rock_Northwest', 'SM_TP_Rock_GorgeW',
+SMALL_PLANTS = ('SM_Shingle',)
+ROCK_SKINS = ('SM_VX_PassRock', 'SM_RG_Cliffs', 'SM_TP_Rock_Spire', 'SM_TP_Rock_Northwest', 'SM_TP_Rock_GorgeW',
               'SM_TP_Rock_GorgeE', 'SM_TP_Rock_Exit', 'SM_TP_Rock_Ascent', 'SM_VX_ChasmWall', 'SM_VX_CitadelRock', 'SM_Basalt')
 _sme = u.get_editor_subsystem(u.StaticMeshEditorSubsystem)
 _seen = {}

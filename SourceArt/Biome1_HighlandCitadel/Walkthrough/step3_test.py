@@ -50,6 +50,7 @@ def put(name, x, y, scale=1., yaw=None, sink=None, material=None, tilt=(0, 0), g
     # Lie on the slope: tilt to the ground under the footprint.
     e = .6; nx, ny = (ground(x - e, y) - ground(x + e, y)) / (2 * e), (ground(x, y - e) - ground(x, y + e)) / (2 * e)
     yaw = rnd.uniform(0, 360) if yaw is None else yaw
+    if m['slot'][0] == 'T': nx = ny = 0.        # trees stand upright
     rot = u.MathLibrary.make_rot_from_zx(u.Vector(nx, -ny, 1.), u.MathLibrary.get_forward_vector(u.Rotator(yaw=yaw)))
     rot = u.MathLibrary.compose_rotators(u.Rotator(pitch=tilt[0], roll=tilt[1]), rot)
     a = spawn(u.StaticMeshActor, name[6:] + '_%03d' % len(placed), (x, y, z - (m['sink'] if sink is None else sink) * scale), rot, group)
@@ -58,7 +59,7 @@ def put(name, x, y, scale=1., yaw=None, sink=None, material=None, tilt=(0, 0), g
     if material: c.set_material(0, material)
     plant = m['slot'][0] == 'G'
     prop(a, 'is_spatially_loaded', True)
-    if m['hulls'] == 0: c.set_collision_profile_name('NoCollision')
+    if m['hulls'] == 0 and not m.get('capsule'): c.set_collision_profile_name('NoCollision')
     else: c.set_collision_profile_name('BlockAll')
     if plant:
         prop(c, 'world_position_offset_disable_distance', 7000); prop(c, 'ld_max_draw_distance', 10000.); prop(c, 'visible_in_ray_tracing', False)
@@ -78,21 +79,24 @@ def cluster(key, centre, items):
 
 
 cluster('R3 boulder', AT(-6, -6), [('SM_HC_Boulder_Large', 0, 0, 1.5), ('SM_HC_Boulder_Large', 2.6, .8, .8), ('SM_HC_Boulder_Large', -1.9, 1.7, .45), ('SM_HC_Boulder_Large', 1.2, -2., .3)])
-cluster('R4 moss rocks', AT(5, -7), [('SM_HC_Rock_Moss_A', 0, 0, 1.), ('SM_HC_Rock_Moss_B', 3.4, 1.2, .9), ('SM_HC_Rock_Moss_C', -2.8, 1.4, .8), ('SM_HC_Rock_Moss_D', 1.4, 3.2, 1.),
-                                     ('SM_HC_Rock_Moss_E', -1.2, -3., .7), ('SM_HC_Rock_Moss_F', 3.8, -2.6, .6)])
-cluster('R5 slabs', AT(-7, 9), [('SM_HC_Slab', -2.6, 0, .75, 150), ('SM_HC_Slab', -.4, .6, 1.05, 156), ('SM_HC_Slab', 2.0, .2, .9, 146), ('SM_HC_Slab', 4., 1., .6, 160)])
-cluster('R1 cliff tall', AT(12, 10), [('SM_HC_Cliff_Tall', 0, 0, 1., 10, .5)])
-cluster('R2 cliff ledge', AT(24, 6), [('SM_HC_Cliff_Ledge', 0, 0, 1., 15, 1.)])
+cluster('R4 nordic', AT(5, -7), [('SM_HC_Boulder_Nordic', 0, 0, 1.4), ('SM_HC_Boulder_Nordic', 3.2, 1.2, .9), ('SM_HC_Boulder_Nordic', -2.6, 1.4, .7)])
+cluster('R5 coast slab', AT(-12, 14), [('SM_HC_Slab_Coast', 0, 0, .5, -20), ('SM_HC_Slab_Coast', -11, 3, .35, 160)])
+cluster('R5 strata', AT(4, 14), [('SM_HC_Slab_Coast', 0, 0, .45, 150, 3.4, None, (26, 4)), ('SM_HC_Cliff_Basalt', 3.4, 1.9, 1.7, 156, 1.25, None, (32, -4)), ('SM_HC_Cliff_Basalt', -3.1, 2.4, 2., 142, 1.25, None, (22, 6))])
+cluster('R1 quarry', AT(20, 12), [('SM_HC_Cliff_Quarry', 0, 0, 1., 0)])
+cluster('R2 basalt', AT(30, 4), [('SM_HC_Cliff_Basalt', 0, 0, 1.5, 0)])
+cluster('R6 debris', AT(0, -4), [('SM_HC_Debris', rnd.uniform(-1.2, 1.2), rnd.uniform(-1., 1.), rnd.uniform(.6, 1.8)) for k in range(26)])
 cluster('D1 log', AT(-15, -3), [('SM_HC_Log', 0, 0, 1.), ('SM_HC_Log', 1.2, 2.4, .8)])
 cluster('D3 stump', AT(-14, 5), [('SM_HC_Stump', 0, 0, 1.), ('SM_HC_Stump', 2.6, 1., .75)])
-cluster('D4 branches', AT(-1, -14), [('SM_HC_BranchPile', 0, 0, 1.), ('SM_HC_BranchPile', 2.2, .7, .8)])
-cluster('G3 fern', AT(10, -14), [('SM_HC_Fern_' + 'ABCD'[k % 4], rnd.uniform(-2.2, 2.2), rnd.uniform(-1.8, 1.8), rnd.uniform(.9, 1.5)) for k in range(22)])
-drift = [u.load_asset(MATS + '/Instances/' + n) for n in ('MI_HC_Driftwood', 'MI_HC_Driftwood_Log', 'MI_HC_Driftwood_Branches')]
+cluster('T trees', AT(-40, -30), [('SM_HC_Pine_B', 0, 0, .7), ('SM_HC_Pine_C', 9, 1, .7), ('SM_HC_Spruce_Full', 17, 0, 1.2), ('SM_HC_Spruce_Tall', 24, 1, 1.1), ('SM_HC_Hemlock', 31, 0, .8),
+                                 ('SM_HC_DeadTree_Pruned', 45, 0, 1.), ('SM_HC_Snag_A', 51, 0, .7)])
+for k, (n, names) in enumerate((('G1 grass', ('SM_HC_Grass_Gold', 'SM_HC_Grass_Clump', 'SM_HC_Grass_Tall')), ('G2 heather', ('SM_HC_Heather', 'SM_HC_Heather', 'SM_HC_DeadShrub')), ('G3 fern', ('SM_HC_Bracken', 'SM_HC_Fern')), ('G4 reeds', ('SM_HC_Reeds', 'SM_HC_CottonGrass')))):
+    cluster(n, AT(8 + 5 * k, -15), [(names[q % len(names)], rnd.uniform(-1.9, 1.9), rnd.uniform(-1.8, 1.8), rnd.uniform(.8, 1.3) * (.55 if names[q % len(names)] == 'SM_HC_Reeds' else 1.)) for q in range(26)])
+drift = [u.load_asset(mi_path(n)) for n in ('MI_HC_Driftwood', 'MI_HC_Driftwood_Log', 'MI_HC_Driftwood_Branches')]
 beach = (-304., -877.); CLUSTERS['D2 driftwood'] = beach
-for name, de, dn, s, yaw, mat in (('SM_HC_Driftwood', 0, 0, 1.4, 20, 0), ('SM_HC_Driftwood', -2.4, 2.6, 1.8, 42, 0), ('SM_HC_Log', 3.2, 2.2, 1.1, 10, 1), ('SM_HC_BranchPile', -1.2, -2.2, .9, 70, 2),
+for name, de, dn, s, yaw, mat in (('SM_HC_Driftwood', 0, 0, 1.4, 20, 0), ('SM_HC_Driftwood', -2.4, 2.6, 1.8, 42, 0), ('SM_HC_Log', 3.2, 2.2, 1.1, 10, 1), ('SM_HC_Stump_Gnarled', -1.2, -2.2, 1.2, 70, None),
                                   ('SM_HC_Driftwood', -6.2, .8, 1.2, -15, 0)):
-    put(name, beach[0] + de, beach[1] + dn, s, yaw, None, drift[mat])
-for name, de, dn, s in (('SM_HC_Boulder_Large', -9., 3., .7), ('SM_HC_Rock_Moss_C', -10.5, 5.2, .5)): put(name, beach[0] + de, beach[1] + dn, s)
+    put(name, beach[0] + de, beach[1] + dn, s, yaw, None, None if mat is None else drift[mat])
+for name, de, dn, s in (('SM_HC_Boulder_Large', -9., 3., .7), ('SM_HC_Boulder_Nordic', -10.5, 5.2, .8), ('SM_HC_SeaStack', -16., 9., 1.2)): put(name, beach[0] + de, beach[1] + dn, s)
 (test_out / 'clusters.json').write_text(json.dumps({'clusters': CLUSTERS, 'placed': placed, 'ground': {k: round(ground(*v), 2) for k, v in CLUSTERS.items()}}, indent=1))
 log(('Test map', len(placed), 'assets in', len(CLUSTERS), 'clusters', {k: round(ground(*v), 1) for k, v in CLUSTERS.items()}))
 log(('Runtime grids', u.HCStep3Lib.configure_grids(12800, 25600, 'Trees_Cliffs', 25600, 51200)))

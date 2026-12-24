@@ -23,3 +23,13 @@ __pycache__/
 
 # Editor tool state
 .Aura/
+
+# Fab packs and everything made from them. This repository is public and their licence does not allow
+# sharing the files, so a clone has to add the packs and build the folder again: see SourceArt/Environment/Shared/SOURCES.md
+Content/Fab/
+Content/Frostscape/
+Content/PN_interactiveSpruceForest/
+Content/BlackAlder/
+Content/Megaplant_Library/
+Content/MSPresets/
+Content/Environment/Shared/Fab/

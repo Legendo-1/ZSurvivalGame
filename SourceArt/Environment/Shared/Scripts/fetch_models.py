@@ -64,6 +64,7 @@ for slot, sid, use, tris, dims, size, who in rows:
 ground = [('Rock', 'rock_face_03'), ('Scree', 'gravel_stones'), ('Turf', 'sparse_grass'), ('Forest', 'forest_ground_04'), ('Mud', 'brown_mud_02'), ('Snow', 'snow_02'), ('Shingle', 'river_small_rocks'), ('Cobble', 'cobblestone_floor_001')]
 out += ['', '## Ground textures from Poly Haven (Step 2)', '', 'Licence: **CC0**. 2K, in `Biome1_HighlandCitadel/Textures/PolyHavenGround/`.', '', '| Landscape layer | Asset | Licence |', '|---|---|---|']
 out += ['| %s | [%s](https://polyhaven.com/a/%s) | CC0 |' % (n, s, s) for n, s in ground]
-out += ['', '## Fab', '', 'None yet. Add each pack here with its link, licence (Fab Standard, Personal or Professional tier) and the date it was claimed or bought.', '']
+old = Path(sys.argv[2]).read_text(encoding='utf-8') if Path(sys.argv[2]).exists() else ''
+out += ['', old[old.index('## Fab'):].rstrip() if '## Fab' in old else '## Fab', '']      # the Fab section is written by hand: keep it
 Path(sys.argv[2]).write_text('\n'.join(out), encoding='utf-8')
 print('DONE', len(rows))

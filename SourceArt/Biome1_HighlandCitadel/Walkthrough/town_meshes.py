@@ -112,4 +112,8 @@ def skin(name):
 ONLY=set(filter(None,os.environ.get('HC_ONLY','').split(',')))
 for name in list(KITS)+list(WORLD):
     if not ONLY or name in ONLY or 'SM_VX_'+name in ONLY:skin(name)
+if any(not ONLY or n in ONLY or 'SM_VX_'+n in ONLY for n in ('CragPines','ChasmWall','PassRock')):
+    # The paper firs in these three come out again; real trees stand in their place (step3c.py).
+    import runpy,sys
+    sys.argv=[sys.argv[0],'--',str(out),'write','fresh'];runpy.run_path(str(Path(__file__).with_name('cone_firs.py')))
 print('town meshes done',flush=True)
