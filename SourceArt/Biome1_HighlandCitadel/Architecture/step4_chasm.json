@@ -1,0 +1,344 @@
+{
+"about": "Written by Architecture/chasm.py",
+"actors": {
+"Pass_WatchHouse": {
+"mesh": "SM_HA_WatchTower",
+"at": [
+57.0,
+450.0,
+274.0
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "WeepingChasm"
+},
+"WatchBridge": {
+"mesh": "SM_HA_WatchBridge",
+"at": [
+85.4,
+450.0,
+274.0
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "WeepingChasm"
+},
+"MountainGate": {
+"mesh": "SM_HA_BridgeGate",
+"at": [
+105.4,
+450.0,
+274.0
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "WeepingChasm"
+},
+"Pass_GorgeWalk": {
+"mesh": "SM_HA_GorgeWalk",
+"at": [
+0.0,
+0.0,
+0.0
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "WeepingChasm"
+},
+"Pass_AscentWalk_A": {
+"mesh": "SM_HA_AscentWalk_A",
+"at": [
+0.0,
+0.0,
+0.0
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "WeepingChasm"
+},
+"Pass_AscentWalk_B": {
+"mesh": "SM_HA_AscentWalk_B",
+"at": [
+0.0,
+0.0,
+0.0
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "WeepingChasm"
+},
+"Pass_AscentWalk_C": {
+"mesh": "SM_HA_AscentWalk_C",
+"at": [
+0.0,
+0.0,
+0.0
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "WeepingChasm"
+},
+"Pass_TowerGargoyle_0": {
+"mesh": "SM_HA_GargoyleA",
+"at": [
+62.05,
+444.95,
+294.0
+],
+"yaw": 45.0,
+"scale": [
+0.95,
+0.95,
+0.95
+],
+"group": "WeepingChasm"
+},
+"Pass_TowerGargoyle_1": {
+"mesh": "SM_HA_GargoyleA",
+"at": [
+62.05,
+455.05,
+294.0
+],
+"yaw": 135.0,
+"scale": [
+0.95,
+0.95,
+0.95
+],
+"group": "WeepingChasm"
+},
+"Pass_TowerGargoyle_2": {
+"mesh": "SM_HA_GargoyleA",
+"at": [
+51.95,
+455.05,
+294.0
+],
+"yaw": 225.0,
+"scale": [
+0.95,
+0.95,
+0.95
+],
+"group": "WeepingChasm"
+},
+"Pass_TowerGargoyle_3": {
+"mesh": "SM_HA_GargoyleA",
+"at": [
+51.95,
+444.95,
+294.0
+],
+"yaw": 315.0,
+"scale": [
+0.95,
+0.95,
+0.95
+],
+"group": "WeepingChasm"
+},
+"Pass_TowerCrest": {
+"mesh": "SM_HA_Crest",
+"at": [
+57.0,
+444.45,
+280.42
+],
+"yaw": 0.0,
+"scale": [
+0.98,
+0.98,
+0.98
+],
+"group": "WeepingChasm"
+},
+"Pass_SpearRack": {
+"mesh": "SM_HA_SpearRack",
+"at": [
+57.55,
+452.48,
+274.03
+],
+"yaw": 0.0,
+"scale": [
+0.95,
+0.95,
+0.95
+],
+"group": "WeepingChasm"
+},
+"Pass_Chest": {
+"mesh": "SM_HA_WarChest",
+"at": [
+54.6,
+451.2,
+274.03
+],
+"yaw": 90.0,
+"scale": [
+0.95,
+0.95,
+0.95
+],
+"group": "WeepingChasm"
+},
+"Pass_Barrel_0": {
+"mesh": "SM_HA_BarrelIn",
+"at": [
+54.65,
+449.4,
+274.03
+],
+"yaw": 30.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "WeepingChasm"
+},
+"Pass_Barrel_1": {
+"mesh": "SM_HA_BarrelIn",
+"at": [
+54.7,
+448.55,
+274.03
+],
+"yaw": 80.0,
+"scale": [
+0.92,
+0.92,
+0.92
+],
+"group": "WeepingChasm"
+},
+"Pass_Cresset_0": {
+"mesh": "SM_HA_Cresset",
+"at": [
+54.9,
+442.95,
+274.04
+],
+"yaw": 15.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "WeepingChasm",
+"fire": "street fire"
+},
+"Pass_WatchBell": {
+"mesh": "SM_HA_WatchBell",
+"at": [
+109.6,
+445.4,
+273.846
+],
+"yaw": 210.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "WeepingChasm"
+},
+"Pass_Cresset_1": {
+"mesh": "SM_HA_Cresset",
+"at": [
+54.8,
+452.25,
+274.03
+],
+"yaw": 40.0,
+"scale": [
+0.95,
+0.95,
+0.95
+],
+"group": "WeepingChasm",
+"fire": "street fire"
+}
+},
+"owned": [
+"MountainGate",
+"Pass_AscentWalk",
+"Pass_AscentWalk_A",
+"Pass_AscentWalk_B",
+"Pass_AscentWalk_C",
+"Pass_Barrel_0",
+"Pass_Barrel_1",
+"Pass_Chest",
+"Pass_Cresset_0",
+"Pass_Cresset_1",
+"Pass_GorgeWalk",
+"Pass_SpearRack",
+"Pass_TowerCrest",
+"Pass_TowerGargoyle_0",
+"Pass_TowerGargoyle_1",
+"Pass_TowerGargoyle_2",
+"Pass_TowerGargoyle_3",
+"Pass_WatchBell",
+"Pass_WatchHouse",
+"WatchBridge",
+"WatchBridge_0691"
+],
+"lights": {
+"SM_HA_WatchTower": [
+{
+"kind": "gate",
+"at": [
+0.0,
+0.0,
+3.95
+]
+},
+{
+"kind": "lantern",
+"at": [
+-2.75,
+-6.35,
+1.9665000000000001
+]
+},
+{
+"kind": "lantern",
+"at": [
+2.75,
+-6.35,
+1.9665000000000001
+]
+}
+]
+},
+"portals": {}
+}

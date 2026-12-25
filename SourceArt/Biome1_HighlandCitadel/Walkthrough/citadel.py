@@ -29,7 +29,8 @@ def apply_citadel():
         # Meshes baked against the terrain next to the new route.
         for name in [n for n in os.environ.get('HC_CITADEL_REIMPORT','SM_V_AscentWalk,SM_V_PassRock,SM_Basalt').split(',') if n]:
             label={'SM_V_AscentWalk':'Pass_AscentWalk','SM_V_PassRock':'Pass_PassRock'}.get(name,name)
-            actor,=[a for a in actors.get_all_level_actors() if a.get_actor_label()=='HCW_'+label]
+            actor=placed('HCW_'+label)
+            if not actor or step4_owns(label):continue   # built by arch.py (realism Step 4), or gone
             c=actor.static_mesh_component;prev=c.get_material(0)
             obj=import_asset(name)
             if name=='SM_V_AscentWalk':
@@ -48,6 +49,7 @@ def apply_citadel():
         exec(compile((here/'passlight.py').read_text(encoding='utf-8-sig'),'passlight.py','exec'),dict(globals()))
     finish=u.load_asset(assets+'/M_Village')
     for piece in ['CitadelBridge','CitadelGate','CitadelRock','CathedralFront']:
+        if step4_owns(piece):continue   # built by arch.py (realism Step 4)
         m=import_asset('SM_V_'+piece)
         if piece!='CitadelRock':
             bs=m.get_editor_property('body_setup')
@@ -71,6 +73,7 @@ def apply_citadel():
             a.modify();c.set_material(0,finish);stone+=1
     log(('Cathedral stone',stone))
     for label,x,y,z,intensity,radius in json.loads((out/'citadel_lights.json').read_text()):
+        if step4_owns('CitadelLight_'+label):continue
         a=spawn(u.PointLight,'CitadelLight_'+label,(x,y,z),group=group+'/Light')
         lc=a.get_component_by_class(u.PointLightComponent)
         lc.set_mobility(u.ComponentMobility.MOVABLE)

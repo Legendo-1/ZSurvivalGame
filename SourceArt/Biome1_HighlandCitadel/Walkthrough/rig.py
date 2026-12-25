@@ -47,15 +47,7 @@ RIG = dict(
     # let the eye brighten the town and the throne room 1-2 EV past SecondPass, so the range stays narrow.
     ev_min=2.25, ev_max=2.65, ev_bias=1., bloom=.4, vignette=.3, saturation=.85,
     gain_shadows=(.90, .96, 1.12), gain_highlights=(1.04, 1.0, .95), film_grain=0.,
-    # Local fog volumes (spheres: UE scales them by their largest axis), height fog only, so the mist
-    # lies on the valley floor and thins upwards. pos in walkthrough metres (the floor), radius in
-    # metres, extinction per metre at pos, falloff in UE units (x0.01 per sphere radius).
-    fog_volumes={
-        # East valley below the overlook (19): floor about 100 m, 0-2 km east along the valley axis.
-        'HC_Fog_EastValley': dict(pos=(1239., 612., 100.), radius_m=1100., extinction=.0015, falloff=635., albedo=(.72, .8, .92)),
-        # Weeping Chasm and the gorge between the village and the citadel (00b, 12-16): floor 110-160 m.
-        'HC_Fog_Chasm': dict(pos=(70., 440., 120.), radius_m=400., extinction=.0025, falloff=500., albedo=(.72, .8, .92)),
-    },
+    # The local fog volumes are in fog_volumes.json.
     interiors={},   # name: [x0,x1,y0,y1,z0,z1 (walkthrough metres), exposure compensation EV]
     old_off=['HCW_WinterSun', 'HCW_CloudLight', 'HCW_Overcast', 'HCW_Mist'],
 )
@@ -198,16 +190,7 @@ setp(second, 'fog_height_offset', RIG['fog2_offset_m'] * 100.)
 setp(fc, 'second_fog_data', second)
 
 # Local fog volumes in the valleys.
-for label, F in RIG['fog_volumes'].items():
-    v = rig_actor(u.LocalFogVolume, label, F['pos'])
-    v.set_actor_scale3d(u.Vector(1, 1, 1) * (F['radius_m'] * 100. / 500.))
-    vc = v.get_component_by_class(u.LocalFogVolumeComponent)
-    setp(vc, 'radial_fog_extinction', 0.)
-    setp(vc, 'height_fog_extinction', F['extinction'])
-    setp(vc, 'height_fog_falloff', F['falloff'])
-    setp(vc, 'height_fog_offset', 0.)
-    setp(vc, 'fog_albedo', u.LinearColor(*F['albedo'], 1))
-    rig_log(('fog volume', label, F))
+exec(compile((here / 'fog_volumes.py').read_text(encoding='utf-8'), 'fog_volumes.py', 'exec'), globals()); fog_volumes()
 
 # Sky light: captured scene, not real time; recapture after the dome and fog exist.
 sl = rig_actor(u.SkyLight, 'HC_SkyLight', (0, 0, 600))

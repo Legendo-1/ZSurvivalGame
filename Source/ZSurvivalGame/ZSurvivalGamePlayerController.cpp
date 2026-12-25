@@ -19,6 +19,7 @@
 #include "Crafting/ZCraftingStation.h"
 #include "Progression/ZProgressionSettings.h"
 #include "SaveGame/ZPlayerSaveComponent.h"
+#include "World/ZTravelDoor.h"
 #include "Widgets/Input/SVirtualJoystick.h"
 
 #define LOCTEXT_NAMESPACE "ZSurvivalPlayerController"
@@ -37,6 +38,9 @@ AZSurvivalGamePlayerController::AZSurvivalGamePlayerController()
 void AZSurvivalGamePlayerController::BeginPlay()
 {
 	Super::BeginPlay();
+
+	// came through a door from another level: the screen went black there and fades back in here
+	AZTravelDoor::FadeInOnArrival(*this);
 
 	// only spawn touch controls on local player controllers
 	if (IsLocalPlayerController() && ShouldUseTouchControls())

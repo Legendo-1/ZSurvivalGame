@@ -1,0 +1,834 @@
+{
+"about": "Written by Architecture/cloister.py",
+"actors": {
+"Cloister_Overlook_00": {
+"mesh": "SM_HA_Overlook",
+"at": [
+238.25,
+672.0,
+341.0
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Cloister"
+},
+"Cloister_Cloister_00": {
+"mesh": "SM_HA_Cloister",
+"at": [
+238.25,
+672.0,
+341.0
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Cloister"
+},
+"Cloister_HallFront_00": {
+"mesh": "SM_HA_HallFront",
+"at": [
+238.25,
+705.95,
+344.4
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Cloister"
+},
+"Cloister_Belfry_00": {
+"mesh": "SM_HA_Belfry",
+"at": [
+227.0,
+717.5,
+345.0
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Cloister"
+},
+"Cloister_CathBayA_00": {
+"mesh": "SM_HA_CathBayA",
+"at": [
+231.41,
+707.822,
+344.4
+],
+"yaw": -90.0,
+"scale": [
+0.72,
+0.72,
+0.72
+],
+"group": "Cloister"
+},
+"Cloister_CathBayA_01": {
+"mesh": "SM_HA_CathBayA",
+"at": [
+245.09,
+707.822,
+344.4
+],
+"yaw": 90.0,
+"scale": [
+0.72,
+0.72,
+0.72
+],
+"group": "Cloister"
+},
+"Cloister_CathBayA_02": {
+"mesh": "SM_HA_CathBayA",
+"at": [
+231.41,
+711.566,
+344.4
+],
+"yaw": -90.0,
+"scale": [
+0.72,
+0.72,
+0.72
+],
+"group": "Cloister"
+},
+"Cloister_CathBayA_03": {
+"mesh": "SM_HA_CathBayA",
+"at": [
+245.09,
+711.566,
+344.4
+],
+"yaw": 90.0,
+"scale": [
+0.72,
+0.72,
+0.72
+],
+"group": "Cloister"
+},
+"Cloister_CathBayA_04": {
+"mesh": "SM_HA_CathBayA",
+"at": [
+231.41,
+715.31,
+344.4
+],
+"yaw": -90.0,
+"scale": [
+0.72,
+0.72,
+0.72
+],
+"group": "Cloister"
+},
+"Cloister_CathBayB_00": {
+"mesh": "SM_HA_CathBayB",
+"at": [
+245.09,
+715.31,
+344.4
+],
+"yaw": 90.0,
+"scale": [
+0.72,
+0.72,
+0.72
+],
+"group": "Cloister"
+},
+"Cloister_CathBayB_01": {
+"mesh": "SM_HA_CathBayB",
+"at": [
+231.41,
+719.054,
+344.4
+],
+"yaw": -90.0,
+"scale": [
+0.72,
+0.72,
+0.72
+],
+"group": "Cloister"
+},
+"Cloister_CathBayA_05": {
+"mesh": "SM_HA_CathBayA",
+"at": [
+245.09,
+719.054,
+344.4
+],
+"yaw": 90.0,
+"scale": [
+0.72,
+0.72,
+0.72
+],
+"group": "Cloister"
+},
+"Cloister_CathBayA_06": {
+"mesh": "SM_HA_CathBayA",
+"at": [
+231.41,
+722.798,
+344.4
+],
+"yaw": -90.0,
+"scale": [
+0.72,
+0.72,
+0.72
+],
+"group": "Cloister"
+},
+"Cloister_CathBayA_07": {
+"mesh": "SM_HA_CathBayA",
+"at": [
+245.09,
+722.798,
+344.4
+],
+"yaw": 90.0,
+"scale": [
+0.72,
+0.72,
+0.72
+],
+"group": "Cloister"
+},
+"Cloister_CathBayA_08": {
+"mesh": "SM_HA_CathBayA",
+"at": [
+231.41,
+726.542,
+344.4
+],
+"yaw": -90.0,
+"scale": [
+0.72,
+0.72,
+0.72
+],
+"group": "Cloister"
+},
+"Cloister_CathBayA_09": {
+"mesh": "SM_HA_CathBayA",
+"at": [
+245.09,
+726.542,
+344.4
+],
+"yaw": 90.0,
+"scale": [
+0.72,
+0.72,
+0.72
+],
+"group": "Cloister"
+},
+"Cloister_StreetLamp_00": {
+"mesh": "SM_HA_StreetLamp",
+"at": [
+243.75,
+669.65,
+341.0
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Cloister",
+"lamp": "post"
+},
+"Cloister_StreetLamp_01": {
+"mesh": "SM_HA_StreetLamp",
+"at": [
+245.2,
+692.6,
+344.4
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Cloister",
+"lamp": "terrace"
+},
+"Cloister_CloisterBrazier_00": {
+"mesh": "SM_HA_CloisterBrazier",
+"at": [
+235.5,
+702.3,
+344.4
+],
+"yaw": -20.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Cloister",
+"fire": "brazier"
+},
+"Cloister_DoorKnocker_00": {
+"mesh": "SM_HA_DoorKnocker",
+"at": [
+237.27,
+705.62,
+345.82
+],
+"yaw": 0.0,
+"scale": [
+0.8,
+0.8,
+0.8
+],
+"group": "Cloister"
+},
+"Cloister_CloisterBrazier_01": {
+"mesh": "SM_HA_CloisterBrazier",
+"at": [
+241.0,
+702.3,
+344.4
+],
+"yaw": 20.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Cloister",
+"fire": "brazier"
+},
+"Cloister_DoorKnocker_01": {
+"mesh": "SM_HA_DoorKnocker",
+"at": [
+239.23,
+705.62,
+345.82
+],
+"yaw": 0.0,
+"scale": [
+0.8,
+0.8,
+0.8
+],
+"group": "Cloister"
+},
+"Cloister_GargoyleB_00": {
+"mesh": "SM_HA_GargoyleB",
+"at": [
+234.61,
+669.34,
+341.91
+],
+"yaw": 12.0,
+"scale": [
+0.8,
+0.8,
+0.8
+],
+"group": "Cloister"
+},
+"Cloister_GargoyleB_01": {
+"mesh": "SM_HA_GargoyleB",
+"at": [
+241.89,
+669.34,
+341.91
+],
+"yaw": -12.0,
+"scale": [
+0.8,
+0.8,
+0.8
+],
+"group": "Cloister"
+},
+"Cloister_StatueQueen_00": {
+"mesh": "SM_HA_StatueQueen",
+"at": [
+243.85,
+671.58,
+344.67
+],
+"yaw": 0.0,
+"scale": [
+0.72,
+0.72,
+0.72
+],
+"group": "Cloister"
+},
+"Cloister_AbbeyRelief_00": {
+"mesh": "SM_HA_AbbeyRelief",
+"at": [
+233.01,
+676.385,
+345.15
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Cloister"
+},
+"Cloister_Tomb_00": {
+"mesh": "SM_HA_Tomb",
+"at": [
+233.83,
+676.385,
+343.2
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Cloister"
+},
+"Cloister_HallCandles_00": {
+"mesh": "SM_HA_HallCandles",
+"at": [
+234.65,
+675.56,
+343.2
+],
+"yaw": -145.6,
+"scale": [
+1.2,
+1.2,
+1.2
+],
+"group": "Cloister"
+},
+"Cloister_Lantern_00": {
+"mesh": "SM_HA_Lantern",
+"at": [
+234.7,
+677.41,
+343.2
+],
+"yaw": -72.8,
+"scale": [
+0.9,
+0.9,
+0.9
+],
+"group": "Cloister"
+},
+"Cloister_StatueSaint_00": {
+"mesh": "SM_HA_StatueSaint",
+"at": [
+233.01,
+683.665,
+344.7
+],
+"yaw": 90.0,
+"scale": [
+0.95,
+0.95,
+0.95
+],
+"group": "Cloister"
+},
+"Cloister_Tomb_01": {
+"mesh": "SM_HA_Tomb",
+"at": [
+233.83,
+683.665,
+343.2
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Cloister"
+},
+"Cloister_HallCandles_01": {
+"mesh": "SM_HA_HallCandles",
+"at": [
+234.65,
+682.84,
+343.2
+],
+"yaw": 145.6,
+"scale": [
+1.2,
+1.2,
+1.2
+],
+"group": "Cloister"
+},
+"Cloister_Lantern_01": {
+"mesh": "SM_HA_Lantern",
+"at": [
+234.7,
+684.69,
+343.2
+],
+"yaw": 72.8,
+"scale": [
+0.9,
+0.9,
+0.9
+],
+"group": "Cloister"
+},
+"Cloister_Reliquary_00": {
+"mesh": "SM_HA_Reliquary",
+"at": [
+241.95,
+673.95,
+343.2
+],
+"yaw": -20.0,
+"scale": [
+0.8,
+0.8,
+0.8
+],
+"group": "Cloister"
+},
+"Cloister_Urn_00": {
+"mesh": "SM_HA_Urn",
+"at": [
+234.75,
+692.2,
+344.4
+],
+"yaw": 90.0,
+"scale": [
+0.7,
+0.7,
+0.7
+],
+"group": "Cloister"
+},
+"Cloister_SM_HC_Spruce_Tall_00": {
+"mesh": "/Game/Environment/Shared/Fab/Trees/SM_HC_Spruce_Tall",
+"at": [
+249.0,
+696.8,
+339.7
+],
+"yaw": 20.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Cloister",
+"tall": 8.6
+},
+"Cloister_SM_HC_Spruce_Tall_01": {
+"mesh": "/Game/Environment/Shared/Fab/Trees/SM_HC_Spruce_Tall",
+"at": [
+248.7,
+703.2,
+339.8
+],
+"yaw": 140.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Cloister",
+"tall": 6.8
+},
+"Cloister_SM_HC_Spruce_Tall_02": {
+"mesh": "/Game/Environment/Shared/Fab/Trees/SM_HC_Spruce_Tall",
+"at": [
+248.6,
+690.9,
+339.0
+],
+"yaw": 260.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Cloister",
+"tall": 4.6
+},
+"Cloister_SM_HC_Spruce_Tall_03": {
+"mesh": "/Game/Environment/Shared/Fab/Trees/SM_HC_Spruce_Tall",
+"at": [
+246.0,
+673.6,
+339.8
+],
+"yaw": 70.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Cloister",
+"tall": 8.2
+},
+"Cloister_SM_HC_Spruce_Tall_04": {
+"mesh": "/Game/Environment/Shared/Fab/Trees/SM_HC_Spruce_Tall",
+"at": [
+246.0,
+678.9,
+339.8
+],
+"yaw": 110.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Cloister",
+"tall": 5.2
+},
+"Cloister_SM_HC_Spruce_Tall_05": {
+"mesh": "/Game/Environment/Shared/Fab/Trees/SM_HC_Spruce_Tall",
+"at": [
+246.0,
+684.6,
+339.8
+],
+"yaw": 200.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Cloister",
+"tall": 6.4
+}
+},
+"owned": [
+"Cloister_AbbeyRelief_00",
+"Cloister_Belfry_00",
+"Cloister_CathBayA_00",
+"Cloister_CathBayA_01",
+"Cloister_CathBayA_02",
+"Cloister_CathBayA_03",
+"Cloister_CathBayA_04",
+"Cloister_CathBayA_05",
+"Cloister_CathBayA_06",
+"Cloister_CathBayA_07",
+"Cloister_CathBayA_08",
+"Cloister_CathBayA_09",
+"Cloister_CathBayB_00",
+"Cloister_CathBayB_01",
+"Cloister_CloisterBrazier_00",
+"Cloister_CloisterBrazier_01",
+"Cloister_Cloister_00",
+"Cloister_DoorKnocker_00",
+"Cloister_DoorKnocker_01",
+"Cloister_GargoyleB_00",
+"Cloister_GargoyleB_01",
+"Cloister_HallCandles_00",
+"Cloister_HallCandles_01",
+"Cloister_HallFront_00",
+"Cloister_Lantern_00",
+"Cloister_Lantern_01",
+"Cloister_Overlook_00",
+"Cloister_Reliquary_00",
+"Cloister_SM_HC_Spruce_Tall_00",
+"Cloister_SM_HC_Spruce_Tall_01",
+"Cloister_SM_HC_Spruce_Tall_02",
+"Cloister_SM_HC_Spruce_Tall_03",
+"Cloister_SM_HC_Spruce_Tall_04",
+"Cloister_SM_HC_Spruce_Tall_05",
+"Cloister_StatueQueen_00",
+"Cloister_StatueSaint_00",
+"Cloister_StreetLamp_00",
+"Cloister_StreetLamp_01",
+"Cloister_Tomb_00",
+"Cloister_Tomb_01",
+"Cloister_Urn_00",
+"HallDaylight_0",
+"HallDaylight_1",
+"TH_AisleFillEast",
+"TH_AisleFillWest",
+"TH_AltarCandles",
+"TH_CandelabraEast",
+"TH_CandelabraWest",
+"TH_Cloister",
+"TH_CloisterFill_690",
+"TH_CloisterFill_696",
+"TH_CloisterLantern_690",
+"TH_CloisterLantern_696",
+"TH_CloisterSteps",
+"TH_DoorLantern",
+"TH_FirePit",
+"TH_FirePitGlow",
+"TH_Forest",
+"TH_Forge",
+"TH_Hall",
+"TH_HallLantern_0",
+"TH_HallLantern_1",
+"TH_HallLantern_2",
+"TH_HallLantern_3",
+"TH_HallLantern_4",
+"TH_HallLantern_5",
+"TH_HallLantern_6",
+"TH_HallLantern_7",
+"TH_HallLantern_8",
+"TH_HallLantern_9",
+"TH_Iron",
+"TH_MapTable",
+"TH_NaveCandles_0",
+"TH_NaveCandles_1",
+"TH_NaveFill",
+"TH_NaveFillNorth",
+"TH_NaveTable",
+"TH_Overlook",
+"TH_OverlookLamp",
+"TH_OverlookSkyFill",
+"TH_Props",
+"TH_Soft",
+"TH_TerraceLamp"
+],
+"lights": {
+"SM_HA_Cloister": [
+{
+"kind": "arcade",
+"at": [
+-3.0100000000000002,
+16.55,
+5.4326
+]
+},
+{
+"kind": "arcade",
+"at": [
+-3.0100000000000002,
+21.45,
+5.4326
+]
+},
+{
+"kind": "arcade",
+"at": [
+-3.0100000000000002,
+26.85,
+5.4326
+]
+},
+{
+"kind": "hall",
+"at": [
+0.25,
+29.5,
+7.699999999999999
+]
+},
+{
+"kind": "arcade",
+"at": [
+-3.8,
+31.3,
+5.589500000000001
+]
+},
+{
+"kind": "arcade",
+"at": [
+3.8,
+31.3,
+5.589500000000001
+]
+}
+],
+"SM_HA_HallCandles": [
+{
+"kind": "candles",
+"at": [
+0.0,
+0.0,
+0.32
+]
+}
+],
+"SM_HA_Lantern": [
+{
+"kind": "hand",
+"at": [
+0.0,
+0.0,
+0.22
+]
+}
+]
+},
+"portals": {
+"WalkEast": {
+"at": [
+243.95,
+680.0,
+346.8
+],
+"az": 270.0,
+"pitch": 0.0,
+"size": [
+11.0,
+5.6
+],
+"cd": 96.0,
+"reach": 14.0
+},
+"WalkSouth": {
+"at": [
+238.25,
+671.8,
+347.0
+],
+"az": 0.0,
+"pitch": 0.0,
+"size": [
+6.4,
+6.4
+],
+"cd": 63.0,
+"reach": 13.0
+},
+"CloisterEast": {
+"at": [
+244.15,
+696.2,
+348.1
+],
+"az": 270.0,
+"pitch": 0.0,
+"size": [
+14.0,
+5.6
+],
+"cd": 114.0,
+"reach": 13.0
+}
+}
+}

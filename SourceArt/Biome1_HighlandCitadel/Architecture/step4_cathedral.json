@@ -1,0 +1,622 @@
+{
+"about": "Written by Architecture/cathedral.py",
+"actors": {
+"Cathedral_CathBayA_00": {
+"mesh": "SM_HA_CathBayA",
+"at": [
+172.198,
+673.192,
+341.0
+],
+"yaw": -102.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Cathedral"
+},
+"Cathedral_CathBayA_01": {
+"mesh": "SM_HA_CathBayA",
+"at": [
+190.782,
+669.242,
+341.0
+],
+"yaw": 78.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Cathedral"
+},
+"Cathedral_CathBayA_02": {
+"mesh": "SM_HA_CathBayA",
+"at": [
+173.279,
+678.278,
+341.0
+],
+"yaw": -102.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Cathedral"
+},
+"Cathedral_CathBayA_03": {
+"mesh": "SM_HA_CathBayA",
+"at": [
+191.864,
+674.328,
+341.0
+],
+"yaw": 78.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Cathedral"
+},
+"Cathedral_CathBayB_00": {
+"mesh": "SM_HA_CathBayB",
+"at": [
+174.36,
+683.365,
+341.0
+],
+"yaw": -102.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Cathedral"
+},
+"Cathedral_CathBayA_04": {
+"mesh": "SM_HA_CathBayA",
+"at": [
+192.945,
+679.415,
+341.0
+],
+"yaw": 78.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Cathedral"
+},
+"Cathedral_CathBayA_05": {
+"mesh": "SM_HA_CathBayA",
+"at": [
+175.441,
+688.451,
+341.0
+],
+"yaw": -102.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Cathedral"
+},
+"Cathedral_CathBayA_06": {
+"mesh": "SM_HA_CathBayA",
+"at": [
+194.026,
+684.501,
+341.0
+],
+"yaw": 78.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Cathedral"
+},
+"Cathedral_CathBayA_07": {
+"mesh": "SM_HA_CathBayA",
+"at": [
+176.522,
+693.538,
+341.0
+],
+"yaw": -102.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Cathedral"
+},
+"Cathedral_CathBayB_01": {
+"mesh": "SM_HA_CathBayB",
+"at": [
+195.107,
+689.587,
+341.0
+],
+"yaw": 78.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Cathedral"
+},
+"Cathedral_CathBayA_08": {
+"mesh": "SM_HA_CathBayA",
+"at": [
+177.603,
+698.624,
+341.0
+],
+"yaw": -102.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Cathedral"
+},
+"Cathedral_CathBayA_09": {
+"mesh": "SM_HA_CathBayA",
+"at": [
+196.188,
+694.674,
+341.0
+],
+"yaw": 78.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Cathedral"
+},
+"Cathedral_CathBayB_02": {
+"mesh": "SM_HA_CathBayB",
+"at": [
+178.685,
+703.71,
+341.0
+],
+"yaw": -102.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Cathedral"
+},
+"Cathedral_CathBayA_10": {
+"mesh": "SM_HA_CathBayA",
+"at": [
+197.269,
+699.76,
+341.0
+],
+"yaw": 78.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Cathedral"
+},
+"Cathedral_CathBayA_11": {
+"mesh": "SM_HA_CathBayA",
+"at": [
+181.637,
+717.6,
+341.0
+],
+"yaw": -102.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Cathedral"
+},
+"Cathedral_CathBayA_12": {
+"mesh": "SM_HA_CathBayA",
+"at": [
+200.222,
+713.65,
+341.0
+],
+"yaw": 78.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Cathedral"
+},
+"Cathedral_CathRoof_00": {
+"mesh": "SM_HA_CathRoof",
+"at": [
+180.7,
+667.5,
+341.0
+],
+"yaw": -12.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Cathedral"
+},
+"Cathedral_CathFront_00": {
+"mesh": "SM_HA_CathFront",
+"at": [
+180.7,
+667.5,
+341.0
+],
+"yaw": -12.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Cathedral"
+},
+"Cathedral_CathCrossing_00": {
+"mesh": "SM_HA_CathCrossing",
+"at": [
+180.7,
+667.5,
+341.0
+],
+"yaw": -12.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Cathedral"
+},
+"Cathedral_CathApse_00": {
+"mesh": "SM_HA_CathApse",
+"at": [
+180.7,
+667.5,
+341.0
+],
+"yaw": -12.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Cathedral"
+},
+"Cathedral_CathTurret_00": {
+"mesh": "SM_HA_CathTurret",
+"at": [
+165.402,
+677.295,
+341.0
+],
+"yaw": -12.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Cathedral"
+},
+"Cathedral_StatueQueen_00": {
+"mesh": "SM_HA_StatueQueen",
+"at": [
+177.807,
+668.319,
+354.7
+],
+"yaw": -12.0,
+"scale": [
+0.86,
+0.86,
+0.86
+],
+"group": "Cathedral"
+},
+"Cathedral_StatueKnight_00": {
+"mesh": "SM_HA_StatueKnight",
+"at": [
+179.763,
+667.904,
+354.7
+],
+"yaw": -12.0,
+"scale": [
+0.92,
+0.92,
+0.92
+],
+"group": "Cathedral"
+},
+"Cathedral_StatueSaint_00": {
+"mesh": "SM_HA_StatueSaint",
+"at": [
+181.72,
+667.488,
+354.7
+],
+"yaw": -12.0,
+"scale": [
+0.84,
+0.84,
+0.84
+],
+"group": "Cathedral"
+},
+"Cathedral_StatueWarden_00": {
+"mesh": "SM_HA_StatueWarden",
+"at": [
+183.676,
+667.072,
+354.7
+],
+"yaw": -12.0,
+"scale": [
+0.74,
+0.74,
+0.74
+],
+"group": "Cathedral"
+},
+"Cathedral_Tympanum_00": {
+"mesh": "SM_HA_Tympanum",
+"at": [
+181.058,
+669.182,
+345.33
+],
+"yaw": -12.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Cathedral"
+},
+"Cathedral_GargoyleB_00": {
+"mesh": "SM_HA_GargoyleB",
+"at": [
+176.707,
+667.715,
+347.2
+],
+"yaw": -26.0,
+"scale": [
+0.62,
+0.62,
+0.62
+],
+"group": "Cathedral"
+},
+"Cathedral_GargoyleB_01": {
+"mesh": "SM_HA_GargoyleB",
+"at": [
+184.435,
+666.072,
+347.2
+],
+"yaw": 2.0,
+"scale": [
+0.62,
+0.62,
+0.62
+],
+"group": "Cathedral"
+},
+"Cathedral_StatueWarden_01": {
+"mesh": "SM_HA_StatueWarden",
+"at": [
+174.0,
+666.522,
+341.66
+],
+"yaw": -4.0,
+"scale": [
+0.95,
+0.95,
+0.95
+],
+"group": "Cathedral"
+},
+"Cathedral_StatueKnight_01": {
+"mesh": "SM_HA_StatueKnight",
+"at": [
+186.423,
+663.881,
+341.66
+],
+"yaw": -20.0,
+"scale": [
+0.95,
+0.95,
+0.95
+],
+"group": "Cathedral"
+},
+"Cathedral_DoorKnocker_00": {
+"mesh": "SM_HA_DoorKnocker",
+"at": [
+180.241,
+669.479,
+342.35
+],
+"yaw": -12.0,
+"scale": [
+0.62,
+0.62,
+0.62
+],
+"group": "Cathedral"
+},
+"Cathedral_DoorKnocker_01": {
+"mesh": "SM_HA_DoorKnocker",
+"at": [
+181.924,
+669.121,
+342.35
+],
+"yaw": -12.0,
+"scale": [
+0.62,
+0.62,
+0.62
+],
+"group": "Cathedral"
+},
+"Cathedral_GargoyleA_00": {
+"mesh": "SM_HA_GargoyleA",
+"at": [
+170.828,
+669.394,
+350.2
+],
+"yaw": -57.0,
+"scale": [
+0.8,
+0.8,
+0.8
+],
+"group": "Cathedral"
+},
+"Cathedral_GargoyleA_01": {
+"mesh": "SM_HA_GargoyleA",
+"at": [
+190.489,
+665.215,
+350.2
+],
+"yaw": 33.0,
+"scale": [
+0.8,
+0.8,
+0.8
+],
+"group": "Cathedral"
+}
+},
+"owned": [
+"Buttress_1114",
+"Buttress_1115",
+"Buttress_1116",
+"Buttress_1117",
+"Buttress_1118",
+"Buttress_1119",
+"Buttress_1120",
+"Buttress_1121",
+"Buttress_1122",
+"Buttress_1123",
+"Buttress_1124",
+"Buttress_1125",
+"Buttress_1126",
+"Buttress_1127",
+"Buttress_1128",
+"Buttress_1129",
+"Buttress_1130",
+"Buttress_1131",
+"Buttress_1132",
+"Buttress_1133",
+"Buttress_1134",
+"Buttress_1135",
+"Buttress_1136",
+"Buttress_1137",
+"Buttress_1138",
+"Buttress_1139",
+"Buttress_1140",
+"Buttress_1141",
+"Buttress_1142",
+"Buttress_1143",
+"Buttress_1144",
+"Buttress_1145",
+"Buttress_1146",
+"Buttress_1147",
+"Buttress_1148",
+"Buttress_1149",
+"Buttress_1243",
+"Buttress_1244",
+"Buttress_1245",
+"Buttress_1246",
+"Buttress_1253",
+"Buttress_1254",
+"Buttress_1255",
+"Buttress_1256",
+"CathedralFront",
+"CathedralSpirework",
+"Cathedral_1150",
+"Cathedral_CathApse_00",
+"Cathedral_CathBayA_00",
+"Cathedral_CathBayA_01",
+"Cathedral_CathBayA_02",
+"Cathedral_CathBayA_03",
+"Cathedral_CathBayA_04",
+"Cathedral_CathBayA_05",
+"Cathedral_CathBayA_06",
+"Cathedral_CathBayA_07",
+"Cathedral_CathBayA_08",
+"Cathedral_CathBayA_09",
+"Cathedral_CathBayA_10",
+"Cathedral_CathBayA_11",
+"Cathedral_CathBayA_12",
+"Cathedral_CathBayB_00",
+"Cathedral_CathBayB_01",
+"Cathedral_CathBayB_02",
+"Cathedral_CathCrossing_00",
+"Cathedral_CathFront_00",
+"Cathedral_CathRoof_00",
+"Cathedral_CathTurret_00",
+"Cathedral_DoorKnocker_00",
+"Cathedral_DoorKnocker_01",
+"Cathedral_GargoyleA_00",
+"Cathedral_GargoyleA_01",
+"Cathedral_GargoyleB_00",
+"Cathedral_GargoyleB_01",
+"Cathedral_StatueKnight_00",
+"Cathedral_StatueKnight_01",
+"Cathedral_StatueQueen_00",
+"Cathedral_StatueSaint_00",
+"Cathedral_StatueWarden_00",
+"Cathedral_StatueWarden_01",
+"Cathedral_Tympanum_00",
+"Nave_1151",
+"Nave_1152",
+"Nave_1153",
+"Spire_1154",
+"Spire_1155",
+"Spire_1156",
+"Spire_1157",
+"Spire_1158",
+"Spire_1159",
+"TP_Gothic",
+"WestFront_1237",
+"WestFront_1238",
+"WestFront_1239",
+"WestFront_1240",
+"WestFront_1241",
+"WestFront_1242",
+"WestFront_1247",
+"WestFront_1248",
+"WestFront_1249",
+"WestFront_1250",
+"WestFront_1251",
+"WestFront_1252"
+],
+"lights": {},
+"portals": {}
+}

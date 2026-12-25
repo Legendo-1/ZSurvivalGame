@@ -1,5 +1,5 @@
 """Walkthrough 04 to 06: the highland road into the river valley, the gorge road and the
-outer gate. Mode rivergate rebuilds the valley sky (gorge_sky.hlsl) and the ground materials,
+outer gate. Mode rivergate rebuilds the ground materials,
 imports the SM_RG_* meshes of gate_meshes.py, builds their materials (the PolyHaven sets
 throne.py imported, the needle texture of throne_meshes.py, the mist texture of
 moor_meshes.py), replaces the old gate greyboxes in HighCitadel/River Gate and puts the new
@@ -267,7 +267,7 @@ return lerp(float3(.04,.03,.022),bloom,smoothstep(.1,.75,VC.r));'''),
     def no_collision(c):
         c.set_collision_profile_name('NoCollision');c.set_collision_enabled(u.CollisionEnabled.NO_COLLISION)
     for name in RG_PLACED:
-        if name in REPLACED:continue
+        if name in REPLACED or step4_owns(name[3:]):continue   # arch.py places the Step 4 gate
         mesh=import_mesh(name)
         a=spawn(u.StaticMeshActor,name[3:],(0,0,0),group=group)
         c=a.static_mesh_component
@@ -277,8 +277,10 @@ return lerp(float3(.04,.03,.022),bloom,smoothstep(.1,.75,VC.r));'''),
         if name in ('SM_RG_Mist','SM_RG_Glow'):prop(c,'cast_shadow',False)
     level_actors=actors.get_all_level_actors()
     for name,stage in RG_SWAPS.items():
-        if name in REPLACED:continue
-        mesh=import_mesh(name)
+        if name in REPLACED or step4_owns(stage):continue
+        ready=u.load_asset(assets+'/'+name) if lib.does_asset_exist(assets+'/'+name) else None
+        merged=ready and lib.get_metadata_tag(ready,'HC_Source')      # one closed rock since Step 4b (arch_rock.py): leave it alone
+        mesh=ready if merged else import_mesh(name)
         a,=[a for a in level_actors if a.get_actor_label()=='HCW_'+stage]
         a.modify()
         c=a.static_mesh_component
@@ -290,6 +292,7 @@ return lerp(float3(.04,.03,.022),bloom,smoothstep(.1,.75,VC.r));'''),
         no_collision(c)
     # ---------------------------------------------------------------- lights
     for L in json.loads((out/'rivergate_lights.json').read_text()):
+        if step4_owns(L['name']):continue
         light=spawn(u.PointLight,L['name'],L['pos'],group=group)
         lc=light.get_component_by_class(u.PointLightComponent)
         lc.set_mobility(u.ComponentMobility.MOVABLE)
@@ -299,7 +302,7 @@ return lerp(float3(.04,.03,.022),bloom,smoothstep(.1,.75,VC.r));'''),
         lc.set_light_color(u.LinearColor(*L['color'],1))
     labels=[a.get_actor_label() for a in actors.get_all_level_actors()]
     for side in (-1,1):
-        if 'HCW_PassageLight'+str(side) in labels:continue
+        if 'HCW_PassageLight'+str(side) in labels or step4_owns('PassageLight'+str(side)):continue
         x=side*3.48
         light=spawn(u.PointLight,'PassageLight'+str(side),(1.55+x,-38.31-.19*x,149.13),group=group)
         lc=light.get_component_by_class(u.PointLightComponent)

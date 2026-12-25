@@ -1,0 +1,751 @@
+{
+ "about": "Every Tripo generation of realism Step 4, in order: what was asked for and what came back. README.md says what became of each. The one model from an image used Raw/refs/Brazier.png.",
+ "settings": {
+  "family": "hd",
+  "model_version": "v3.5-20261108",
+  "texture": true,
+  "pbr": true,
+  "delight": true,
+  "export": "glb, 2K textures (Tympanum 4K)"
+ },
+ "models": [
+  {
+   "name": "Lamp_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 60000,
+   "task": "01a2a95d-1d6b-7c5c-9a4e-a409cec783e6",
+   "model": "01a2a95e-2c60-7003-8eb8-0f9b12830140",
+   "prompt": "19th-century wrought-iron street lamp post, tapered hexagonal glass lantern with a peaked iron crown and finial, short ladder bar and two small scrolls under the lantern, slender fluted post, stepped cast-iron base, weathered black iron with a little rust, dark gothic fantasy, single isolated prop, no ground, no snow",
+   "not": "snow, ground, terrain, floor plate, background, people, text, glow, cartoon, plastic, toy"
+  },
+  {
+   "name": "Cart_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 60000,
+   "task": "01a2a95d-21eb-7bcf-9bda-cc6430f3301a",
+   "model": "01a2a95e-649f-7d98-9855-ec0d3b5b68b3",
+   "prompt": "weathered two-wheeled wooden merchant handcart, spoked wheels with iron tyres, low plank sides, two long shafts resting on the ground, grey-brown old oak, iron fittings, covered load of canvas sacks, medieval dark fantasy, single isolated prop, no ground, no snow",
+   "not": "snow, ground, terrain, floor plate, background, people, animals, text, cartoon, plastic, toy"
+  },
+  {
+   "name": "Crest_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 200000,
+   "task": "01a2a95d-24c5-783b-b74a-9db39870b1bc",
+   "model": "01a2a95e-8768-7eef-abc3-cde7a5fd5f7f",
+   "prompt": "carved dark basalt heraldic shield relief with a wolf's head, gothic leaf border, flat back for mounting on a wall, chipped and weathered stone, dark gothic fantasy, single isolated prop",
+   "not": "snow, ground, stand, wall, background, people, text, gold, paint, cartoon, plastic, toy"
+  },
+  {
+   "name": "Anvil_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 60000,
+   "task": "01a2a95d-27af-7a19-a2a3-e3e98428f737",
+   "model": "01a2a95e-6e6d-78b3-afc7-185d10c34c25",
+   "prompt": "blacksmith's corner: iron anvil on a heavy oak stump with hammer and tongs, beside it a weathered oak barrel with iron hoops and a small iron-bound crate, worn dark steel, soot, medieval dark fantasy, one compact group, isolated, no ground",
+   "not": "snow, ground, terrain, floor plate, background, people, text, cartoon, plastic, toy"
+  },
+  {
+   "name": "TavernSign_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 60000,
+   "task": "01a2a95f-25f8-7da6-8989-c9c9e344ee8c",
+   "model": "01a2a960-1621-7dfd-91f6-9d2e091aec17",
+   "prompt": "hanging medieval tavern sign: thick oak board with a carved stag head in relief and a carved border, hanging on two short iron chains from an ornate wrought-iron scroll bracket, the bracket ends in a tall flat iron wall plate on one side, weathered grey-brown oak, black iron with a little rust, dark gothic fantasy, single isolated prop, no wall, no letters",
+   "not": "text, letters, wall, post, ground, base, snow, people, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "SmithySign_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 60000,
+   "task": "01a2a95f-2921-7129-920e-656ce577ab2d",
+   "model": "01a2a960-05c4-7686-9912-d7d4fd9a7a61",
+   "prompt": "hanging medieval blacksmith guild sign: forged iron anvil with crossed hammers inside a heavy riveted iron ring, hanging on short chains from an ornate wrought-iron scroll bracket, the bracket ends in a flat iron wall plate on one side, blackened iron with a little rust, dark gothic fantasy, single isolated prop, no wall, no letters",
+   "not": "text, letters, wall, post, ground, base, snow, people, gold, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "Wagon_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 80000,
+   "task": "01a2a95f-2c27-70b7-a290-bef131f46adc",
+   "model": "01a2a960-6fbe-7b88-9a27-f8823e9825c7",
+   "prompt": "heavy four-wheeled medieval supply wagon without horses, weathered oak plank box with iron corner straps, spoked wheels with iron tyres, a stained canvas tarpaulin tied with rope over barrels and crates, wooden drawbar resting on the ground, grey-brown old wood, dark fantasy, single isolated prop, no ground, no snow",
+   "not": "snow, ground, terrain, floor plate, horse, people, text, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "GargoyleSpout_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 200000,
+   "task": "01a2a95f-2efc-7e60-a976-5f8225189542",
+   "model": "01a2a960-835c-7890-a706-d806d4005cfb",
+   "prompt": "gothic cathedral gargoyle waterspout, a snarling horned hound with folded bat wings stretching horizontally out of a square stone block at its back, open mouth, long neck, claws gripping the block, carved dark grey weathered limestone with chips and lichen, dark gothic fantasy, single isolated sculpture",
+   "not": "snow, ground, wall, people, text, gold, paint, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "MarketGoods_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 80000,
+   "task": "01a2a95f-31f5-7e24-a1b5-d41d7a544039",
+   "model": "01a2a960-647c-7a13-b0ac-7ea44a1a8137",
+   "prompt": "medieval winter market goods on a low rough oak trestle table: wicker baskets with turnips, cabbages and dried fish, a cheese wheel, clay jugs, a folded wool blanket, a small iron balance scale, muted earthy colours, worn old wood, dark fantasy, one compact group, isolated, no ground",
+   "not": "snow, ground, floor plate, people, text, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "Anvil_b1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 50000,
+   "task": "01a2a961-c18e-7705-8534-60c82f7b539b",
+   "model": "01a2a962-f79d-72b9-8ac4-54f622639073",
+   "prompt": "blacksmith's iron anvil fixed on a thick round oak tree stump bound with two iron hoops, a smith's hammer lying on the anvil, tongs hanging from a hoop, worn dark steel, soot, weathered dark oak, medieval dark fantasy, single isolated prop, no ground",
+   "not": "barrel, chest, snow, ground, terrain, floor plate, background, people, text, cartoon, plastic, toy"
+  },
+  {
+   "name": "NoticeBoard_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 50000,
+   "task": "01a2a961-c4c9-754a-b95c-f521c4e198f9",
+   "model": "01a2a962-deba-79a2-8e2c-c8d223e42299",
+   "prompt": "medieval village notice board: two thick weathered oak posts, a plank board with a few torn yellowed blank parchment sheets nailed on it, a small gabled shingle roof on top, iron nails and brackets, grey-brown old wood, dark fantasy, single isolated prop, no ground, no letters",
+   "not": "text, letters, writing, snow, ground, terrain, floor plate, people, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "Fountain_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 80000,
+   "task": "01a2a961-c79b-718d-b307-c303e89a8c8d",
+   "model": "01a2a962-c430-7486-aa43-a1fa0a6940bc",
+   "prompt": "old village water fountain: a tall narrow carved gothic stone pillar with a small pointed gable, an iron spout coming out of a worn lion mask, and a rectangular stone trough in front of it, dark grey weathered granite with chipped edges and moss, dark fantasy, single isolated prop, no ground, no water",
+   "not": "snow, ground, terrain, water splash, people, text, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "CelticCross_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 150000,
+   "task": "01a2a961-ca70-71ad-9a00-791d5ecd91b6",
+   "model": "01a2a962-a0ab-7a38-9506-b91fa56497d3",
+   "prompt": "tall ancient Celtic high cross, stone ring cross with worn knotwork carving on the shaft and arms, standing on a rough tapered stone base, dark grey weathered granite, chipped edges, patches of green moss and pale lichen, dark gothic fantasy, single isolated monument, no ground",
+   "not": "snow, ground, terrain, grass, people, text, gold, paint, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "GravestoneA_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 100000,
+   "task": "01a2a961-cd78-7edb-a7d7-5c15f42d9c48",
+   "model": "01a2a962-e7c5-76fe-9c17-de2399cd482e",
+   "prompt": "old medieval gravestone, thick upright slab with a rounded top, worn carved winged skull and a plain border in relief, badly eroded dark grey stone with a broken corner, moss and pale lichen, dark gothic fantasy, single isolated prop, no ground, no letters",
+   "not": "text, letters, snow, ground, terrain, grass, people, gold, paint, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "BrokenCross_a2",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 100000,
+   "task": "01a2a963-6930-7e97-8426-e0d5b3a2161c",
+   "model": "01a2a964-8a9a-799b-a170-2ab60475fe92",
+   "prompt": "broken gothic grave cross with trefoil ends, one arm broken off, standing on three worn stone steps, dark grey weathered limestone with cracks, moss and pale lichen, dark gothic fantasy, single isolated monument, no ground",
+   "not": "snow, ground, terrain, grass, people, text, gold, paint, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "Guardian_a2",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 200000,
+   "task": "01a2a963-6c2d-7bc0-841b-fa8ffe6d8ff1",
+   "model": "01a2a964-95b2-7bc3-85f9-5ec687a4bac3",
+   "prompt": "tall stone guardian statue: a hooded warden knight in a long heavy cloak standing upright, both hands resting on the pommel of a great sword that points straight down, face hidden in the shadow of the hood, standing on a square carved plinth, dark basalt, weathered and chipped, dark gothic fantasy, single isolated sculpture",
+   "not": "snow, ground, terrain, colour, paint, gold, text, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "Brazier_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 60000,
+   "task": "01a2a963-ff27-7e8e-9e8f-394d2178e943",
+   "model": "01a2a965-570f-7a45-a9f9-c82618eefcd2",
+   "prompt": "medieval iron fire basket brazier standing on three forged curved legs, wide open bowl of riveted iron straps and bars filled with a heap of black charcoal, small spikes on the rim, rusty black iron, dark gothic fantasy, single isolated prop, no flames, no smoke, no ground",
+   "not": "flames, fire, smoke, snow, ground, terrain, people, text, gold, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "Throne_a1",
+   "made_from": "text",
+   "texture": "detailed",
+   "face_limit": 250000,
+   "task": "01a2a964-020c-765c-9104-e2f1f8f6588a",
+   "model": "01a2a965-8f08-7b6f-915d-61b9284d9d33",
+   "prompt": "majestic carved gothic high throne: very tall pointed back with pierced tracery, crockets and three pinnacles, carved wolf heads at the ends of the arm rests, dark aged oak with black iron fittings and faint worn gilding, faded dark red leather seat cushion, dark gothic fantasy, single isolated piece of furniture, front view, no ground",
+   "not": "steps, carpet, ground, terrain, people, text, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "StatueSaint_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 200000,
+   "task": "01a2a964-04f1-7238-998a-f5b2d10f2d65",
+   "model": "01a2a965-0de3-72f8-a76c-fc0fc9353b1f",
+   "prompt": "weathered gothic cathedral niche statue of a hooded saint with bowed head holding a closed book against the chest, long robe with deep straight folds down to the feet, standing on a small octagonal stone base, dark grey limestone, chipped, eroded, rain stains, dark gothic fantasy, single isolated sculpture",
+   "not": "snow, ground, terrain, colour, paint, gold, text, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "StatueKnight_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 200000,
+   "task": "01a2a965-8d90-7235-9e35-9d919f462121",
+   "model": "01a2a966-bb13-744b-90ff-dd2e0e5bba9b",
+   "prompt": "weathered gothic cathedral niche statue of a medieval knight in full plate armour and a closed great helm, one hand on a tall kite shield standing on the ground, the other hand holding a lance upright, short tabard with folds, standing on a small octagonal stone base, dark grey limestone, chipped, eroded, rain stains, dark gothic fantasy, single isolated sculpture",
+   "not": "horse, snow, ground, terrain, colour, paint, gold, text, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "GateRelief_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 200000,
+   "task": "01a2a965-906a-70bd-b3f5-3f12df8aab08",
+   "model": "01a2a966-a63c-7652-8fd1-5129798fbf8d",
+   "prompt": "carved basalt wall relief panel for a fortress gate, wide rectangular stone slab, two rearing wolves in high relief facing each other and holding a pointed shield between them, a crown above the shield, a moulded stone frame around it, dark weathered basalt with chipped edges, dark gothic fantasy, single isolated flat panel, front view",
+   "not": "snow, ground, terrain, people, colour, paint, gold, text, letters, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "Shrine_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 150000,
+   "task": "01a2a965-9350-7ea7-aaea-03fe8a88c2b7",
+   "model": "01a2a966-8c08-7d1d-9c65-2c2d0a7727ea",
+   "prompt": "gothic wayside shrine: a square stone pillar with a small gabled stone house on top, in its pointed niche a small praying hooded figure and burnt-down candles, carved crockets and a stone cross on the gable, dark grey weathered granite with moss and lichen, dark gothic fantasy, single isolated monument, no ground",
+   "not": "snow, ground, terrain, grass, people, text, gold, paint, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "GravestoneB_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 100000,
+   "task": "01a2a969-3dcc-7460-9bba-a62e8fc034d0",
+   "model": "01a2a96a-8917-756a-88ae-907e1cc4e41f",
+   "prompt": "ancient broken grave slab, thick upright stone with its top broken off at an angle, a carved knotwork cross in low relief on the front, deep cracks, rough back, dark grey weathered slate with green moss and pale lichen, dark gothic fantasy, single isolated prop, no ground, no letters",
+   "not": "text, letters, snow, ground, terrain, grass, people, gold, paint, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "WeaponRack_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 90000,
+   "task": "01a2a969-40d3-7e8e-ae9a-ac18a3cee60c",
+   "model": "01a2a96a-a357-7ea7-8836-d1c2b86c63b4",
+   "prompt": "freestanding garrison weapon rack of rough dark oak beams with iron brackets, holding two halberds, three old flintlock muskets and two swords standing upright side by side, worn steel, dark gothic fantasy, single isolated prop, front view, no ground",
+   "not": "wall, snow, ground, terrain, people, text, gold, bright colours, modern guns, cartoon, plastic, toy"
+  },
+  {
+   "name": "Candelabra_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 90000,
+   "task": "01a2a969-43c4-7dd3-8ab2-21ffdd6a39fe",
+   "model": "01a2a96a-4607-7e4c-bd9a-60b39a88d934",
+   "prompt": "tall standing gothic candelabra of black wrought iron, twisted shaft on three clawed feet, one ring of eight curved arms with thick half-burnt candles of different heights with wax drips, pointed iron finial, dark gothic fantasy, single isolated prop, unlit candles, no flames, no ground",
+   "not": "flames, fire, glow, ground, people, text, gold, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "WarTable_a1",
+   "made_from": "text",
+   "texture": "detailed",
+   "face_limit": 150000,
+   "task": "01a2a969-46c2-7242-9607-46098a365ce1",
+   "model": "01a2a96b-275b-7874-abc5-9bf4aaf0c0dc",
+   "prompt": "heavy medieval war council table of dark carved oak with trestle legs, a large old parchment map of mountains and rivers spread over the top, brass compass, small carved wooden markers, rolled scrolls, an inkwell with a quill, two burnt-down candles and a dagger stuck in the wood, dark gothic fantasy, single isolated prop, no chairs, no ground",
+   "not": "chairs, ground, people, letters, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "WarChest_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 70000,
+   "task": "01a2a969-49c2-7c62-9141-d65bbe15cb21",
+   "model": "01a2a96a-ba98-700b-8e40-6e73435e5d99",
+   "prompt": "closed iron-bound medieval war chest with a slightly curved lid, dark oak planks, wide riveted black iron straps, a heavy square lock with a wolf head, iron ring handles on both sides, scratched and worn, dark gothic fantasy, single isolated prop, no ground",
+   "not": "open lid, treasure, coins, ground, people, text, gold, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "ArmourStand_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 120000,
+   "task": "01a2a969-4cb3-733c-a498-7b4a376be218",
+   "model": "01a2a96a-794e-7457-b140-74f247d83287",
+   "prompt": "wooden armour stand on a cross-shaped oak foot carrying a complete dark steel knight armour: closed helm, gorget, breastplate, pauldrons, chainmail skirt and worn leather straps, dented and scratched, dark gothic fantasy, single isolated prop, no person inside, no ground",
+   "not": "person, face, legs, ground, text, gold, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "MasterForge_a1",
+   "made_from": "text",
+   "texture": "detailed",
+   "face_limit": 180000,
+   "task": "01a2a969-4fac-722b-a22c-a37aff4c7ade",
+   "model": "01a2a96a-ec65-7455-9df2-bbc499b12c90",
+   "prompt": "master blacksmith forge: waist-high square fire bed of dark stone blocks filled with black coal, a tapered riveted iron smoke hood carried above it by two stone pillars, a large leather bellows with wooden handle at the left side, iron tongs and hammers hanging on the front edge, soot stains, dark gothic fantasy, single isolated prop, no flames, no ground",
+   "not": "flames, fire, smoke, people, ground, text, gold, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "Brazier_i1",
+   "made_from": "image",
+   "texture": "standard",
+   "face_limit": 70000,
+   "task": "01a2a96b-a6a5-7354-a72c-5a9182de46e0",
+   "model": "01a2a96d-25ec-7da9-aa7d-7cdc38b09eba"
+  },
+  {
+   "name": "GargoyleB_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 200000,
+   "task": "01a2a971-104a-74bb-9848-31877110030c",
+   "model": "01a2a973-3d76-7b21-a3f5-37798a5ee14a",
+   "prompt": "crouching gothic cathedral gargoyle, a horned demon with a goat skull face hunched on its haunches, folded bat wings wrapped round its shoulders, long clawed fingers gripping the front edge of a square stone block, looking down, carved dark grey weathered limestone with chips, rain streaks and lichen, dark gothic fantasy, single isolated sculpture",
+   "not": "snow, ground, terrain, colour, paint, gold, text, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "GargoyleC_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 200000,
+   "task": "01a2a970-e212-7ec2-8416-cc1c09c20462",
+   "model": "01a2a972-5513-75a5-a6d0-219c091bd2c7",
+   "prompt": "gothic waterspout gargoyle, a gaunt screaming dragon with a long stretched neck and body lying flat and reaching far out horizontally, small folded wings, ribs visible, its back end merging into a square stone block, wide open mouth, carved dark grey weathered limestone, dark gothic fantasy, single isolated sculpture",
+   "not": "snow, ground, terrain, colour, paint, gold, text, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "StatueWarden_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 200000,
+   "task": "01a2a970-e503-7587-8646-f64f93c811e2",
+   "model": "01a2a972-c591-7614-b69f-58a5e47daca5",
+   "prompt": "weathered gothic cathedral statue of an old bearded warden in a heavy hooded cloak, holding an iron lantern forward in one hand and leaning on a tall staff with the other, long deep folds, standing on a small octagonal stone base, dark grey limestone, chipped, eroded, rain stains, dark gothic fantasy, single isolated sculpture",
+   "not": "niche, wall, snow, ground, terrain, colour, paint, gold, text, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "StatueQueen_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 200000,
+   "task": "01a2a970-e7fd-78e6-a5ca-34514200539d",
+   "model": "01a2a972-eafe-70d3-8a59-e7c3be133f60",
+   "prompt": "weathered gothic cathedral statue of a mourning crowned queen with a long veil and a high-necked gown with straight deep folds, hands folded over a sceptre, eyes closed, standing on a small octagonal stone base, dark grey limestone, chipped, eroded, rain stains, dark gothic fantasy, single isolated sculpture",
+   "not": "niche, wall, snow, ground, terrain, colour, paint, gold, text, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "Tympanum_a1",
+   "made_from": "text",
+   "texture": "detailed",
+   "face_limit": 250000,
+   "task": "01a2a970-eaec-7a7a-9931-deb91b87f879",
+   "model": "01a2a972-f92c-767f-b5e2-184936593ecb",
+   "prompt": "gothic cathedral portal tympanum: one flat stone relief panel in the shape of a pointed arch with a straight bottom edge, a hooded king on a throne in the middle holding a sword upright, kneeling knights on both sides and a row of small arches with figures below, high relief, dark grey weathered limestone, dark gothic fantasy, single isolated panel, front view",
+   "not": "door, columns, snow, ground, terrain, colour, paint, gold, text, letters, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "CitadelCrest_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 180000,
+   "task": "01a2a970-edd3-7a8e-a986-c45ff2ed33a7",
+   "model": "01a2a972-e86d-7ef8-8b02-e8e83a09a997",
+   "prompt": "large heraldic stone relief for a castle gable: a pointed shield with a mountain peak and a crown carved on it, two crossed swords behind the shield, a plumed closed helmet on top, flowing carved leaf mantling on both sides, dark grey weathered limestone, dark gothic fantasy, single isolated wall ornament, front view",
+   "not": "snow, ground, terrain, people, colour, paint, gold, text, letters, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "Urn_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 90000,
+   "task": "01a2a970-f0db-7028-bd56-a62aca8044df",
+   "model": "01a2a972-da80-7ec1-8ec0-8f36fb3734c7",
+   "prompt": "gothic stone funeral urn with a lid and a carved flame finial, half covered by a carved stone cloth, pointed tracery band round the body, standing on a tall square pedestal with a moulded base, dark grey weathered limestone with lichen, dark gothic fantasy, single isolated monument, no ground",
+   "not": "snow, ground, terrain, people, colour, paint, gold, text, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "CloisterBrazier_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 90000,
+   "task": "01a2a970-f3db-7414-a0fd-1d9d71998dd0",
+   "model": "01a2a972-afe6-711f-a1be-eb00619a90a4",
+   "prompt": "ornate gothic cathedral brazier: tall octagonal wrought-iron fire basket with pointed-arch tracery sides and a crown of spikes on the rim, filled to the top with black charcoal, carried by one thick twisted iron column on three lion feet, black iron with a little rust, dark gothic fantasy, single isolated prop, no flames, no ground",
+   "not": "flames, fire, smoke, ground, people, text, gold, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "Brazier_b1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 70000,
+   "task": "01a2a973-8c4a-7e1e-82db-f933ddfb3d2e",
+   "model": "01a2a975-9c4f-7cb2-9495-89b3af2e6ebd",
+   "prompt": "medieval blacksmith-made iron fire basket: a tall open round basket of thin flat vertical iron straps riveted to three flat iron hoops, slightly wider at the top, strap ends curled outward at the rim, standing on three short straight iron legs, filled to half its height with lumps of black charcoal and split logs, blackened wrought iron with hammer marks and a little rust, single isolated prop",
+   "not": "flames, fire, glow, smoke, ground, people, text, gold, bright colours, clay, cartoon, plastic, toy"
+  },
+  {
+   "name": "Grindstone_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 70000,
+   "task": "01a2a981-d45a-7af2-9448-16b99c71070f",
+   "model": "01a2a983-436d-7924-8445-41812bfcbe92",
+   "prompt": "medieval blacksmith grindstone: a large worn round sandstone wheel on an iron axle with a crank handle, mounted in a heavy dark oak trestle frame with iron straps, a small water trough under the wheel and a foot treadle, dark weathered wood, dark gothic fantasy, single isolated prop",
+   "not": "ground, terrain, people, text, gold, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "Capital_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 150000,
+   "task": "01a2a981-d757-7a5e-bd6a-c6bbafa1a988",
+   "model": "01a2a983-a0dd-7234-9a20-ac55772a9ef0",
+   "prompt": "carved gothic cathedral column capital, round bell shape with two rows of deeply undercut curled oak and thistle leaves and crockets, small animal faces between the leaves, octagonal moulded slab on top, round ring moulding at the bottom, dark grey limestone, chipped, dark gothic fantasy, single isolated architectural piece, symmetrical, no column shaft",
+   "not": "column shaft, snow, ground, terrain, paint, gold, text, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "Reliquary_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 120000,
+   "task": "01a2a981-da70-7756-bd0e-822019f03fe6",
+   "model": "01a2a983-50be-7c87-9928-8fa0fa0de015",
+   "prompt": "gothic stone reliquary shrine shaped like a small church: steep roof with crockets and a finial, pointed arcade with small carved saints on the long side, corner buttresses with pinnacles, standing on four short stone lions, dark grey weathered limestone with iron bands, dark gothic fantasy, single isolated object",
+   "not": "snow, ground, terrain, paint, gold, text, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "Cauldron_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 70000,
+   "task": "01a2a981-dd52-74c7-9463-a84425152856",
+   "model": "01a2a982-c3c6-7a14-8559-adde13b15972",
+   "prompt": "large black iron cooking cauldron hanging on a heavy chain from a tall forged iron tripod with twisted legs and curled feet, a ladle hooked on one leg, soot and a little rust, medieval, dark gothic fantasy, single isolated prop, no fire, no ground",
+   "not": "fire, flames, ground, terrain, people, text, gold, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "AbbeyRelief_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 160000,
+   "task": "01a2a981-e054-7b06-84a9-cb4c162359a9",
+   "model": "01a2a983-52f1-7bae-bbd7-6811940b797b",
+   "prompt": "broken piece of an eroded medieval abbey wall relief: a thick stone slab with worn hooded monks walking in a row under small pointed arches, faces weathered away, one corner broken off, deep cracks, dark grey stone covered with patches of pale lichen and dark moss, dark gothic fantasy, single isolated stone panel, front view",
+   "not": "snow, ground, terrain, paint, gold, text, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "Tomb_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 180000,
+   "task": "01a2a981-e32b-78e9-92fd-7c16f1424f42",
+   "model": "01a2a983-7177-7629-acbd-32634341372a",
+   "prompt": "medieval stone table tomb with the carved effigy of an armoured knight lying on top, hands folded over a sword, a hound at the feet, long sides decorated with pointed blind arches and shields, weathered dark grey limestone, chipped edges, lichen, dark gothic fantasy, single isolated monument",
+   "not": "snow, ground, terrain, paint, gold, text, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "WatchBell_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 70000,
+   "task": "01a2a981-e60d-7ecc-b30d-28e6854b83dc",
+   "model": "01a2a983-1442-7e36-8cb3-6212df165b62",
+   "prompt": "watchtower alarm bell: a dark old bronze bell hanging in a heavy timber frame of two braced oak posts and a crossbeam under a tiny steep slate roof, iron straps and bolts, a rope hanging from the clapper, weathered grey wood, medieval, dark gothic fantasy, single isolated prop",
+   "not": "snow, ground, terrain, people, text, gold, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "Ballista_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 90000,
+   "task": "01a2a981-e920-74aa-b5dd-cb93edf36f0b",
+   "model": "01a2a983-6a66-794a-ab99-3fcad310c876",
+   "prompt": "medieval castle garrison ballista: a large crossbow engine with iron-bound bow arms, thick rope string, a winch with two spoked handles and a long iron-tipped bolt loaded, standing on a heavy four-legged dark oak trestle with iron straps, weathered wood, dark gothic fantasy, single isolated prop",
+   "not": "wheels, snow, ground, terrain, people, text, gold, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "Alchemy_a1",
+   "made_from": "text",
+   "texture": "detailed",
+   "face_limit": 120000,
+   "task": "01a2a981-ec0e-75c5-9f20-7bf09d23f523",
+   "model": "01a2a984-01b5-7c1d-912c-e84a9f6171b4",
+   "prompt": "medieval alchemist workbench: a heavy dark oak table with a tall shelf at the back full of dusty glass bottles, clay jars, dried herbs hanging from the top board, a brass alembic, mortar and pestle, old books, a skull and a candle on the table top, dark muted colours, worn wood, dark gothic fantasy, single isolated piece of furniture",
+   "not": "floor, ground, people, text, neon, glowing, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "GunBench_a1",
+   "made_from": "text",
+   "texture": "detailed",
+   "face_limit": 120000,
+   "task": "01a2a981-ef0e-7914-8265-f7b462e7efb5",
+   "model": "01a2a983-749d-7b81-a18b-2f8c900dafd2",
+   "prompt": "old gunsmith and armourer workbench: a long heavy dark oak bench with drawers and an iron vice, a tall board at the back with neatly hung hammers, files, saws, tongs and an old flintlock rifle, on the bench top a disassembled long rifle, small gears, an oil can and leather straps, worn dark wood and blackened steel, dark gothic fantasy, single isolated piece of furniture",
+   "not": "floor, ground, people, text, neon, glowing, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "Cauldron_b1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 70000,
+   "task": "01a2a98c-796b-7413-8db7-c754bc440cdf",
+   "model": "01a2a98d-5233-7a73-b673-f91dd79e5eeb",
+   "prompt": "tall iron campfire tripod: three long straight iron legs meeting at the top, a black round cast-iron cooking pot with a lid hanging on a chain from the top between the legs, well above the ground, soot, a little rust, medieval, dark gothic fantasy, single isolated prop",
+   "not": "fire, flames, ground, terrain, people, text, gold, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "FirePit_a1",
+   "made_from": "text",
+   "texture": "detailed",
+   "face_limit": 120000,
+   "task": "01a2a98c-7c50-7c0f-9c88-09fe52fe0ef3",
+   "model": "01a2a98d-e7d2-74e5-a07b-08044c2ba3e1",
+   "prompt": "large round stone fire pit for a castle hall: a low ring of thick dark cut stone blocks with a carved pointed-arch band, wrought-iron spiked railing fixed to the inner rim, inside an iron grate piled with charred split logs and black charcoal, dark grey stone, soot, dark gothic fantasy, single isolated object, seen from slightly above",
+   "not": "fire, flames, smoke, water, people, text, gold, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "Bookshelf_a1",
+   "made_from": "text",
+   "texture": "detailed",
+   "face_limit": 120000,
+   "task": "01a2a98c-7f49-746b-82d3-dc1b7bc2217a",
+   "model": "01a2a98d-c7af-72d4-96e8-31b3bb46c9fa",
+   "prompt": "tall gothic dark oak bookcase with carved pointed-arch top and pinnacles, shelves full of old worn leather books, rolled maps and parchment scrolls, a brass globe and an hourglass, dark muted colours, worn wood, dark gothic fantasy, single isolated piece of furniture, front view",
+   "not": "floor, ground, people, text, neon, glowing, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "DoorKnocker_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 70000,
+   "task": "01a2a98c-8233-7695-824a-89118ba40118",
+   "model": "01a2a98d-7de2-7669-a75a-349b854680de",
+   "prompt": "massive forged iron door knocker for a cathedral door: a snarling wolf head on a round spiked rosette plate, a thick twisted iron ring hanging from its jaws, black iron worn bright on the edges, dark gothic fantasy, single isolated object, front view",
+   "not": "door, wood, ground, people, text, gold, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "Ballista_b1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 90000,
+   "task": "01a2a98c-851a-7084-8375-7e197280e69b",
+   "model": "01a2a98d-65a1-7455-a518-eb9126b5e98b",
+   "prompt": "giant siege crossbow on a stand: one long horizontal wooden stock with a wide steel bow fixed across its front end, a taut string, a heavy iron bolt lying in the groove of the stock, crank handles at the back end, all resting on a sturdy A-shaped dark oak stand with iron bands, dark gothic fantasy, single isolated prop",
+   "not": "wheels, snow, ground, terrain, people, text, gold, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "Lectern_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 90000,
+   "task": "01a2a98c-87ef-7ac5-b4c8-8b8f003e772a",
+   "model": "01a2a98d-7970-7264-b5bd-70e9b1419546",
+   "prompt": "gothic church lectern: a black iron raven with spread wings carrying a sloped book rest with an open thick old book, on a carved dark oak column with pointed tracery and a stepped octagonal base, dark gothic fantasy, single isolated piece of furniture",
+   "not": "floor, ground, people, readable text, gold, neon, glowing, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "SpearRack_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 70000,
+   "task": "01a2a98c-8ad4-76c2-abb4-42965fd2b54f",
+   "model": "01a2a98d-d4fe-70a3-9d51-ae08552aeeac",
+   "prompt": "medieval garrison rack: a simple dark oak frame holding a row of upright halberds and spears, with three battered kite shields with a black wolf emblem leaning against its front, worn steel and dark leather, dark gothic fantasy, single isolated prop",
+   "not": "snow, ground, terrain, people, text, gold, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "ApothecarySign_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 60000,
+   "task": "01a2a98c-8dd0-7733-842b-84affb90e045",
+   "model": "01a2a98d-63fe-701c-9b1f-ac8a1eb639fa",
+   "prompt": "hanging apothecary shop sign, side view: a black wrought-iron wall bracket with scrolls, two short chains, a weathered dark oak board in the shape of a mortar and pestle with a carved raven on top, medieval, dark gothic fantasy, single isolated prop",
+   "not": "wall, snow, ground, people, letters, text, gold, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "Finial_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 90000,
+   "task": "01a2a98c-90b1-7835-a2e0-21d2563b5547",
+   "model": "01a2a98d-9521-7f36-805b-dd34ed3e54e9",
+   "prompt": "gothic cathedral cross finial: a tall carved stone fleuron with four big curled leaf crockets on each of two tiers, a pointed bud on top and a slender round stem at the bottom, dark grey weathered limestone, dark gothic fantasy, single isolated architectural ornament, symmetrical",
+   "not": "snow, ground, terrain, paint, gold, text, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "GravestoneC_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 90000,
+   "task": "01a2a98c-938b-7b0a-b554-f933079b1686",
+   "model": "01a2a98d-a963-706e-99c7-ac6e66b7b8f8",
+   "prompt": "very old gothic gravestone with a pointed top, a carved winged skull above a worn hourglass and crossed bones, sunken and slightly crooked, one shoulder broken off, dark grey stone with pale lichen and dark moss, dark gothic fantasy, single isolated stone",
+   "not": "snow, ground, terrain, grass, letters, text, paint, gold, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "AltarTable_a1",
+   "made_from": "text",
+   "texture": "detailed",
+   "face_limit": 120000,
+   "task": "01a2aaf1-02ec-78d6-8dc8-814de3a0e851",
+   "model": "01a2aaf2-6edc-7864-9a6e-069669bffbe4",
+   "prompt": "long medieval gothic altar table of dark carved oak, closed front with a row of deeply carved pointed-arch tracery panels, heavy moulded top slab, small carved corner buttresses, stepped plinth, worn edges, blackened iron fittings, dark gothic fantasy, single isolated piece of furniture, front view, empty table top",
+   "not": "floor, ground, people, candles, cloth, text, gold, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "PeltBear_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 80000,
+   "task": "01a2aaf1-05e7-76ad-afc6-b6e78992af39",
+   "model": "01a2aaf2-190d-70d5-83fc-cc4adcd58077",
+   "prompt": "tanned bear fur hide rug lying completely flat on the floor, thick shaggy brown fur with visible tufts, irregular outline with four short leg flaps, no head, thin like a carpet, slightly wavy edges, natural muted brown, realistic, single isolated object, seen from above",
+   "not": "living animal, head, face, eyes, teeth, claws, floor, ground, people, text, cartoon, plastic, toy"
+  },
+  {
+   "name": "MapCabinet_a1",
+   "made_from": "text",
+   "texture": "detailed",
+   "face_limit": 120000,
+   "task": "01a2aaf1-0b8c-7a8c-aa20-22d160e9dd84",
+   "model": "01a2aaf2-60e4-733a-8be0-786d4ca6e436",
+   "prompt": "old cartographer's cabinet of dark oak: a wide tall open shelf with many square pigeonholes stuffed with rolled parchment maps and scrolls, lower part with wide flat map drawers with iron ring handles, leather document boxes on top, worn wood, muted brown colours, dark gothic fantasy, single isolated piece of furniture, front view",
+   "not": "floor, ground, wall, people, text, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "ScrollBarrel_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 60000,
+   "task": "01a2aaf1-0e7c-743f-96f5-5be811a21c6e",
+   "model": "01a2aaf2-3237-7f34-9e86-87dc229cb01c",
+   "prompt": "old oak barrel with iron hoops, open at the top, filled with many tall rolled parchment maps, scrolls and leather map tubes standing upright, worn dark wood, muted aged paper, dark gothic fantasy, single isolated object",
+   "not": "floor, ground, people, text, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "Books_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 50000,
+   "task": "01a2aaf1-115f-72f2-a03e-6a5c65a402d9",
+   "model": "01a2aaf2-85e4-73d4-b598-0fe8082d9b62",
+   "prompt": "untidy stack of six thick old leather-bound books with worn covers and iron clasps, one open book with yellowed blank pages leaning on the stack, a rolled parchment beside it, muted browns, dark gothic fantasy, one compact group, isolated",
+   "not": "floor, ground, people, text, letters, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "HerbCrate_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 60000,
+   "task": "01a2aaf1-1440-72a1-bcd9-6c3dda4a7326",
+   "model": "01a2aaf2-7b5c-7a94-a92c-ddd26d478c9f",
+   "prompt": "low rough wooden crate filled with dark soil and dense living medicinal herbs with small dark green leaves, iron corner bands, worn planks, muted natural colours, realistic, single isolated object",
+   "not": "floor, ground, people, flowers, text, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "MusketStand_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 80000,
+   "task": "01a2aaf1-1f79-734d-96ed-3d357181a6cb",
+   "model": "01a2aaf2-38c6-7d2f-a52f-b238f0598a65",
+   "prompt": "small dark oak floor rack holding four antique flintlock long rifles standing upright side by side, walnut stocks, long blackened steel barrels, brass fittings, leather slings, worn wood, dark gothic fantasy, single isolated object, front view",
+   "not": "floor, ground, wall, people, modern weapons, text, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "Backpack_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 60000,
+   "task": "01a2aaf1-2276-7aaf-9ddb-91ea8ee50ac5",
+   "model": "01a2aaf2-5852-7052-8ab2-6e00d17fc953",
+   "prompt": "worn brown leather traveller's backpack sitting upright, rolled grey wool blanket strapped on top, small iron lantern, tin cup and coiled rope tied to its side, buckles and straps, scuffed leather, muted colours, realistic, single isolated object",
+   "not": "floor, ground, people, text, bright colours, glowing, cartoon, plastic, toy, modern zipper"
+  },
+  {
+   "name": "Armchair_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 40000,
+   "task": "01a2aaf1-2558-7a3e-9125-5b9690da8062",
+   "model": "01a2aaf2-3154-70a1-aec4-04ac1fb5e3d8",
+   "prompt": "heavy medieval oak armchair with a carved gothic pointed-arch back, turned legs, worn dark leather seat with iron nails, scratched dark wood, dark gothic fantasy, single isolated piece of furniture, front view",
+   "not": "floor, ground, people, throne, gold, text, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "PeltPale_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 80000,
+   "task": "01a2aaf1-2829-77f8-b7f2-a7bff24a7e0d",
+   "model": "01a2aaf2-28d4-7989-8e27-f8c39ab9e1d0",
+   "prompt": "two overlapping sheepskin and deer fur hides spread flat as a floor rug, thick soft shaggy fur, pale cream and tan brown, irregular natural outline, thin like a carpet, gently wavy edges, realistic, single isolated object, seen from above",
+   "not": "living animal, head, face, eyes, teeth, claws, floor, ground, people, text, cartoon, plastic, toy"
+  },
+  {
+   "name": "AltarTable_b1",
+   "made_from": "text",
+   "texture": "detailed",
+   "face_limit": 120000,
+   "task": "01a2aaf9-43a9-7b63-b337-74e46ef011ab",
+   "model": "01a2aafa-93d3-7105-9b0d-dfe2b9bc7dff",
+   "prompt": "very long and low medieval stone and oak altar, almost three times as wide as it is tall, straight rectangular box shape, front side with a long row of nine carved gothic pointed-arch niches with tracery, thick flat overhanging slab on top, moulded plinth, dark weathered oak, dark gothic fantasy, single isolated piece of furniture, front view",
+   "not": "tall, cabinet, pulpit, candles, cloth, statue, floor, ground, people, text, gold, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "AltarTable_c1",
+   "made_from": "text",
+   "texture": "detailed",
+   "face_limit": 120000,
+   "task": "01a2aaf9-4c7b-7a68-85d2-fdc047233137",
+   "model": "01a2aafa-d6a6-7d7a-ac7a-87a8f28ef41d",
+   "prompt": "long low medieval council chest used as an altar table, wide horizontal shape, dark carved oak, front divided into seven narrow gothic tracery panels between small buttresses, a carved raven in the middle panel, thick flat top board with moulded edge, heavy base, worn wood, wrought-iron corner bands, dark gothic fantasy, single isolated piece of furniture",
+   "not": "tall, high cabinet, pulpit, drawers, candles, cloth, floor, ground, people, text, gold, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "Chandelier_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 90000,
+   "task": "01a2aaf9-4f70-7039-84db-af2363318aae",
+   "model": "01a2aafa-53e0-7edb-b216-949dbf02a6cf",
+   "prompt": "large wrought-iron medieval ring chandelier for a gothic hall: one wide iron hoop with pierced gothic tracery and twelve candle holders with short burnt-down candles, four chains meeting in one ring at the top, blackened iron, dark gothic fantasy, single isolated object",
+   "not": "flames, glow, light bulbs, ceiling, people, text, gold, crystal, bright colours, cartoon, plastic, toy"
+  },
+  {
+   "name": "WolfHide_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 80000,
+   "task": "01a2ab16-1b81-7184-ae76-5d1c790fb4cb",
+   "model": "01a2ab17-1cab-710f-bd07-14e522a10372",
+   "prompt": "flat wolf skin rug spread out on the floor, whole animal hide without a head, four short leg flaps and a tail, thick grey-brown winter fur with visible strands, ragged irregular outline, thin and flat like a carpet, single isolated object",
+   "not": "head, face, eyes, teeth, standing animal, living animal, floor, people, text, leaves, plastic, toy, cartoon"
+  },
+  {
+   "name": "DeerHide_a1",
+   "made_from": "text",
+   "texture": "standard",
+   "face_limit": 80000,
+   "task": "01a2ab16-1e6f-7e42-aec7-83e5ee739a01",
+   "model": "01a2ab17-0921-74fc-974d-4b0d5015ce29",
+   "prompt": "reindeer hide rug, one flat tanned animal skin with short dense fur, brown back fading to pale cream edges, ragged outline with four leg flaps, slightly wavy edges, thin and flat like a carpet lying on the ground, single isolated object",
+   "not": "head, face, antlers, eyes, standing animal, living animal, floor, people, text, leaves, plastic, toy, cartoon"
+  }
+ ]
+}

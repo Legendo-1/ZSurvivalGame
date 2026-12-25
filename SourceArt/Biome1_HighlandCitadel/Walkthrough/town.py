@@ -188,6 +188,8 @@ return C.rgb*hue*I*n*lead*low*flame;''',gi,F3,-500,0)
     finish(glow)
     def instance(name,parent,s={},v={},t={}):
         path=home+'/MI_VX_'+name
+        # The rock has its own master since realism Step 4b (arch_rock.py).
+        if name in ('Crag','Cliff','CliffFar') and lib.does_asset_exist(path) and u.load_asset(path).get_base_material().get_name()=='M_HC_Crag':return u.load_asset(path)
         mi=u.load_asset(path) if lib.does_asset_exist(path) else tools.create_asset('MI_VX_'+name,home,u.MaterialInstanceConstant,u.MaterialInstanceConstantFactoryNew())
         M.set_material_instance_parent(mi,parent)
         M.clear_all_material_instance_parameters(mi)
@@ -319,6 +321,7 @@ return C.rgb*hue*I*n*lead*low*flame;''',gi,F3,-500,0)
     log(('Town users',sum(map(len,users.values()))))
     done={}
     for name in TOWN:
+        if STEP4 and not users.get(name):continue   # nothing shows this mesh any more (realism Step 4)
         old=u.load_asset(assets+'/SM_V_'+name)
         flag=old.get_editor_property('body_setup').get_editor_property('collision_trace_flag') if old else None
         complex_=flag==u.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE
@@ -356,6 +359,7 @@ return C.rgb*hue*I*n*lead*low*flame;''',gi,F3,-500,0)
     for f in sorted(out.glob('SM_TP_*.fbx')):
         name=f.stem;solid=name=='SM_TP_Props';dome=name in ('SM_TP_Mist','SM_TP_ValeMist')
         if name=='SM_TP_CitadelSky':continue   # retired with the town skies
+        if step4_owns(name[3:]):continue        # the street props of arch.py (realism Step 4)
         mesh=import_mesh(name,solid)
         a=spawn(u.StaticMeshActor,name[3:],(0,0,0),group=group)
         c=a.static_mesh_component;c.set_static_mesh(mesh)
@@ -385,6 +389,7 @@ return C.rgb*hue*I*n*lead*low*flame;''',gi,F3,-500,0)
         a,s=body;p=a.get_actor_location()
         x,y,z0=p.x/100,-p.y/100,p.z/100-s.z/2
         kit=1+k%5
+        if step4_owns('House_%02d_Kit'%k):continue   # arch.py puts a shared Highland house there (realism Step 4)
         shell=spawn(u.StaticMeshActor,'House_%02d_Kit'%k,(x,y,z0),group=group)
         c=shell.static_mesh_component;c.set_static_mesh(u.load_asset(home+'/SM_VX_Plot%d'%kit))
         c.set_collision_profile_name('BlockAll')
@@ -471,6 +476,7 @@ return C.rgb*hue*I*n*lead*low*flame;''',gi,F3,-500,0)
     # Fire baskets in the lower village (town_props.py writes their places).
     lights=json.loads((out/'town_lights.json').read_text()) if (out/'town_lights.json').exists() else []
     for i,(x,y,z) in enumerate(lights):
+        if step4_owns('Brazier_%d'%i):continue  # arch.py's fire baskets have their own lights
         a=spawn(u.PointLight,'Brazier_%d'%i,(x,y,z),group=group)
         lc=a.get_component_by_class(u.PointLightComponent)
         lc.set_mobility(u.ComponentMobility.MOVABLE);lc.set_intensity(38);lc.set_attenuation_radius(900)
@@ -479,6 +485,7 @@ return C.rgb*hue*I*n*lead*low*flame;''',gi,F3,-500,0)
     # Painting 21: cold daylight from the tall north windows over the dais and the far piers.
     both=u.LightingChannels();prop(both,'channel0',True);prop(both,'channel1',True)
     for i,(x,y,z) in enumerate([(236.,717.5,352.5),(240.5,717.5,352.5)]):
+        if step4_owns('HallDaylight_%d'%i):continue   # the hall is a map of its own (hub.py)
         a=spawn(u.PointLight,'HallDaylight_%d'%i,(x,y,z),group=group)
         lc=a.get_component_by_class(u.PointLightComponent)
         # 150 cd with Lumen (21 Dec 2026): 600 put the hall 1 EV over SecondPass once the window glass

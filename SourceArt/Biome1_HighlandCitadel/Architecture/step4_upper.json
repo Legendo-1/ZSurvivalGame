@@ -1,0 +1,1650 @@
+{
+"about": "Written by Architecture/upper.py",
+"actors": {
+"House_08_Shell": {
+"mesh": "SM_HA_House_08",
+"at": [
+-10.15,
+104.09,
+173.3
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Houses",
+"plan": [
+9.41,
+11.17
+]
+},
+"House_09_Shell": {
+"mesh": "SM_HA_House_09",
+"at": [
+-10.7,
+119.29,
+179.9
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Houses",
+"plan": [
+9.41,
+11.17
+]
+},
+"House_10_Shell": {
+"mesh": "SM_HA_House_10",
+"at": [
+-9.73,
+134.79,
+182.0
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Houses",
+"plan": [
+9.41,
+11.17
+]
+},
+"House_11_Shell": {
+"mesh": "SM_HA_House_11",
+"at": [
+-11.65,
+150.19,
+188.95
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Houses",
+"plan": [
+9.41,
+11.17
+]
+},
+"House_12_Shell": {
+"mesh": "SM_HA_House_12",
+"at": [
+-9.4,
+166.79,
+191.95
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Houses",
+"plan": [
+9.41,
+11.17
+]
+},
+"House_13_Shell": {
+"mesh": "SM_HA_House_13",
+"at": [
+-11.86,
+182.79,
+199.05
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Houses",
+"plan": [
+9.41,
+11.17
+]
+},
+"House_14_Shell": {
+"mesh": "SM_HA_House_14",
+"at": [
+-7.97,
+201.4,
+202.15
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Houses",
+"plan": [
+9.55,
+10.4
+]
+},
+"House_24_Shell": {
+"mesh": "SM_HA_House_24",
+"at": [
+-8.13,
+215.48,
+203.6
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Houses",
+"plan": [
+9.5,
+12.8
+]
+},
+"House_32_Shell": {
+"mesh": "SM_HA_House_32",
+"at": [
+-6.56,
+229.58,
+205.81
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Houses",
+"plan": [
+8.87,
+10.76
+]
+},
+"House_38_Shell": {
+"mesh": "SM_HA_House_38",
+"at": [
+11.3,
+106.71,
+174.1
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Houses",
+"plan": [
+9.41,
+11.17
+]
+},
+"House_39_Shell": {
+"mesh": "SM_HA_House_39",
+"at": [
+11.85,
+121.91,
+180.7
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Houses",
+"plan": [
+9.41,
+11.17
+]
+},
+"House_40_Shell": {
+"mesh": "SM_HA_House_40",
+"at": [
+10.88,
+137.41,
+182.8
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Houses",
+"plan": [
+9.41,
+11.17
+]
+},
+"House_41_Shell": {
+"mesh": "SM_HA_House_41",
+"at": [
+12.8,
+152.81,
+189.75
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Houses",
+"plan": [
+9.41,
+11.17
+]
+},
+"House_42_Shell": {
+"mesh": "SM_HA_House_42",
+"at": [
+10.55,
+169.41,
+192.75
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Houses",
+"plan": [
+9.41,
+11.17
+]
+},
+"House_43_Shell": {
+"mesh": "SM_HA_House_43",
+"at": [
+13.01,
+185.41,
+199.85
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Houses",
+"plan": [
+9.41,
+11.17
+]
+},
+"House_44_Shell": {
+"mesh": "SM_HA_House_44",
+"at": [
+15.74,
+216.51,
+188.62
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Houses",
+"plan": [
+9.06,
+11.64
+]
+},
+"House_57_Shell": {
+"mesh": "SM_HA_House_57",
+"at": [
+13.73,
+232.34,
+185.96
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Houses",
+"plan": [
+8.87,
+11.85
+]
+},
+"House_52_Shell": {
+"mesh": "SM_HA_Row_B",
+"at": [
+44.65,
+111.0,
+181.0
+],
+"yaw": 180.0,
+"scale": [
+0.8875,
+0.9746,
+1.0
+],
+"group": "UpperVillage/Houses",
+"plan": [
+10.4,
+11.8
+]
+},
+"House_53_Shell": {
+"mesh": "SM_HA_Row_E",
+"at": [
+45.68,
+127.0,
+188.0
+],
+"yaw": 180.0,
+"scale": [
+0.8875,
+0.9746,
+1.0
+],
+"group": "UpperVillage/Houses",
+"plan": [
+10.4,
+11.8
+]
+},
+"House_54_Shell": {
+"mesh": "SM_HA_Row_A",
+"at": [
+46.57,
+143.0,
+191.0
+],
+"yaw": 180.0,
+"scale": [
+0.8875,
+0.9746,
+1.0
+],
+"group": "UpperVillage/Houses",
+"plan": [
+10.4,
+11.8
+]
+},
+"House_19_Kit": {
+"mesh": "SM_HA_Row_A",
+"at": [
+-37.0,
+111.0,
+181.0
+],
+"yaw": 0.0,
+"scale": [
+1.0575,
+0.9322,
+1.0
+],
+"group": "UpperVillage/Houses"
+},
+"House_20_Kit": {
+"mesh": "SM_HA_Row_B",
+"at": [
+-37.0,
+127.0,
+188.0
+],
+"yaw": 0.0,
+"scale": [
+0.9614,
+0.7625,
+1.0
+],
+"group": "UpperVillage/Houses"
+},
+"House_21_Kit": {
+"mesh": "SM_HA_Row_E",
+"at": [
+-37.0,
+143.0,
+191.0
+],
+"yaw": 0.0,
+"scale": [
+1.1536,
+0.7625,
+1.0
+],
+"group": "UpperVillage/Houses"
+},
+"House_22_Kit": {
+"mesh": "SM_HA_Row_A",
+"at": [
+-37.0,
+175.0,
+201.0
+],
+"yaw": 0.0,
+"scale": [
+0.9614,
+0.9322,
+1.0
+],
+"group": "UpperVillage/Houses"
+},
+"House_23_Kit": {
+"mesh": "SM_HA_Row_D",
+"at": [
+-37.0,
+191.0,
+208.0
+],
+"yaw": 0.0,
+"scale": [
+1.0575,
+0.7625,
+1.0
+],
+"group": "UpperVillage/Houses"
+},
+"House_27_Kit": {
+"mesh": "SM_HA_Row_E",
+"at": [
+-58.0,
+114.0,
+189.0
+],
+"yaw": 0.0,
+"scale": [
+1.0575,
+0.9322,
+1.0
+],
+"group": "UpperVillage/Houses"
+},
+"House_28_Kit": {
+"mesh": "SM_HA_Row_A",
+"at": [
+-58.0,
+130.0,
+194.0
+],
+"yaw": 0.0,
+"scale": [
+1.0575,
+0.7625,
+1.0
+],
+"group": "UpperVillage/Houses"
+},
+"House_29_Kit": {
+"mesh": "SM_HA_Row_D",
+"at": [
+-58.0,
+146.0,
+199.0
+],
+"yaw": 0.0,
+"scale": [
+0.8654,
+0.7625,
+1.0
+],
+"group": "UpperVillage/Houses"
+},
+"House_30_Kit": {
+"mesh": "SM_HA_Row_F",
+"at": [
+-58.0,
+178.0,
+208.0
+],
+"yaw": 0.0,
+"scale": [
+0.9614,
+0.9322,
+1.0
+],
+"group": "UpperVillage/Houses"
+},
+"House_31_Kit": {
+"mesh": "SM_HA_Row_A",
+"at": [
+-58.0,
+194.0,
+214.0
+],
+"yaw": 0.0,
+"scale": [
+0.9614,
+1.017,
+1.0
+],
+"group": "UpperVillage/Houses"
+},
+"House_55_Kit": {
+"mesh": "SM_HA_Row_D",
+"at": [
+37.0,
+175.0,
+182.0
+],
+"yaw": 180.0,
+"scale": [
+0.9614,
+0.8474,
+1.0
+],
+"group": "UpperVillage/Houses"
+},
+"House_56_Kit": {
+"mesh": "SM_HA_Row_F",
+"at": [
+37.0,
+191.0,
+189.0
+],
+"yaw": 180.0,
+"scale": [
+0.8654,
+0.8474,
+1.0
+],
+"group": "UpperVillage/Houses"
+},
+"House_65_Kit": {
+"mesh": "SM_HA_Row_C",
+"at": [
+58.0,
+114.0,
+189.0
+],
+"yaw": 180.0,
+"scale": [
+1.1536,
+0.8474,
+1.0
+],
+"group": "UpperVillage/Houses"
+},
+"House_66_Kit": {
+"mesh": "SM_HA_Row_D",
+"at": [
+58.0,
+130.0,
+194.0
+],
+"yaw": 180.0,
+"scale": [
+1.1536,
+0.7625,
+1.0
+],
+"group": "UpperVillage/Houses"
+},
+"House_67_Kit": {
+"mesh": "SM_HA_Row_E",
+"at": [
+58.0,
+146.0,
+199.0
+],
+"yaw": 180.0,
+"scale": [
+1.0575,
+1.017,
+1.0
+],
+"group": "UpperVillage/Houses"
+},
+"LanternStairs": {
+"mesh": "SM_HA_TurnStairs",
+"at": [
+0.0,
+0.0,
+0.0
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage"
+},
+"UpperStreet": {
+"mesh": "SM_HA_UpperStairs",
+"at": [
+0.0,
+0.0,
+0.0
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage"
+},
+"CliffLane": {
+"mesh": "SM_HA_CliffLane",
+"at": [
+0.0,
+0.0,
+0.0
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage"
+},
+"UpperLamp_02": {
+"mesh": "SM_HA_Lamp",
+"at": [
+-4.1,
+96.6,
+169.856
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Lamps"
+},
+"UpperLamp_03": {
+"mesh": "SM_HA_Lamp",
+"at": [
+-3.75,
+127.1,
+182.04
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Lamps"
+},
+"UpperLamp_04": {
+"mesh": "SM_HA_Lamp",
+"at": [
+3.75,
+158.9,
+192.04
+],
+"yaw": -90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Lamps"
+},
+"UpperLamp_05": {
+"mesh": "SM_HA_Lamp",
+"at": [
+-0.25,
+206.9,
+203.16
+],
+"yaw": 60.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Lamps"
+},
+"UpperLamp_06": {
+"mesh": "SM_HA_Lamp",
+"at": [
+-1.95,
+222.7,
+204.896
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Lamps"
+},
+"UpperLamp_07": {
+"mesh": "SM_HA_Lamp",
+"at": [
+3.9,
+134.7,
+182.04
+],
+"yaw": -90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Lamps"
+},
+"UpperLamp_08": {
+"mesh": "SM_HA_Lamp",
+"at": [
+-3.75,
+168.0,
+192.04
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Lamps"
+},
+"UpperLamp_09": {
+"mesh": "SM_HA_Lamp",
+"at": [
+5.2,
+191.2,
+202.04
+],
+"yaw": 200.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Lamps"
+},
+"Upper_Barrel_00": {
+"mesh": "SM_HA_Barrel",
+"at": [
+4.05,
+79.5,
+161.196
+],
+"yaw": 90.3,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Props"
+},
+"Upper_Barrel_01": {
+"mesh": "SM_HA_Barrel",
+"at": [
+4.85,
+79.3,
+161.123
+],
+"yaw": 340.83,
+"scale": [
+0.95,
+0.95,
+0.95
+],
+"group": "UpperVillage/Props"
+},
+"Upper_Barrel_02": {
+"mesh": "SM_HA_Barrel",
+"at": [
+4.4,
+78.55,
+161.123
+],
+"yaw": 68.16,
+"scale": [
+0.97,
+0.97,
+0.97
+],
+"group": "UpperVillage/Props"
+},
+"Upper_Barrel_03": {
+"mesh": "SM_HA_Barrel",
+"at": [
+-5.35,
+77.9,
+163.457
+],
+"yaw": 64.54,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Props"
+},
+"Upper_Barrel_04": {
+"mesh": "SM_HA_Barrel",
+"at": [
+-4.9,
+67.2,
+162.065
+],
+"yaw": 125.96,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Props"
+},
+"Upper_Barrel_05": {
+"mesh": "SM_HA_Barrel",
+"at": [
+4.75,
+69.2,
+161.614
+],
+"yaw": 82.99,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Props"
+},
+"Upper_Crate_00": {
+"mesh": "SM_HA_Crate",
+"at": [
+4.55,
+70.3,
+161.503
+],
+"yaw": 8.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Props"
+},
+"Upper_Crate_01": {
+"mesh": "SM_HA_Crate",
+"at": [
+4.7,
+71.25,
+161.406
+],
+"yaw": -10.0,
+"scale": [
+0.85,
+0.85,
+0.85
+],
+"group": "UpperVillage/Props"
+},
+"Upper_Logs_00": {
+"mesh": "SM_HA_Logs",
+"at": [
+-5.6,
+73.2,
+163.272
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Props"
+},
+"Upper_Bench_00": {
+"mesh": "SM_HA_Bench",
+"at": [
+4.85,
+74.6,
+161.12
+],
+"yaw": -90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Props"
+},
+"Upper_Shrine_00": {
+"mesh": "SM_HA_Shrine",
+"at": [
+4.55,
+129.2,
+182.0
+],
+"yaw": -90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Props"
+},
+"Upper_ApothecarySign_00": {
+"mesh": "SM_HA_ApothecarySign",
+"at": [
+-4.98,
+133.1,
+185.0
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Props"
+},
+"Upper_Bench_01": {
+"mesh": "SM_HA_Bench",
+"at": [
+-4.35,
+135.9,
+182.03
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Props"
+},
+"Upper_Barrel_06": {
+"mesh": "SM_HA_Barrel",
+"at": [
+-4.5,
+130.6,
+182.0
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Props"
+},
+"Upper_Crate_02": {
+"mesh": "SM_HA_Crate",
+"at": [
+5.4,
+132.6,
+182.466
+],
+"yaw": 80.0,
+"scale": [
+0.95,
+0.95,
+0.95
+],
+"group": "UpperVillage/Props"
+},
+"Upper_Sack_00": {
+"mesh": "SM_HA_Sack",
+"at": [
+5.35,
+133.5,
+182.447
+],
+"yaw": 20.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Props"
+},
+"Upper_Barrel_07": {
+"mesh": "SM_HA_Barrel",
+"at": [
+5.6,
+141.2,
+183.077
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Props"
+},
+"Upper_Fountain_00": {
+"mesh": "SM_HA_Fountain",
+"at": [
+4.6,
+162.2,
+192.0
+],
+"yaw": -90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Props"
+},
+"Upper_MarketGoods_00": {
+"mesh": "SM_HA_MarketGoods",
+"at": [
+-3.95,
+163.4,
+192.02
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Props"
+},
+"Upper_Crate_03": {
+"mesh": "SM_HA_Crate",
+"at": [
+-4.1,
+161.3,
+192.0
+],
+"yaw": 14.0,
+"scale": [
+0.9,
+0.9,
+0.9
+],
+"group": "UpperVillage/Props"
+},
+"Upper_Logs_01": {
+"mesh": "SM_HA_Logs",
+"at": [
+5.3,
+167.2,
+192.0
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Props"
+},
+"Upper_WeaponRack_00": {
+"mesh": "SM_HA_WeaponRack",
+"at": [
+5.3,
+171.9,
+192.821
+],
+"yaw": -90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Props"
+},
+"Upper_Cart_00": {
+"mesh": "SM_HA_Cart",
+"at": [
+-2.1,
+193.6,
+202.02
+],
+"yaw": 205.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Props"
+},
+"Upper_Cresset_00": {
+"mesh": "SM_HA_Cresset",
+"at": [
+-2.35,
+197.5,
+202.02
+],
+"yaw": 30.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Props",
+"fire": "street fire"
+},
+"Upper_Crate_04": {
+"mesh": "SM_HA_Crate",
+"at": [
+-2.7,
+199.5,
+202.05
+],
+"yaw": 5.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Props"
+},
+"Upper_Barrel_08": {
+"mesh": "SM_HA_Barrel",
+"at": [
+-2.75,
+200.6,
+202.05
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Props"
+},
+"Upper_Sack_01": {
+"mesh": "SM_HA_Sack",
+"at": [
+-2.6,
+199.4,
+202.8
+],
+"yaw": 40.0,
+"scale": [
+0.9,
+0.9,
+0.9
+],
+"group": "UpperVillage/Props"
+},
+"Upper_Barrel_09": {
+"mesh": "SM_HA_Barrel",
+"at": [
+-2.85,
+208.0,
+203.399
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Props"
+},
+"Upper_Logs_02": {
+"mesh": "SM_HA_Logs",
+"at": [
+-2.8,
+213.2,
+203.356
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Props"
+},
+"Upper_Crate_05": {
+"mesh": "SM_HA_Crate",
+"at": [
+-2.75,
+218.4,
+203.935
+],
+"yaw": -8.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Props"
+},
+"Upper_Crate_06": {
+"mesh": "SM_HA_Crate",
+"at": [
+-2.7,
+219.4,
+204.091
+],
+"yaw": 12.0,
+"scale": [
+0.85,
+0.85,
+0.85
+],
+"group": "UpperVillage/Props"
+},
+"Upper_Barrel_10": {
+"mesh": "SM_HA_Barrel",
+"at": [
+-1.75,
+226.9,
+205.972
+],
+"yaw": 60.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Props"
+},
+"Upper_Cauldron_00": {
+"mesh": "SM_HA_Cauldron",
+"at": [
+-2.0,
+236.6,
+211.974
+],
+"yaw": 30.0,
+"scale": [
+0.8,
+0.8,
+0.8
+],
+"group": "UpperVillage/Props"
+},
+"Upper_Reliquary_00": {
+"mesh": "SM_HA_Reliquary",
+"at": [
+1.35,
+246.2,
+213.618
+],
+"yaw": 100.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "UpperVillage/Props"
+}
+},
+"owned": [
+"CliffBalustrade",
+"CliffLane",
+"House_08_Shell",
+"House_09_Shell",
+"House_10_Shell",
+"House_11_Shell",
+"House_12_Shell",
+"House_13_Shell",
+"House_14_Shell",
+"House_19_Kit",
+"House_20_Kit",
+"House_21_Kit",
+"House_22_Kit",
+"House_23_Kit",
+"House_24_Shell",
+"House_27_Kit",
+"House_28_Kit",
+"House_29_Kit",
+"House_30_Kit",
+"House_31_Kit",
+"House_32_Shell",
+"House_38_Shell",
+"House_39_Shell",
+"House_40_Shell",
+"House_41_Shell",
+"House_42_Shell",
+"House_43_Shell",
+"House_44_Shell",
+"House_52_Shell",
+"House_53_Shell",
+"House_54_Shell",
+"House_55_Kit",
+"House_56_Kit",
+"House_57_Shell",
+"House_65_Kit",
+"House_66_Kit",
+"House_67_Kit",
+"LanternStairs",
+"StairLamp_4_-1",
+"StairLamp_4_1",
+"StairLamp_6_-1",
+"StairLamp_6_1",
+"UpperDoor_00",
+"UpperDoor_01",
+"UpperDoor_02",
+"UpperDoor_03",
+"UpperDoor_04",
+"UpperDoor_05",
+"UpperDoor_06",
+"UpperDoor_07",
+"UpperDoor_08",
+"UpperLamp_02",
+"UpperLamp_03",
+"UpperLamp_04",
+"UpperLamp_05",
+"UpperLamp_06",
+"UpperLamp_07",
+"UpperLamp_08",
+"UpperLamp_09",
+"UpperLight_00",
+"UpperLight_01",
+"UpperLight_02",
+"UpperLight_03",
+"UpperLight_04",
+"UpperLight_05",
+"UpperLight_06",
+"UpperLight_07",
+"UpperLight_08",
+"UpperStreet",
+"Upper_ApothecarySign_00",
+"Upper_Barrel_00",
+"Upper_Barrel_01",
+"Upper_Barrel_02",
+"Upper_Barrel_03",
+"Upper_Barrel_04",
+"Upper_Barrel_05",
+"Upper_Barrel_06",
+"Upper_Barrel_07",
+"Upper_Barrel_08",
+"Upper_Barrel_09",
+"Upper_Barrel_10",
+"Upper_Bench_00",
+"Upper_Bench_01",
+"Upper_Cart_00",
+"Upper_Cauldron_00",
+"Upper_Crate_00",
+"Upper_Crate_01",
+"Upper_Crate_02",
+"Upper_Crate_03",
+"Upper_Crate_04",
+"Upper_Crate_05",
+"Upper_Crate_06",
+"Upper_Cresset_00",
+"Upper_Fountain_00",
+"Upper_Logs_00",
+"Upper_Logs_01",
+"Upper_Logs_02",
+"Upper_MarketGoods_00",
+"Upper_Reliquary_00",
+"Upper_Sack_00",
+"Upper_Sack_01",
+"Upper_Shrine_00",
+"Upper_WeaponRack_00"
+],
+"lights": {
+"SM_HA_House_08": [
+{
+"kind": "lantern",
+"at": [
+5.545,
+4.875,
+1.6131093996874803
+]
+}
+],
+"SM_HA_House_09": [
+{
+"kind": "lantern",
+"at": [
+5.545,
+3.9549999999999996,
+1.612295405703086
+]
+}
+],
+"SM_HA_House_10": [
+{
+"kind": "lantern",
+"at": [
+5.545,
+0.9649999999999995,
+1.5365718017578083
+]
+}
+],
+"SM_HA_House_11": [
+{
+"kind": "lantern",
+"at": [
+5.545,
+3.0349999999999997,
+1.6196502602636749
+]
+}
+],
+"SM_HA_House_12": [
+{
+"kind": "lantern",
+"at": [
+5.545,
+0.9649999999999995,
+1.5544852539062426
+]
+}
+],
+"SM_HA_House_13": [
+{
+"kind": "lantern",
+"at": [
+5.545,
+2.8049999999999993,
+1.607449275341785
+]
+}
+],
+"SM_HA_House_14": [
+{
+"kind": "lantern",
+"at": [
+5.615,
+1.395384615384615,
+1.609540709990987
+]
+}
+],
+"SM_HA_House_24": [
+{
+"kind": "lantern",
+"at": [
+5.59,
+2.031282051282051,
+1.6153270393269488
+]
+}
+],
+"SM_HA_House_32": [
+{
+"kind": "lantern",
+"at": [
+5.2749999999999995,
+-2.322051282051282,
+1.5988374737079234
+]
+}
+],
+"SM_HA_House_38": [
+{
+"kind": "lantern",
+"at": [
+-5.545,
+1.7950000000000006,
+1.6125740158008093
+]
+}
+],
+"SM_HA_House_39": [
+{
+"kind": "lantern",
+"at": [
+-5.545,
+0.8750000000000006,
+1.5955454572070018
+]
+}
+],
+"SM_HA_House_40": [
+{
+"kind": "lantern",
+"at": [
+-5.545,
+0.18500000000000064,
+1.6175016831054656
+]
+}
+],
+"SM_HA_House_41": [
+{
+"kind": "lantern",
+"at": [
+-5.545,
+-0.2749999999999993,
+1.6138193553125213
+]
+}
+],
+"SM_HA_House_42": [
+{
+"kind": "lantern",
+"at": [
+-5.545,
+0.8750000000000006,
+1.6136004938476767
+]
+}
+],
+"SM_HA_House_43": [
+{
+"kind": "lantern",
+"at": [
+-5.545,
+-0.5049999999999993,
+1.6161123911620827
+]
+}
+],
+"SM_HA_House_44": [
+{
+"kind": "lantern",
+"at": [
+-5.37,
+-0.9589743589743582,
+1.2935999999999999
+]
+}
+],
+"SM_HA_House_57": [
+{
+"kind": "lantern",
+"at": [
+-5.275,
+-5.657564102564101,
+1.6306533798060834
+]
+}
+],
+"SM_HA_TurnStairs": [
+{
+"kind": "lantern",
+"at": [
+3.5900000000000003,
+79.44,
+162.3436
+]
+}
+]
+},
+"portals": {
+"StairFoot": {
+"at": [
+-0.4,
+63.5,
+171.5
+],
+"az": 0.0,
+"pitch": -38.0,
+"size": [
+6.0,
+4.0
+],
+"cd": 190.0,
+"reach": 22.0
+},
+"StairTop": {
+"at": [
+-0.4,
+78.0,
+180.0
+],
+"az": 0.0,
+"pitch": -50.0,
+"size": [
+6.0,
+6.0
+],
+"cd": 190.0,
+"reach": 26.0
+},
+"StreetA": {
+"at": [
+0.0,
+104.0,
+185.5
+],
+"az": 0.0,
+"pitch": -50.0,
+"size": [
+5.0,
+6.0
+],
+"cd": 150.0,
+"reach": 26.0
+},
+"StreetB": {
+"at": [
+0.0,
+136.0,
+195.5
+],
+"az": 0.0,
+"pitch": -50.0,
+"size": [
+5.0,
+6.0
+],
+"cd": 150.0,
+"reach": 26.0
+},
+"StreetC": {
+"at": [
+0.0,
+169.0,
+205.5
+],
+"az": 0.0,
+"pitch": -50.0,
+"size": [
+5.0,
+6.0
+],
+"cd": 150.0,
+"reach": 26.0
+}
+}
+}

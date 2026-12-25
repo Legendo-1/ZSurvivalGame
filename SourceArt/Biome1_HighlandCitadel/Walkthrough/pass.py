@@ -26,6 +26,7 @@ def apply_pass():
                     ('SM_V_CragPines','WestRim'),('SM_V_ChasmWall','EasternWall'),('SM_V_EastGate','MountainGate'),
                     ('SM_V_CliffLane','UpperStreet'),('SM_V_Ironwork','CliffBalustrade')]:
                 if os.environ.get('HC_WALKTHROUGH_BANK')=='1' and name!='SM_WeepingFalls':continue
+                if step4_owns(label):continue   # built by arch.py (realism Step 4)
                 actor,=[a for a in actors.get_all_level_actors() if a.get_actor_label()=='HCW_'+label]
                 c=actor.static_mesh_component;prev=c.get_material(0)
                 obj=import_asset(name)
@@ -39,13 +40,15 @@ def apply_pass():
         common=code[:code.index('float2 st=')]
         material('Fell',code,u.load_asset(assets+'/T_HighCitadel_Path'))
         material('Spray',common+(here/'spray.hlsl').read_text(encoding='utf-8-sig'))
-    deck,=[a for a in actors.get_all_level_actors() if a.get_actor_label().startswith('HCW_WatchBridge_')]
-    deck.modify()
-    p=deck.get_actor_location()
-    deck.set_actor_location(u.Vector(8600,p.y,p.z),False,True)
-    deck.set_actor_scale3d(u.Vector(48.08,6.,1.55))
+    if not step4_owns('WatchBridge'):   # arch.py builds the iron bridge (realism Step 4)
+        deck,=[a for a in actors.get_all_level_actors() if a.get_actor_label().startswith('HCW_WatchBridge_')]
+        deck.modify()
+        p=deck.get_actor_location()
+        deck.set_actor_location(u.Vector(8600,p.y,p.z),False,True)
+        deck.set_actor_scale3d(u.Vector(48.08,6.,1.55))
     finish=u.load_asset(assets+'/M_Village')
     for piece in ['GorgeWalk','WatchHouse','AscentWalk','PassRock']:
+        if step4_owns('Pass_'+piece):continue   # built by arch.py (realism Step 4)
         if os.environ.get('HC_WALKTHROUGH_BANK')=='1' and piece!='PassRock':
             m=u.load_asset(assets+'/SM_V_'+piece)
         else:m=import_asset('SM_V_'+piece)
@@ -57,11 +60,7 @@ def apply_pass():
         c=a.static_mesh_component
         c.set_static_mesh(m);c.set_material(0,finish)
         c.set_collision_profile_name('NoCollision' if piece=='PassRock' else 'BlockAll')
-    cloud=spawn(u.StaticMeshActor,'Pass_HighClouds',(0,0,0),group=group)
-    c=cloud.static_mesh_component
-    c.set_static_mesh(import_asset('SM_V_HighClouds'))
+    # The cloud card Pass_HighClouds is retired: the rig's sky dome is the one sky (realism Step 1).
     exec(compile((here/'passlight.py').read_text(encoding='utf-8-sig'),'passlight.py','exec'),dict(globals()))
-    c.set_collision_profile_name('NoCollision')
-    prop(c,'cast_shadow',False)
     log(('Finished pass',len(old)))
 apply_pass()

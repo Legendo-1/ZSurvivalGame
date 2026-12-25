@@ -7,7 +7,7 @@
 > - The performance target is 60 fps.
 > - The renderer features stay on: hardware ray tracing, Virtual Shadow Maps, volumetric fog and Substrate (Step 1 benchmark, 21 December 2026: views 01, 08 and 19 at about 15.1, 13.2 and 10.4 ms of game GPU).
 >
-> Realism Steps 1 (lighting rig) and 2 (landscape material) are done. Step 3 (organic palette) is built, polished and committed (24 December 2026): scanned rocks, trees and plants in every area, ground snow on trees and rocks, real firs in the chasm, and HLOD. One thing is open: Kevin's [PIE test](#step-3--organic-palette).
+> Realism Steps 1 (lighting rig) and 2 (landscape material) are done. Step 3 (organic palette) is built, polished and committed (24 December 2026): scanned rocks, trees and plants in every area, ground snow on trees and rocks, real firs in the chasm, and HLOD. Step 4 ([architecture](#step-4--architecture), the hub map and the moving falls) is done and committed. Playtested and approved in PIE by Kevin on 25 December 2026; formal per-view PIE GPU ms logging deferred (it stays on the lists of Steps 3 and 4).
 >
 > The open Gate 2 items moved to the new map ([HANDOFF.md](HANDOFF.md) has the legacy greybox checkpoint of 6 December). Biome work is counted in **gates** (see [ENVIRONMENT_WORKFLOW.md](../../ENVIRONMENT_WORKFLOW.md)). "Phase" only means a stage of the whole game's roadmap in [DESIGN.md](../../DESIGN.md).
 
@@ -20,7 +20,7 @@
 | [WORLD_DESIGN_DOC.md](WORLD_DESIGN_DOC.md) | The spec: every coordinate, height, landmark, sightline and design decision | Claude Code, in the same session as any decision that changes a number | "Where is it, how high, why this way?" |
 | **WORKFLOW.md** (this file) | Status by gate, the checklists, and the next prompts with which AI gets each | Claude Code at the end of each session (ticks boxes) | "Where are we and what do I do next?" |
 | [HANDOFF.md](HANDOFF.md) | The build log: what was built and measured, how to rebuild and re-check it, and the "paste into a fresh chat" block | Claude Code at the end of each session | "What exactly exists, and how do I rerun it?" or starting a fresh chat |
-| [Specs/](Specs/) | Specs for the realism track: [lighting rig](Specs/STEP1_LIGHTING_RIG.md), [landscape material](Specs/STEP2_LANDSCAPE_MATERIAL.md), [organic palette](Specs/STEP3_ORGANIC_PALETTE.md) | Claude Code, when a step's plan changes | "What exactly does this step build, and when is it done?" |
+| [Specs/](Specs/) | Specs for the realism track: [lighting rig](Specs/STEP1_LIGHTING_RIG.md), [landscape material](Specs/STEP2_LANDSCAPE_MATERIAL.md), [organic palette](Specs/STEP3_ORGANIC_PALETTE.md), [architecture](Specs/STEP4_ARCHITECTURE.md) | Claude Code, when a step's plan changes | "What exactly does this step build, and when is it done?" |
 | [Walkthrough README](../../../SourceArt/Biome1_HighlandCitadel/Walkthrough/README.md) | How the walkthrough map and its 22 review views are built and captured | Claude Code, with each walkthrough pass | "How do I rebuild or re-capture the views?" |
 
 ## What Biome 1 taught us
@@ -43,9 +43,9 @@ Checked against the files in the project, not just the handoff. The map and mate
 | 2 Playable greybox | **In progress** | Rebuilt on 6–7 December to match the concept paintings (WORLD_DESIGN_DOC.md §2A, HANDOFF.md "Concept-match rebuild"): new terrain, water, vista and far ranges, and a `CG_` greybox in `L_HC_Phase3A_Test`, with the eight painting cameras placed in the level. The Gate 2 `G2_` greybox and stamped routes were replaced. That map is now **frozen as the legacy reference**. The open items move to `HighCitadel_Biome1`: Kevin's walk, timing, `stat unit`, edges, lock numbers |
 | 3 Natural terrain | Not started | Heightmap and 12 masks made with Python. They work as constraints, but the look must be redone |
 | 4 Water | Done early | 2 lakes, 6 river reaches, `M_HC_SurfaceWater`. Weeping Chasm sheet needs a final check. Re-check after Gate 3 |
-| 5 Light, assets and materials | **In progress** | Realism track Steps 1–3 below, specs in [Specs/](Specs/). Step 1 (lighting rig) is done and benchmarked. Step 2 is done: `MI_HC_Landscape` replaced the procedural `M_Fell`, with real textures, a Runtime Virtual Texture and a physical material per layer. Step 3 is done except the PIE test: all areas are dressed with Poly Haven and Fab scans, with HLOD to 2,500 m ([STEP3_ORGANIC_PALETTE.md](Specs/STEP3_ORGANIC_PALETTE.md)) |
-| 6 Dress the critical path | Not started | The walkthrough's script-made rocks, trees and lights are a look target, not dressing |
-| 7 Architecture and gameplay | Not started | Blender kits `house_kit.py` and `gothic_kit.py` exist from the city district |
+| 5 Light, assets and materials | **In progress** | Realism track Steps 1–3 below, specs in [Specs/](Specs/). Step 1 (lighting rig) is done and benchmarked. Step 2 is done: `MI_HC_Landscape` replaced the procedural `M_Fell`, with real textures, a Runtime Virtual Texture and a physical material per layer. Step 3 is done except the frame times per view in PIE (deferred, 25 December 2026): all areas are dressed with Poly Haven and Fab scans, with HLOD to 2,500 m ([STEP3_ORGANIC_PALETTE.md](Specs/STEP3_ORGANIC_PALETTE.md)) |
+| 6 Dress the critical path | Started | The Weeping Falls have moving water, spray and mist (25 December 2026, with Step 4). Rocks, trees and lights of the walkthrough came with Steps 1–4; what the levels' gameplay needs is still open |
+| 7 Architecture and gameplay | **In progress** | Realism track Step 4 below. All buildings of the walkthrough and the hub map are built from our own kits. Playtested and approved in PIE by Kevin on 25 December 2026; formal per-view PIE GPU ms logging deferred. Of the gameplay, only the doors between the biome and the hub work |
 | 8 Expand | Not started | — |
 
 ### Two maps
@@ -112,7 +112,7 @@ Decided on 21 December 2026, after Kevin asked how to make the walkthrough look 
 | 1 Lighting rig, sky, fog, grade, benchmark | [STEP1_LIGHTING_RIG.md](Specs/STEP1_LIGHTING_RIG.md) | Nothing. It can start now | Opus 5.5 |
 | 2 Master landscape material (and later the Gaea terrain) | [STEP2_LANDSCAPE_MATERIAL.md](Specs/STEP2_LANDSCAPE_MATERIAL.md) | Step 1. Gaea also needs the route in `HighCitadel_Biome1` walked and locked | Opus 5.5 |
 | 3 Organic palette and PCG | [STEP3_ORGANIC_PALETTE.md](Specs/STEP3_ORGANIC_PALETTE.md) | Step 1, Step 2's ground layers, Kevin's approval of the list | Opus 5.5 for the master materials and PCG, Sonnet 5.5 for imports |
-| 4 Architecture | Gate 7, realism rules 13–15: modular Gothic kit on 1–2 trim sheets, bevels, decals | Steps 1–3, the hub decision | Opus 5.5 |
+| 4 Architecture | Gate 7, realism rules 13–15: modular Highland kit on 2 trim sheets, bevels, decals. Phases 4a (lower village), 4b (upper village, gate, abbey, chasm) and 4c (citadel, hub map). Spec: [STEP4_ARCHITECTURE.md](Specs/STEP4_ARCHITECTURE.md) | Steps 1–3, the hub decision (made) | Opus 5.5 |
 
 ### Step 1 — lighting rig (done 21 December 2026)
 - [x] Commit or back up the walkthrough work. Copy the current captures to `Saved/HighCitadel/_Archive/BeforeStep1/`.
@@ -167,7 +167,7 @@ Decided on 21 December 2026, after Kevin asked how to make the walkthrough look 
 - [x] Delete the 11 script meshes Step 3b replaced (Step 3c, on Kevin's word; Git has them in `d8bdc62`).
 - [x] Sources, licences and tiers written down: Fab Standard (Personal or Professional) or CC0 only (`SourceArt/Environment/Shared/SOURCES.md`).
 - [x] No Fab files in the public repository: `.gitignore`, and `check_staged.py` before every commit.
-- [ ] **Kevin: the Step 3 PIE test.** Log the numbers in the [spec](Specs/STEP3_ORGANIC_PALETTE.md#pie-test-to-fill-in).
+- [ ] **Kevin: the Step 3 PIE test.** Log the numbers in the [spec](Specs/STEP3_ORGANIC_PALETTE.md#pie-test-to-fill-in). *Deferred on 25 December 2026: Kevin approved the look and the frame rate in play, and the numbers per view come later.*
   1. Open `HighCitadel_Biome1` and play in a new window at 1920 × 1080, on the RTX 2070 laptop, plugged in.
   2. In the console, in this order (the first command resets the second):
      - `Scalability 2` (High; the editor stays on High afterwards)
@@ -189,20 +189,58 @@ Decided on 21 December 2026, after Kevin asked how to make the walkthrough look 
   5. On the same walk: no neighbouring trees or rocks that read as copies, and no visible edge where the ground cover starts.
   - **Pass:** at most 16.6 ms GPU at all four views, and no visible pop-in. Subtract the editor's own UI from the GPU time (1.52 ms in the Step 1 test).
 
-## Open question for Kevin: where does the hub live?
+### Step 4 — architecture
+Spec: [STEP4_ARCHITECTURE.md](Specs/STEP4_ARCHITECTURE.md). Three phases, each reviewed before the next starts.
 
-Biomes are reached through the hub or fast travel. Two documents disagree on what the hub is:
-- [DESIGN.md](../../DESIGN.md) says the hub is **its own small static level**.
-- [WORLD_DESIGN_DOC.md](WORLD_DESIGN_DOC.md) makes the **Throne Room inside the Citadel at the top of Biome 1** the game's main hub.
+**Phase 4a, lower village (07–10):**
+- [x] Hub decision recorded: the Throne Hall becomes its own map.
+- [x] Map and external actors backed up to `Saved/HighCitadel/Backup_BeforeStep4`.
+- [x] Trim sheets, `M_HC_Arch_Master`, `M_HC_Arch_Window` and `highland_kit.py`.
+- [x] Meshes built in Blender: 15 street houses, 6 shared houses for the 29 plots behind, covered bridge, hearth refuge, streets, props.
+- [x] Meshes imported and placed, old `SM_VX_*` actors replaced on 07–10, rebuild guard tested.
+- [x] Checks (`run.ps1 check`, 0 problems), GPU time (at most +0.88 ms), ray tracing memory (28.5 MiB), 1080p captures and `sheet_07-10.jpg` in `Saved/HighCitadel/Step4a_Village/`. Numbers: [As built](Specs/STEP4_ARCHITECTURE.md#as-built-phase-4a).
+- [x] Tripo props in place of the stand-ins, and a cooler, tighter street light (evening of 24 December). List, licence and credits of all models: [Tripo README](../../../SourceArt/Biome1_HighlandCitadel/Architecture/Tripo/README.md).
 
-Options:
-1. **The Throne Room is its own small map.** The Citadel door in Biome 1 leads into it with a short load. It looks like part of the Citadel, but loads fast, and players don't load 2 km of mountain every time they go to the hub. *Recommended.*
-2. **The Throne Room is part of the Biome 1 map.** Seamless, but every hub visit loads Biome 1, and the hub's performance depends on the mountain's.
-3. **A separate hub somewhere else,** and the Throne Room is only Biome 1's goal.
+**Phase 4b, upper village, gate, abbey and chasm (02–07, 11–15), night of 24–25 December 2026:**
+- [x] Upper village houses and turning stairs (11–12).
+- [x] Outer gate, towers and viaduct (04–07).
+- [x] Moor abbey ruins (02–03).
+- [x] Chasm watchtower and bridges (12–15), the crags as closed rock, mist in the chasm.
+- [x] Same checks, captures and sheet as 4a. Numbers: [As built](Specs/STEP4_ARCHITECTURE.md#as-built-phase-4b).
 
-Also decide how players reach the hub before they have climbed to the Citadel the first time.
+**Phase 4c, citadel and hub (16–21), 25 December 2026:**
+- [x] Cathedral, iron bridge, gate, porch and court (16–18), overlook (19), cloister with the closed portal door (20).
+- [x] The citadel shows complete from far away (00b, 07–10, 15) without popping: always loaded, kept cheap by Nanite. HLOD of the trees and cliffs rebuilt.
+- [x] View 19: real conifers and worn mountains in the eastern valley.
+- [x] `Hub_ThroneHall` as its own map (21): hall, light rig, player start, travel marker, and the door to the cloister.
+- [x] `SM_TH_Hall`, its indoor props and its lights are out of `HighCitadel_Biome1` (Kevin asked for that on 24 December, once the hub map passed its checks). Copies: `Saved/HighCitadel/Backup_AfterStep4b`.
+- [x] Checks of both maps (0 problems), cost, all 22 views, sheets and close-ups in `Saved/HighCitadel/Step4_Final/`. Numbers: [As built](Specs/STEP4_ARCHITECTURE.md#as-built-phase-4c).
 
-Decide before Gate 7 (architecture). It doesn't block Gate 2.
+**For the whole step:**
+- [x] **Kevin's review of the look, and his walk in PIE** (both maps). Playtested and approved in PIE by Kevin on 25 December 2026; formal per-view PIE GPU ms logging deferred.
+- [x] Committed on Kevin's word, 25 December 2026, together with the polish round below.
+- [ ] Deferred: GPU time in PIE, `stat unit` at 08, 16 and in the hub, together with the Step 3 test above.
+- [ ] The travel stone in the hub (gameplay code, not made yet). The door works, see below.
+
+**Polish round, 25 December 2026** (Kevin's list; numbers: [As built](Specs/STEP4_ARCHITECTURE.md#as-built-polish-round)):
+- [x] Moor path between 01 and 02: natural banks in place of the spikes. Only 3 of the 256 landscape tiles changed.
+- [x] Carved peaks behind the village and the citadel (00b, 08, 16).
+- [x] The Weeping Falls move, with foam, spray and mist (12–14), for 0.3 to 0.7 ms.
+- [x] The great door between the cloister and the throne hall works in both directions, tested in the real game (`run.ps1 gametest`).
+- [x] Also fixed: floors without collision in front of the great doors, and holes in the cliffs of 12–17.
+- [x] `Tripo/Processed/` is out of Git: the commit adds 1.49 GB to Git LFS, down from about 2.1 GB.
+- [x] README and its pictures show Step 4.
+- [x] Checks of both maps, cost and captures: `Saved/HighCitadel/Step4_Polished/`.
+
+## Hub decision: the Throne Hall is its own map
+
+**Decided by Kevin, 24 December 2026.** The Throne Hall (view 21) becomes **its own small, fast-loading hub map**, `/Game/Maps/Hub_ThroneHall`. It is still the Citadel's Throne Room: players enter it through the grand portal door at the end of the cloister (view 20), with a short load.
+
+- **Why:** players start in the hub and fast-travel from it. They don't load 2 km of mountain on every visit, and the hub's frame time doesn't depend on Biome 1's.
+- **Before the first climb:** players start in the hub, so it is reachable before they have climbed to the Citadel.
+- **Built on 25 December 2026** (Phase 4c, `run.ps1 hub`). The old hall is out of `HighCitadel_Biome1`; the closed portal door and the outside of the hall stay there. View 21 is taken in the hub map.
+- **The great doors work** (25 December 2026): `HC_Door_ToThroneHall` in the cloister and `HC_Door_ToCloister` in the hall open the other map ([MULTIPLAYER.md](../../Systems/MULTIPLAYER.md#doors-to-other-levels)). **Still to make:** the travel stone, a marker with a tag now (`HC_FastTravel_Anchor`).
+- This settles the old difference between [DESIGN.md](../../DESIGN.md) (the hub is its own small static level) and [WORLD_DESIGN_DOC.md](WORLD_DESIGN_DOC.md) (the hub is the Throne Room): it is both.
 
 ## Next steps: what to prompt, and to which AI
 
@@ -215,7 +253,7 @@ Codex is not in this list on purpose: since Gate 2, **Claude Code is the only on
 | 4 Water re-check | Sonnet 5.5 | — | — | Look at it in play |
 | 5 Light, assets and materials (realism Steps 1–3) | Opus 5.5 for the rig, the master materials and PCG, Sonnet 5.5 for imports | Second opinion on the material graph | Review the shopping list in STEP3; tiling and look reviews | Check the mood in PIE, record the benchmark and choose the renderer features, approve and buy the list |
 | 6 Dress the critical path | Opus 5.5: cliff kit, PCG tuning, light and fog per area, optimization | Review the PCG plan | Ground-level screenshot review | Profile on the RTX 2070 laptop |
-| 7 Architecture | Opus 5.5 with the Blender kits | Review the plan | Concept paint-overs | Decide where the hub lives |
+| 7 Architecture | Opus 5.5 with the Blender kits | Review the plan | Concept paint-overs | Review each phase; the hub is [decided](#hub-decision-the-throne-hall-is-its-own-map) |
 
 Steps 1–4 below are done. Continue at step 5.
 
@@ -263,3 +301,19 @@ Step 1 doesn't wait for steps 5–10 above: their walk, timing and lock now happ
 
 **16. Claude Code — Opus 5.5: Step 3, organic palette** (done 24 December 2026, except the PIE test)
 > Read Docs/Biomes/Biome1_HighlandCitadel/Specs/STEP3_ORGANIC_PALETTE.md, As built. The Fab packs are in Content/[folder]. Check them against the acceptance rules, give them instances of our master materials, put them in DT_HC_Biome1_Palette (and ROWS in step3_pcg.py), and generate all passes in L_HC_AssetTest first. After my yes, switch passes 1 and 3 on for the moor, build HLOD for Trees_Cliffs, then do the river gate (04–06). Don't commit.
+
+**17. Claude Code — Opus 5.6: Step 4, Phase 4a** *(done, 24 December 2026)*
+> Read Docs/ENVIRONMENT_WORKFLOW.md (realism rules 13–15), Docs/Biomes/Biome1_HighlandCitadel/WORKFLOW.md and Docs/Biomes/Biome1_HighlandCitadel/Specs/STEP4_ARCHITECTURE.md. Build Phase 4a: the shared trim sheets, M_HC_Arch_Master, highland_kit.py and the lower village (07–10). Check the Tripo credits first, and make at most 6 models. Run the checks, capture 00b and 07–10 at 1080p, and build the comparison sheet. Don't commit.
+
+**18. You:** clear the Tripo plan and credits, and start the night run of 24 December. *(done)*
+
+**19. Claude Code — Opus 5.6: Step 4, Phase 4b** *(done, 25 December 2026)*
+> Read Docs/Biomes/Biome1_HighlandCitadel/Specs/STEP4_ARCHITECTURE.md (As built, Phase 4a) and SourceArt/Biome1_HighlandCitadel/Walkthrough/README.md. Apply my review notes on 4a: [paste]. Then build Phase 4b with the same kit and materials: upper village (11–12), outer gate and viaduct (05–07), moor abbey ruins (02–03), chasm watchtower and bridges (13–15). Back up the map first, use the rebuild guard, and run the same checks and captures. Don't commit.
+
+**20. Claude Code — Opus 5.6: Step 4, Phase 4c** *(done, 25 December 2026)*
+> Read Docs/Biomes/Biome1_HighlandCitadel/Specs/STEP4_ARCHITECTURE.md. Build Phase 4c: the citadel (16–20) with the same kit, and Hub_ThroneHall (21) as its own map behind the portal door. Leave SM_TH_Hall in HighCitadel_Biome1 until I have seen the hub map. Don't commit.
+
+**21. You:** look at the sheets in `Saved/HighCitadel/Step4_Final/` and `Step4_Polished/`, and walk both maps in PIE (Step 4, "For the whole step"). *(done, 25 December 2026)*
+
+**22. Claude Code — Opus 5.6: Step 4, review and commit** *(done, 25 December 2026)*
+> Read Docs/Biomes/Biome1_HighlandCitadel/Specs/STEP4_ARCHITECTURE.md (As built, Phases 4b and 4c and the polish round, and "Open after Step 4"). Apply my review notes: [paste]. Run the checks of both maps, then run check_staged.py and commit Step 4 as I say. Leave the frozen L_HC_Phase3A_Test, its 17 assets and the .uproject out.

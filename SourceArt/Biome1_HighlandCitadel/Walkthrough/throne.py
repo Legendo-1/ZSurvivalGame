@@ -2,9 +2,10 @@
 Mode throne imports the SM_TH_* meshes of throne_meshes.py, builds their materials from
 the CC0 textures in SourceArt/Biome1_HighlandCitadel/Textures/PolyHaven and the generated
 T_TH_* textures, removes the old crown greyboxes, and places the meshes, lights and the
-cameras of views 19 to 21. layout.py runs it too, after citadel.py."""
+cameras of views 19 and 20. layout.py runs it too, after citadel.py. The hall itself left this
+map in realism Step 4: view 21 is Hub_ThroneHall (hub.py)."""
 def apply_throne():
-    if mode=='throne':
+    if mode=='throne' and not step4_owns('CathedralSpirework'):
         # The cathedral spirework's east turret now starts on the aisle roof (village_meshes.py).
         import_asset('SM_V_Spirework')
     group='Throne'
@@ -13,7 +14,7 @@ def apply_throne():
     retired={'CloisterSteps','Cloister','Vault','ThroneDoor','ThroneHall','ThroneWall','Pier','Lancet','Sill','Dais','Throne'}
     def stale(a):
         label=a.get_actor_label();folder=str(a.get_folder_path())
-        if mode=='throne' and label in ('HCW_View_19','HCW_View_20','HCW_View_21'):return True
+        if mode=='throne' and label in ('HCW_View_19','HCW_View_20'):return True
         if folder.startswith('HighCitadel/'+group):return True
         if folder=='HighCitadel/Light' and label in ('HCW_Fire_1','HCW_Fire_2','HCW_Fire_3','HCW_Fire_4'):return True
         return folder=='HighCitadel/Crown' and label.startswith('HCW_') and label[4:].rsplit('_',1)[0] in retired
@@ -267,7 +268,7 @@ def apply_throne():
         assert mesh,name
         return mesh
     for name in ('SM_TH_Overlook','SM_TH_Cloister','SM_TH_Hall','SM_TH_Iron','SM_TH_Props','SM_TH_Soft','SM_TH_Firs','SM_TH_Forest','SM_TH_Mist'):
-        if name in REPLACED:continue
+        if name in REPLACED or step4_owns(name[3:]):continue   # arch.py builds the overlook and the cloister, hub.py the hall (realism Step 4)
         mesh=import_mesh(name)
         bs=sme.get_lod_build_settings(mesh,0)
         for k,v in (('use_full_precision_u_vs',True),('recompute_normals',False),('compute_weighted_normals',False),
@@ -304,6 +305,7 @@ def apply_throne():
     # One sun (realism Step 1): the rig's HC_Sun with Lumen lights the rooms too. The citadel's
     # own sun on lighting channel 1 (TH_IndoorSun) and the channel-1-only rooms are gone.
     for L in json.loads((out/'throne_lights.json').read_text()):
+        if step4_owns('TH_'+L['name']):continue
         a=spawn(u.PointLight,'TH_'+L['name'],tuple(L['pos']),group=group+'/Light')
         lc=a.get_component_by_class(u.PointLightComponent)
         lc.set_mobility(u.ComponentMobility.MOVABLE)

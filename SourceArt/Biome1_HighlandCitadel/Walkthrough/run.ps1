@@ -1,6 +1,14 @@
-﻿param([ValidateSet('terrain','layout','travel','check','refresh','lake','detail','valley','gate','village','pass','passlight','mountains','outcrops','chasmfog','shadows','citadel','throne','probe','moor','rivergate','town','rig','strip','landscape','renderflags','step3','hlod')][string]$Mode='check',[switch]$RefreshCliffs,[switch]$RefreshBank)
+﻿param([ValidateSet('terrain','layout','travel','check','refresh','lake','detail','valley','gate','village','pass','passlight','mountains','outcrops','chasmfog','shadows','citadel','throne','probe','moor','rivergate','town','rig','strip','landscape','renderflags','step3','hlod','arch','hub','gametest')][string]$Mode='check',[switch]$RefreshCliffs,[switch]$RefreshBank)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path "$PSScriptRoot/../../..").Path
+# One editor at a time (16 GB machine). An editor that was force-stopped can stay behind with a stuck driver thread and keep its
+# memory until Windows restarts, so look at the memory too. HC_RUN_ANYWAY=1 skips this.
+if (-not $env:HC_RUN_ANYWAY) {
+    $open=@(Get-Process -Name 'UnrealEditor*' -ErrorAction SilentlyContinue | Where-Object { -not $_.HasExited })
+    if ($open) { "NOT STARTED: an editor is already running (process $($open.Id -join ', '))"; exit 3 }
+    $os=Get-CimInstance Win32_OperatingSystem; $spare=$os.FreeVirtualMemory/1MB
+    if ($spare -lt 14) { "NOT STARTED: only {0:n1} GB of memory (with page file) is left, the editor needs about 12. Editors left behind: {1}. Restart Windows to free their memory." -f $spare,(@(Get-Process -Name 'UnrealEditor*' -ErrorAction SilentlyContinue).Id -join ', '); exit 3 }
+}
 $out="$root/Saved/HighCitadel"
 $env:HC_WALKTHROUGH_CLIFFS=[int]$RefreshCliffs.IsPresent
 $env:HC_WALKTHROUGH_BANK=[int]$RefreshBank.IsPresent
@@ -35,17 +43,28 @@ if ($Mode -eq 'hlod') {
     "least free memory $least MB, Unreal at most $most MB"
     if ($proc.ExitCode -eq 0) { "OK" } else { "FAILED (exit $($proc.ExitCode))"; exit 1 }; return
 }
+# The game's automation tests that need these maps: a player uses the door to the throne hall and the one back (Source/ZSurvivalGame/Tests/ZTravelDoorTests.cpp).
+# The real game runs, without pictures and with a folder of its own for its saves. HC_TESTS names other tests, e.g. ZSurvivalGame.LockOn.
+if ($Mode -eq 'gametest') {
+    $tests=if ($env:HC_TESTS) { $env:HC_TESTS } else { 'ZSurvivalGame.Travel' }; $log="$out/gametest.log"; if (Test-Path $log) { Remove-Item $log }
+    $arguments=@(('"'+$root+'/ZSurvivalGame.uproject"'),'/Game/Maps/Biome1_HighlandCitadel/HighCitadel_Biome1','-game',('-ExecCmds="Automation RunTests '+$tests+'; Quit"'),
+        '-nullrhi','-DisablePlugins=Aura','-unattended','-NoSound','-nosplash','-nop4',('-UserDir="'+$out+'/GameTest/"'),('-AbsLog="'+$log+'"'))
+    $proc=Start-Process -FilePath 'C:/Program Files/Epic Games/UE_5.8/Engine/Binaries/Win64/UnrealEditor-Cmd.exe' -ArgumentList $arguments -WindowStyle Hidden -Wait -PassThru
+    $lines=@(Select-String -Path $log -Pattern 'Test Completed. Result=\{(\w+)\} Name=\{(.*?)\} Path=\{(.*?)\}'); $lines | ForEach-Object { "{0,-8} {1}" -f $_.Matches[0].Groups[1].Value,$_.Matches[0].Groups[3].Value }
+    if ($lines -and -not ($lines | Where-Object { $_.Matches[0].Groups[1].Value -ne 'Success' })) { "OK" } else { "FAILED (exit $($proc.ExitCode)), see gametest.log"; exit 1 }; return
+}
 $scriptFile=if($Mode -eq 'travel'){'travel.py'}else{'editor.py'}
 $arguments=@(
     ('"'+$root+'/ZSurvivalGame.uproject"'), '/Engine/Maps/Entry',
     ('-PLUGIN="'+$root+'/Saved/HighlandPhase3A/Plugins/HCCheckpoint/HCCheckpoint.uplugin"'),
-    '-EnablePlugins=HCCheckpoint,PythonScriptPlugin','-DisablePlugins=Aura',
+    ('-PLUGIN="'+$root+'/Saved/HighCitadel/PolishStage/Plugins/HCPolish/HCPolish.uplugin"'),
+    '-EnablePlugins=HCCheckpoint,HCPolish,PythonScriptPlugin','-DisablePlugins=Aura',
     ('-ExecutePythonScript="'+$PSScriptRoot.Replace([char]92,[char]47)+'/'+$scriptFile+'"'),
     ('-AbsLog="'+$out+'/'+$Mode+'.log"'), '-RenderOffscreen','-unattended',
     '-NoSound','-nosplash','-nop4','-NoRestoreOpenAssetTabs'
 )
 # HC_STREAM_TEXTURES=1 keeps texture streaming on, to measure its memory like the game uses it.
-if(-not $env:HC_STREAM_TEXTURES -and $Mode -in ('check','valley','gate','village','pass','passlight','mountains','outcrops','chasmfog','shadows','citadel','throne','probe','moor','rivergate','town','rig','strip','landscape','renderflags','step3')){ $arguments+='-NoTextureStreaming' }
+if(-not $env:HC_STREAM_TEXTURES -and $Mode -in ('check','valley','gate','village','pass','passlight','mountains','outcrops','chasmfog','shadows','citadel','throne','probe','moor','rivergate','town','rig','strip','landscape','renderflags','step3','arch','hub')){ $arguments+='-NoTextureStreaming' }
 # A read-only camera and collision check has no changelist to update.
 if ($Mode -eq 'travel') {
     $arguments+=@('-NullRHI','-UseFixedTimeStep','-fps=20','-NoVSync',('-SaveProfile=HCWalk'+$env:HC_RUN_ID.Replace('-','')))

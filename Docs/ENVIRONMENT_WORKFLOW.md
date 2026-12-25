@@ -43,7 +43,7 @@ Docs/Biomes/BiomeN_Name/          Design and process docs
 SourceArt/BiomeN_Name/            Terrain sources, masks, biome-specific scripts
 Content/Maps/BiomeN_Name/         The biome's World Partition map and biome-only assets
 Content/Environment/Shared/       Shared library (all biomes)
-SourceArt/WorldTools/             Shared scripts and the HCCheckpoint editor plugin's source (all biomes)
+SourceArt/WorldTools/             Shared scripts and the source of the editor plugins HCCheckpoint and HCPolish (all biomes)
 ```
 
 
@@ -109,7 +109,7 @@ What that means for every biome:
 - **Arrival and travel points.** Every biome has at least one arrival point from the hub. Every checkpoint (bonfire, outpost) is a fast-travel target once it has been found. These are placed at Gate 2 and walked like the rest of the route.
 - **Co-op and saving.** The host's world save records unlocked travel points and shortcuts per biome. Each map is loaded on its own, so one biome's size doesn't affect another's.
 
-**Open:** where the hub lives. The hub can be its own small map (as DESIGN.md says), or a room inside a biome (as the Throne Room in Biome 1 is designed). See the question in [Docs/Biomes/Biome1_HighlandCitadel/WORKFLOW.md](Biomes/Biome1_HighlandCitadel/WORKFLOW.md).
+**Where the hub lives (decided 24 December, built 25 December 2026):** on its own small map, `/Game/Maps/Hub_ThroneHall`. It is the Throne Hall of Biome 1's Citadel, entered through the Citadel's portal door. See [Docs/Biomes/Biome1_HighlandCitadel/WORKFLOW.md](Biomes/Biome1_HighlandCitadel/WORKFLOW.md#hub-decision-the-throne-hall-is-its-own-map).
 
 ## Gates for each biome
 

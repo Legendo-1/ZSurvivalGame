@@ -193,7 +193,7 @@ All of these are made by the walkthrough scripts today. Replace one area at a ti
 | `SM_TP_Rock_*`, `SM_RG_Cliffs`, `SM_RiverCliffs`, `SM_Basalt`, `SM_V_ChasmWall`, `SM_V_PassRock`, `SM_VX_PassRock` | Rock skins over steep landscape (12–17), gorge cliffs, chasm | R1, R2 assemblies. Check the Nanite Overdraw view, and don't bury large hidden volumes |
 | `SM_Shingle` | Loch shore | Landscape Shingle layer (Step 2) and R6 |
 
-These stay for now: the far ranges (`SM_NorthernRanges`, `SM_WestHorns`, the vista skirt) until Gaea, and the falls (`SM_WeepingFalls`) until Gate 6. The mist meshes are handled in Step 1. The buildings and ruins (`SM_MR_Ruins`, `SM_TP_Gothic`, `SM_TH_*` architecture) are Gate 7: modular kits on trim sheets.
+These stay for now: the far ranges (`SM_NorthernRanges`, `SM_WestHorns`, the vista skirt) until Gaea, and the falls (`SM_WeepingFalls`) until Gate 6. (Both changed on 25 December 2026: carved peaks stand over the smooth ranges in the north and east, and new falls replace the old ones. See [STEP4_ARCHITECTURE.md](STEP4_ARCHITECTURE.md#as-built-polish-round).) The mist meshes are handled in Step 1. The buildings and ruins (`SM_MR_Ruins`, `SM_TP_Gothic`, `SM_TH_*` architecture) are Gate 7: modular kits on trim sheets.
 
 ## Order of work
 
@@ -387,8 +387,8 @@ Kevin runs this; the steps are in [WORKFLOW.md, Step 3](../WORKFLOW.md#step-3--o
 - A packaged build has not been tried.
 - **Views 02, 03:** the outcrops look natural now, but lie lower and flatter than the steep, stacked slabs of the paintings.
 - **View 04:** the forest on the right is still darker and denser than painted, and the view is still the dearest.
-- **View 19:** the valley forest (`SM_TH_Forest`) is still made of far stand-ins.
-- **Views 08–11, 16–18:** hardly touched by this step; their gap to the paintings is buildings and light.
+- **View 19:** ~~the valley forest (`SM_TH_Forest`) is still made of far stand-ins.~~ Solved in [Step 4](STEP4_ARCHITECTURE.md#view-19-and-the-woods), 25 December 2026: real conifers in its place.
+- **Views 08–11, 16–18:** hardly touched by this step; their gap to the paintings is buildings and light. The buildings came with [Step 4](STEP4_ARCHITECTURE.md).
 
 ## Acceptance
 

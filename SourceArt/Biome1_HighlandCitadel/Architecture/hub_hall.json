@@ -1,0 +1,2556 @@
+{
+"about": "Written by Architecture/hub_hall.py: the throne hall of Hub_ThroneHall. Walkthrough/hub.py places it.",
+"actors": {
+"Hub_HallBayA_00": {
+"mesh": "SM_HA_HallBayA",
+"at": [
+0.0,
+0.0,
+0.0
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallBayB_00": {
+"mesh": "SM_HA_HallBayB",
+"at": [
+0.0,
+3.8,
+0.0
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallBayA_01": {
+"mesh": "SM_HA_HallBayA",
+"at": [
+0.0,
+7.6,
+0.0
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallBayB_01": {
+"mesh": "SM_HA_HallBayB",
+"at": [
+0.0,
+11.4,
+0.0
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallBayA_02": {
+"mesh": "SM_HA_HallBayA",
+"at": [
+0.0,
+15.2,
+0.0
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallApse_00": {
+"mesh": "SM_HA_HallApse",
+"at": [
+0.0,
+0.0,
+0.0
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallSouth_00": {
+"mesh": "SM_HA_HallSouth",
+"at": [
+0.0,
+0.0,
+0.0
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallFloor_00": {
+"mesh": "SM_HA_HallFloor",
+"at": [
+0.0,
+0.0,
+0.0
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallPier_00": {
+"mesh": "SM_HA_HallPier",
+"at": [
+-4.7,
+0.12,
+0.0
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallRespond_00": {
+"mesh": "SM_HA_HallRespond",
+"at": [
+-8.9,
+0.1,
+0.0
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_Capital_00": {
+"mesh": "SM_HA_Capital",
+"at": [
+-4.7,
+0.12,
+3.25
+],
+"yaw": -45.0,
+"scale": [
+1.25,
+1.25,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_Capital_01": {
+"mesh": "SM_HA_Capital",
+"at": [
+-8.9,
+0.0,
+3.36
+],
+"yaw": 45.0,
+"scale": [
+0.94,
+0.94,
+0.88
+],
+"group": "ThroneHall"
+},
+"Hub_HallPier_01": {
+"mesh": "SM_HA_HallPier",
+"at": [
+4.7,
+0.12,
+0.0
+],
+"yaw": -90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallRespond_01": {
+"mesh": "SM_HA_HallRespond",
+"at": [
+8.9,
+0.1,
+0.0
+],
+"yaw": -90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_Capital_02": {
+"mesh": "SM_HA_Capital",
+"at": [
+4.7,
+0.12,
+3.25
+],
+"yaw": 45.0,
+"scale": [
+1.25,
+1.25,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_Capital_03": {
+"mesh": "SM_HA_Capital",
+"at": [
+8.9,
+0.0,
+3.36
+],
+"yaw": -45.0,
+"scale": [
+0.94,
+0.94,
+0.88
+],
+"group": "ThroneHall"
+},
+"Hub_HallPier_02": {
+"mesh": "SM_HA_HallPier",
+"at": [
+-4.7,
+3.8,
+0.0
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallRespond_02": {
+"mesh": "SM_HA_HallRespond",
+"at": [
+-8.9,
+3.8,
+0.0
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_Capital_04": {
+"mesh": "SM_HA_Capital",
+"at": [
+-4.7,
+3.8,
+3.25
+],
+"yaw": 90.0,
+"scale": [
+1.25,
+1.25,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_Capital_05": {
+"mesh": "SM_HA_Capital",
+"at": [
+-8.9,
+3.8,
+3.36
+],
+"yaw": 270.0,
+"scale": [
+0.94,
+0.94,
+0.88
+],
+"group": "ThroneHall"
+},
+"Hub_HallPier_03": {
+"mesh": "SM_HA_HallPier",
+"at": [
+4.7,
+3.8,
+0.0
+],
+"yaw": -90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallRespond_03": {
+"mesh": "SM_HA_HallRespond",
+"at": [
+8.9,
+3.8,
+0.0
+],
+"yaw": -90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_Capital_06": {
+"mesh": "SM_HA_Capital",
+"at": [
+4.7,
+3.8,
+3.25
+],
+"yaw": 180.0,
+"scale": [
+1.25,
+1.25,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_Capital_07": {
+"mesh": "SM_HA_Capital",
+"at": [
+8.9,
+3.8,
+3.36
+],
+"yaw": 180.0,
+"scale": [
+0.94,
+0.94,
+0.88
+],
+"group": "ThroneHall"
+},
+"Hub_HallPier_04": {
+"mesh": "SM_HA_HallPier",
+"at": [
+-4.7,
+7.6,
+0.0
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallRespond_04": {
+"mesh": "SM_HA_HallRespond",
+"at": [
+-8.9,
+7.6,
+0.0
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_Capital_08": {
+"mesh": "SM_HA_Capital",
+"at": [
+-4.7,
+7.6,
+3.25
+],
+"yaw": 225.0,
+"scale": [
+1.25,
+1.25,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_Capital_09": {
+"mesh": "SM_HA_Capital",
+"at": [
+-8.9,
+7.6,
+3.36
+],
+"yaw": 495.0,
+"scale": [
+0.94,
+0.94,
+0.88
+],
+"group": "ThroneHall"
+},
+"Hub_HallPier_05": {
+"mesh": "SM_HA_HallPier",
+"at": [
+4.7,
+7.6,
+0.0
+],
+"yaw": -90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallRespond_05": {
+"mesh": "SM_HA_HallRespond",
+"at": [
+8.9,
+7.6,
+0.0
+],
+"yaw": -90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_Capital_10": {
+"mesh": "SM_HA_Capital",
+"at": [
+4.7,
+7.6,
+3.25
+],
+"yaw": 315.0,
+"scale": [
+1.25,
+1.25,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_Capital_11": {
+"mesh": "SM_HA_Capital",
+"at": [
+8.9,
+7.6,
+3.36
+],
+"yaw": 405.0,
+"scale": [
+0.94,
+0.94,
+0.88
+],
+"group": "ThroneHall"
+},
+"Hub_HallPier_06": {
+"mesh": "SM_HA_HallPier",
+"at": [
+-4.7,
+11.4,
+0.0
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallRespond_06": {
+"mesh": "SM_HA_HallRespond",
+"at": [
+-8.9,
+11.4,
+0.0
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_Capital_12": {
+"mesh": "SM_HA_Capital",
+"at": [
+-4.7,
+11.4,
+3.25
+],
+"yaw": 360.0,
+"scale": [
+1.25,
+1.25,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_Capital_13": {
+"mesh": "SM_HA_Capital",
+"at": [
+-8.9,
+11.4,
+3.36
+],
+"yaw": 720.0,
+"scale": [
+0.94,
+0.94,
+0.88
+],
+"group": "ThroneHall"
+},
+"Hub_HallPier_07": {
+"mesh": "SM_HA_HallPier",
+"at": [
+4.7,
+11.4,
+0.0
+],
+"yaw": -90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallRespond_07": {
+"mesh": "SM_HA_HallRespond",
+"at": [
+8.9,
+11.4,
+0.0
+],
+"yaw": -90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_Capital_14": {
+"mesh": "SM_HA_Capital",
+"at": [
+4.7,
+11.4,
+3.25
+],
+"yaw": 450.0,
+"scale": [
+1.25,
+1.25,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_Capital_15": {
+"mesh": "SM_HA_Capital",
+"at": [
+8.9,
+11.4,
+3.36
+],
+"yaw": 630.0,
+"scale": [
+0.94,
+0.94,
+0.88
+],
+"group": "ThroneHall"
+},
+"Hub_HallPier_08": {
+"mesh": "SM_HA_HallPier",
+"at": [
+-4.7,
+15.2,
+0.0
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallRespond_08": {
+"mesh": "SM_HA_HallRespond",
+"at": [
+-8.9,
+15.2,
+0.0
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_Capital_16": {
+"mesh": "SM_HA_Capital",
+"at": [
+-4.7,
+15.2,
+3.25
+],
+"yaw": 495.0,
+"scale": [
+1.25,
+1.25,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_Capital_17": {
+"mesh": "SM_HA_Capital",
+"at": [
+-8.9,
+15.2,
+3.36
+],
+"yaw": 945.0,
+"scale": [
+0.94,
+0.94,
+0.88
+],
+"group": "ThroneHall"
+},
+"Hub_HallPier_09": {
+"mesh": "SM_HA_HallPier",
+"at": [
+4.7,
+15.2,
+0.0
+],
+"yaw": -90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallRespond_09": {
+"mesh": "SM_HA_HallRespond",
+"at": [
+8.9,
+15.2,
+0.0
+],
+"yaw": -90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_Capital_18": {
+"mesh": "SM_HA_Capital",
+"at": [
+4.7,
+15.2,
+3.25
+],
+"yaw": 585.0,
+"scale": [
+1.25,
+1.25,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_Capital_19": {
+"mesh": "SM_HA_Capital",
+"at": [
+8.9,
+15.2,
+3.36
+],
+"yaw": 855.0,
+"scale": [
+0.94,
+0.94,
+0.88
+],
+"group": "ThroneHall"
+},
+"Hub_HallPier_10": {
+"mesh": "SM_HA_HallPier",
+"at": [
+-4.7,
+19.0,
+0.0
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallRespond_10": {
+"mesh": "SM_HA_HallRespond",
+"at": [
+-8.9,
+18.9,
+0.0
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_Capital_20": {
+"mesh": "SM_HA_Capital",
+"at": [
+-4.7,
+19.0,
+3.25
+],
+"yaw": 630.0,
+"scale": [
+1.25,
+1.25,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_Capital_21": {
+"mesh": "SM_HA_Capital",
+"at": [
+-8.9,
+19.0,
+3.36
+],
+"yaw": 1170.0,
+"scale": [
+0.94,
+0.94,
+0.88
+],
+"group": "ThroneHall"
+},
+"Hub_HallPier_11": {
+"mesh": "SM_HA_HallPier",
+"at": [
+4.7,
+19.0,
+0.0
+],
+"yaw": -90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallRespond_11": {
+"mesh": "SM_HA_HallRespond",
+"at": [
+8.9,
+18.9,
+0.0
+],
+"yaw": -90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_Capital_22": {
+"mesh": "SM_HA_Capital",
+"at": [
+4.7,
+19.0,
+3.25
+],
+"yaw": 720.0,
+"scale": [
+1.25,
+1.25,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_Capital_23": {
+"mesh": "SM_HA_Capital",
+"at": [
+8.9,
+19.0,
+3.36
+],
+"yaw": 1080.0,
+"scale": [
+0.94,
+0.94,
+0.88
+],
+"group": "ThroneHall"
+},
+"Hub_GunBench_00": {
+"mesh": "SM_HA_GunBench",
+"at": [
+-4.3,
+9.5,
+0.0
+],
+"yaw": 90.0,
+"scale": [
+0.97,
+0.97,
+0.97
+],
+"group": "ThroneHall"
+},
+"Hub_HallCandles_00": {
+"mesh": "SM_HA_HallCandles",
+"at": [
+-4.12,
+8.68,
+0.717
+],
+"yaw": 130.0,
+"scale": [
+1.1,
+1.1,
+1.1
+],
+"group": "ThroneHall"
+},
+"Hub_MasterForge_00": {
+"mesh": "SM_HA_MasterForge",
+"at": [
+-5.0,
+13.3,
+0.0
+],
+"yaw": 65.0,
+"scale": [
+0.92,
+0.92,
+0.92
+],
+"group": "ThroneHall",
+"fire": "smithy"
+},
+"Hub_Anvil_00": {
+"mesh": "SM_HA_Anvil",
+"at": [
+-3.15,
+12.3,
+0.0
+],
+"yaw": 65.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_Grindstone_00": {
+"mesh": "SM_HA_Grindstone",
+"at": [
+-7.0,
+11.9,
+0.0
+],
+"yaw": 120.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_WeaponRack_00": {
+"mesh": "SM_HA_WeaponRack",
+"at": [
+-8.3,
+9.5,
+0.0
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_SpearRack_00": {
+"mesh": "SM_HA_SpearRack",
+"at": [
+-8.35,
+5.7,
+0.0
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_ArmourStand_00": {
+"mesh": "SM_HA_ArmourStand",
+"at": [
+-8.35,
+7.6,
+0.0
+],
+"yaw": 80.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_ArmourStand_01": {
+"mesh": "SM_HA_ArmourStand",
+"at": [
+-8.35,
+13.6,
+0.0
+],
+"yaw": 100.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallBarrel_00": {
+"mesh": "SM_HA_HallBarrel",
+"at": [
+-3.45,
+11.35,
+0.0
+],
+"yaw": 20.0,
+"scale": [
+0.86,
+0.86,
+0.86
+],
+"group": "ThroneHall"
+},
+"Hub_ScrollBarrel_00": {
+"mesh": "SM_HA_ScrollBarrel",
+"at": [
+-3.65,
+7.0,
+0.0
+],
+"yaw": 40.0,
+"scale": [
+0.8,
+0.8,
+0.8
+],
+"group": "ThroneHall"
+},
+"Hub_MusketStand_00": {
+"mesh": "SM_HA_MusketStand",
+"at": [
+-6.9,
+7.7,
+0.0
+],
+"yaw": 60.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallDraft_00": {
+"mesh": "SM_HA_HallDraft",
+"at": [
+-3.0,
+7.55,
+0.002
+],
+"yaw": 25.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallDraft_01": {
+"mesh": "SM_HA_HallDraft",
+"at": [
+-2.72,
+7.95,
+0.006
+],
+"yaw": -14.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallPlans_00": {
+"mesh": "SM_HA_HallPlans",
+"at": [
+-4.36,
+7.25,
+0.0
+],
+"yaw": 45.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_WarTable_00": {
+"mesh": "SM_HA_WarTable",
+"at": [
+4.25,
+9.3,
+0.0
+],
+"yaw": -90.0,
+"scale": [
+0.92,
+0.92,
+0.75
+],
+"group": "ThroneHall"
+},
+"Hub_HallCandles_01": {
+"mesh": "SM_HA_HallCandles",
+"at": [
+4.72,
+8.62,
+0.917
+],
+"yaw": 20.0,
+"scale": [
+1.1,
+1.1,
+1.1
+],
+"group": "ThroneHall"
+},
+"Hub_HallCandles_02": {
+"mesh": "SM_HA_HallCandles",
+"at": [
+4.68,
+10.12,
+0.917
+],
+"yaw": 80.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_MapCabinet_00": {
+"mesh": "SM_HA_MapCabinet",
+"at": [
+6.1,
+9.4,
+0.0
+],
+"yaw": -90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_Books_00": {
+"mesh": "SM_HA_Books",
+"at": [
+3.45,
+11.35,
+0.0
+],
+"yaw": 30.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_Bookshelf_00": {
+"mesh": "SM_HA_Bookshelf",
+"at": [
+8.5,
+5.0,
+0.0
+],
+"yaw": -90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_Bookshelf_01": {
+"mesh": "SM_HA_Bookshelf",
+"at": [
+8.5,
+6.42,
+0.0
+],
+"yaw": -90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_Bookshelf_02": {
+"mesh": "SM_HA_Bookshelf",
+"at": [
+6.35,
+13.3,
+0.0
+],
+"yaw": -90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_Alchemy_00": {
+"mesh": "SM_HA_Alchemy",
+"at": [
+4.6,
+13.35,
+0.0
+],
+"yaw": -90.0,
+"scale": [
+0.92,
+0.92,
+0.92
+],
+"group": "ThroneHall"
+},
+"Hub_HallCandles_03": {
+"mesh": "SM_HA_HallCandles",
+"at": [
+4.32,
+14.0,
+0.82
+],
+"yaw": 0.0,
+"scale": [
+0.95,
+0.95,
+0.95
+],
+"group": "ThroneHall"
+},
+"Hub_HerbCrate_00": {
+"mesh": "SM_HA_HerbCrate",
+"at": [
+3.4,
+12.3,
+0.0
+],
+"yaw": -70.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HerbCrate_01": {
+"mesh": "SM_HA_HerbCrate",
+"at": [
+3.3,
+14.35,
+0.0
+],
+"yaw": -100.0,
+"scale": [
+0.85,
+0.85,
+0.85
+],
+"group": "ThroneHall"
+},
+"Hub_Cauldron_00": {
+"mesh": "SM_HA_Cauldron",
+"at": [
+7.6,
+15.9,
+0.0
+],
+"yaw": -40.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallMap_00": {
+"mesh": "SM_HA_HallMap",
+"at": [
+2.85,
+7.75,
+0.002
+],
+"yaw": 68.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallCrate_00": {
+"mesh": "SM_HA_HallCrate",
+"at": [
+3.05,
+5.75,
+0.0
+],
+"yaw": -14.0,
+"scale": [
+0.72,
+0.72,
+0.72
+],
+"group": "ThroneHall"
+},
+"Hub_HallCrate_01": {
+"mesh": "SM_HA_HallCrate",
+"at": [
+7.9,
+11.4,
+0.0
+],
+"yaw": 12.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallCrate_02": {
+"mesh": "SM_HA_HallCrate",
+"at": [
+7.7,
+12.3,
+0.0
+],
+"yaw": -8.0,
+"scale": [
+0.8,
+0.8,
+0.8
+],
+"group": "ThroneHall"
+},
+"Hub_WarChest_00": {
+"mesh": "SM_HA_WarChest",
+"at": [
+4.05,
+6.75,
+0.0
+],
+"yaw": -66.0,
+"scale": [
+0.66,
+0.66,
+0.66
+],
+"group": "ThroneHall"
+},
+"Hub_WarChest_01": {
+"mesh": "SM_HA_WarChest",
+"at": [
+4.1,
+6.72,
+0.53
+],
+"yaw": -76.0,
+"scale": [
+0.66,
+0.66,
+0.66
+],
+"group": "ThroneHall"
+},
+"Hub_WarChest_02": {
+"mesh": "SM_HA_WarChest",
+"at": [
+4.3,
+5.75,
+0.0
+],
+"yaw": -96.0,
+"scale": [
+0.66,
+0.66,
+0.66
+],
+"group": "ThroneHall"
+},
+"Hub_HallPit_00": {
+"mesh": "SM_HA_HallPit",
+"at": [
+0.0,
+9.6,
+0.0
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallFire_00": {
+"mesh": "SM_HA_HallFire",
+"at": [
+0.0,
+9.6,
+0.0
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallRug_00": {
+"mesh": "SM_HA_HallRug",
+"at": [
+-2.3,
+10.9,
+0.002
+],
+"yaw": 8.0,
+"scale": [
+0.85,
+0.85,
+0.85
+],
+"group": "ThroneHall"
+},
+"Hub_HallRug_01": {
+"mesh": "SM_HA_HallRug",
+"at": [
+2.05,
+9.0,
+0.003
+],
+"yaw": -7.0,
+"scale": [
+0.8,
+0.8,
+0.8
+],
+"group": "ThroneHall"
+},
+"Hub_HallCarpet_00": {
+"mesh": "SM_HA_HallCarpet",
+"at": [
+0.0,
+0.0,
+0.0
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_DeerHide_00": {
+"mesh": "SM_HA_DeerHide",
+"at": [
+-1.8,
+6.95,
+-0.01
+],
+"yaw": 14.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_PeltBear_00": {
+"mesh": "SM_HA_PeltBear",
+"at": [
+0.62,
+6.7,
+-0.015
+],
+"yaw": 80.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_Armchair_00": {
+"mesh": "SM_HA_Armchair",
+"at": [
+-2.45,
+11.3,
+0.0
+],
+"yaw": 38.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_Armchair_01": {
+"mesh": "SM_HA_Armchair",
+"at": [
+2.5,
+11.35,
+0.0
+],
+"yaw": -36.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_Backpack_00": {
+"mesh": "SM_HA_Backpack",
+"at": [
+-1.55,
+8.75,
+0.0
+],
+"yaw": 35.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_Books_01": {
+"mesh": "SM_HA_Books",
+"at": [
+1.4,
+8.75,
+0.0
+],
+"yaw": 10.0,
+"scale": [
+0.8,
+0.8,
+0.8
+],
+"group": "ThroneHall"
+},
+"Hub_Books_02": {
+"mesh": "SM_HA_Books",
+"at": [
+1.62,
+9.95,
+0.0
+],
+"yaw": 75.0,
+"scale": [
+0.65,
+0.65,
+0.65
+],
+"group": "ThroneHall"
+},
+"Hub_Candelabra_00": {
+"mesh": "SM_HA_Candelabra",
+"at": [
+-3.05,
+14.25,
+0.0
+],
+"yaw": 0.0,
+"scale": [
+1.05,
+1.05,
+1.05
+],
+"group": "ThroneHall"
+},
+"Hub_HallTapers_00": {
+"mesh": "SM_HA_HallTapers",
+"at": [
+-3.05,
+14.25,
+0.0
+],
+"yaw": 0.0,
+"scale": [
+1.05,
+1.05,
+1.05
+],
+"group": "ThroneHall"
+},
+"Hub_StatueKnight_00": {
+"mesh": "SM_HA_StatueKnight",
+"at": [
+-3.0,
+19.55,
+0.64
+],
+"yaw": 32.0,
+"scale": [
+0.84,
+0.84,
+0.84
+],
+"group": "ThroneHall"
+},
+"Hub_Urn_00": {
+"mesh": "SM_HA_Urn",
+"at": [
+-3.75,
+17.0,
+0.64
+],
+"yaw": 0.0,
+"scale": [
+0.5,
+0.5,
+0.5
+],
+"group": "ThroneHall"
+},
+"Hub_HallCandles_04": {
+"mesh": "SM_HA_HallCandles",
+"at": [
+-0.82,
+16.75,
+1.645
+],
+"yaw": -40.0,
+"scale": [
+1.25,
+1.25,
+1.25
+],
+"group": "ThroneHall"
+},
+"Hub_Candelabra_01": {
+"mesh": "SM_HA_Candelabra",
+"at": [
+3.05,
+14.25,
+0.0
+],
+"yaw": 0.0,
+"scale": [
+1.05,
+1.05,
+1.05
+],
+"group": "ThroneHall"
+},
+"Hub_HallTapers_01": {
+"mesh": "SM_HA_HallTapers",
+"at": [
+3.05,
+14.25,
+0.0
+],
+"yaw": 0.0,
+"scale": [
+1.05,
+1.05,
+1.05
+],
+"group": "ThroneHall"
+},
+"Hub_StatueWarden_00": {
+"mesh": "SM_HA_StatueWarden",
+"at": [
+3.0,
+19.55,
+0.64
+],
+"yaw": -32.0,
+"scale": [
+0.84,
+0.84,
+0.84
+],
+"group": "ThroneHall"
+},
+"Hub_Urn_01": {
+"mesh": "SM_HA_Urn",
+"at": [
+3.75,
+17.0,
+0.64
+],
+"yaw": 0.0,
+"scale": [
+0.5,
+0.5,
+0.5
+],
+"group": "ThroneHall"
+},
+"Hub_HallCandles_05": {
+"mesh": "SM_HA_HallCandles",
+"at": [
+0.82,
+16.75,
+1.645
+],
+"yaw": 40.0,
+"scale": [
+1.25,
+1.25,
+1.25
+],
+"group": "ThroneHall"
+},
+"Hub_AltarTable_00": {
+"mesh": "SM_HA_AltarTable",
+"at": [
+0.0,
+16.75,
+0.64
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_Throne_00": {
+"mesh": "SM_HA_Throne",
+"at": [
+0.0,
+19.45,
+0.94
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_Lectern_00": {
+"mesh": "SM_HA_Lectern",
+"at": [
+-2.55,
+16.6,
+0.64
+],
+"yaw": 25.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_Tomb_00": {
+"mesh": "SM_HA_Tomb",
+"at": [
+-7.1,
+17.8,
+0.0
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_Reliquary_00": {
+"mesh": "SM_HA_Reliquary",
+"at": [
+7.0,
+18.1,
+0.0
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallCandles_06": {
+"mesh": "SM_HA_HallCandles",
+"at": [
+-5.7,
+17.1,
+0.004
+],
+"yaw": 0.0,
+"scale": [
+1.3,
+1.3,
+1.3
+],
+"group": "ThroneHall"
+},
+"Hub_HallCandles_07": {
+"mesh": "SM_HA_HallCandles",
+"at": [
+5.85,
+17.5,
+0.004
+],
+"yaw": 50.0,
+"scale": [
+1.3,
+1.3,
+1.3
+],
+"group": "ThroneHall"
+},
+"Hub_HallLampLow_00": {
+"mesh": "SM_HA_HallLampLow",
+"at": [
+-5.36,
+18.98,
+2.7
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallLampLow_01": {
+"mesh": "SM_HA_HallLampLow",
+"at": [
+5.36,
+18.98,
+2.7
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallBanner_00": {
+"mesh": "SM_HA_HallBanner",
+"at": [
+-3.93,
+3.8,
+7.1
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallLantern_00": {
+"mesh": "SM_HA_HallLantern",
+"at": [
+-4.27,
+3.8,
+2.75
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallBanner_01": {
+"mesh": "SM_HA_HallBanner",
+"at": [
+3.93,
+3.8,
+7.1
+],
+"yaw": -90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallLantern_01": {
+"mesh": "SM_HA_HallLantern",
+"at": [
+4.27,
+3.8,
+2.75
+],
+"yaw": -90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallBanner_02": {
+"mesh": "SM_HA_HallBanner",
+"at": [
+-3.93,
+7.6,
+7.1
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallLantern_02": {
+"mesh": "SM_HA_HallLantern",
+"at": [
+-4.27,
+7.6,
+2.75
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallBanner_03": {
+"mesh": "SM_HA_HallBanner",
+"at": [
+3.93,
+7.6,
+7.1
+],
+"yaw": -90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallLantern_03": {
+"mesh": "SM_HA_HallLantern",
+"at": [
+4.27,
+7.6,
+2.75
+],
+"yaw": -90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallBanner_04": {
+"mesh": "SM_HA_HallBanner",
+"at": [
+-3.93,
+11.4,
+7.1
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallLantern_04": {
+"mesh": "SM_HA_HallLantern",
+"at": [
+-4.27,
+11.4,
+2.75
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallBanner_05": {
+"mesh": "SM_HA_HallBanner",
+"at": [
+3.93,
+11.4,
+7.1
+],
+"yaw": -90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallLantern_05": {
+"mesh": "SM_HA_HallLantern",
+"at": [
+4.27,
+11.4,
+2.75
+],
+"yaw": -90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallBanner_06": {
+"mesh": "SM_HA_HallBanner",
+"at": [
+-3.93,
+15.2,
+7.1
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallLantern_06": {
+"mesh": "SM_HA_HallLantern",
+"at": [
+-4.27,
+15.2,
+2.75
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallBanner_07": {
+"mesh": "SM_HA_HallBanner",
+"at": [
+3.93,
+15.2,
+7.1
+],
+"yaw": -90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallLantern_07": {
+"mesh": "SM_HA_HallLantern",
+"at": [
+4.27,
+15.2,
+2.75
+],
+"yaw": -90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_CitadelCrest_00": {
+"mesh": "SM_HA_CitadelCrest",
+"at": [
+0.0,
+0.02,
+5.75
+],
+"yaw": 180.0,
+"scale": [
+0.7,
+0.7,
+0.7
+],
+"group": "ThroneHall"
+},
+"Hub_AbbeyRelief_00": {
+"mesh": "SM_HA_AbbeyRelief",
+"at": [
+-6.95,
+0.0,
+2.62
+],
+"yaw": 180.0,
+"scale": [
+0.9,
+0.9,
+0.9
+],
+"group": "ThroneHall"
+},
+"Hub_AbbeyRelief_01": {
+"mesh": "SM_HA_AbbeyRelief",
+"at": [
+6.95,
+0.0,
+2.62
+],
+"yaw": 180.0,
+"scale": [
+0.9,
+0.9,
+0.9
+],
+"group": "ThroneHall"
+},
+"Hub_HallLampLow_02": {
+"mesh": "SM_HA_HallLampLow",
+"at": [
+-2.95,
+0.03,
+2.75
+],
+"yaw": 180.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallLampLow_03": {
+"mesh": "SM_HA_HallLampLow",
+"at": [
+-8.88,
+4.5,
+2.45
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallLampLow_04": {
+"mesh": "SM_HA_HallLampLow",
+"at": [
+-8.88,
+8.3,
+2.45
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallLampLow_05": {
+"mesh": "SM_HA_HallLampLow",
+"at": [
+-8.88,
+12.1,
+2.45
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallLampLow_06": {
+"mesh": "SM_HA_HallLampLow",
+"at": [
+2.95,
+0.03,
+2.75
+],
+"yaw": 180.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallLampLow_07": {
+"mesh": "SM_HA_HallLampLow",
+"at": [
+8.88,
+4.5,
+2.45
+],
+"yaw": -90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallLampLow_08": {
+"mesh": "SM_HA_HallLampLow",
+"at": [
+8.88,
+8.3,
+2.45
+],
+"yaw": -90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+},
+"Hub_HallLampLow_09": {
+"mesh": "SM_HA_HallLampLow",
+"at": [
+8.88,
+12.1,
+2.45
+],
+"yaw": -90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "ThroneHall"
+}
+},
+"owned": [
+"Hub_AbbeyRelief_00",
+"Hub_AbbeyRelief_01",
+"Hub_Alchemy_00",
+"Hub_AltarTable_00",
+"Hub_Anvil_00",
+"Hub_Armchair_00",
+"Hub_Armchair_01",
+"Hub_ArmourStand_00",
+"Hub_ArmourStand_01",
+"Hub_Backpack_00",
+"Hub_Books_00",
+"Hub_Books_01",
+"Hub_Books_02",
+"Hub_Bookshelf_00",
+"Hub_Bookshelf_01",
+"Hub_Bookshelf_02",
+"Hub_Candelabra_00",
+"Hub_Candelabra_01",
+"Hub_Capital_00",
+"Hub_Capital_01",
+"Hub_Capital_02",
+"Hub_Capital_03",
+"Hub_Capital_04",
+"Hub_Capital_05",
+"Hub_Capital_06",
+"Hub_Capital_07",
+"Hub_Capital_08",
+"Hub_Capital_09",
+"Hub_Capital_10",
+"Hub_Capital_11",
+"Hub_Capital_12",
+"Hub_Capital_13",
+"Hub_Capital_14",
+"Hub_Capital_15",
+"Hub_Capital_16",
+"Hub_Capital_17",
+"Hub_Capital_18",
+"Hub_Capital_19",
+"Hub_Capital_20",
+"Hub_Capital_21",
+"Hub_Capital_22",
+"Hub_Capital_23",
+"Hub_Cauldron_00",
+"Hub_CitadelCrest_00",
+"Hub_DeerHide_00",
+"Hub_Grindstone_00",
+"Hub_GunBench_00",
+"Hub_HallApse_00",
+"Hub_HallBanner_00",
+"Hub_HallBanner_01",
+"Hub_HallBanner_02",
+"Hub_HallBanner_03",
+"Hub_HallBanner_04",
+"Hub_HallBanner_05",
+"Hub_HallBanner_06",
+"Hub_HallBanner_07",
+"Hub_HallBarrel_00",
+"Hub_HallBayA_00",
+"Hub_HallBayA_01",
+"Hub_HallBayA_02",
+"Hub_HallBayB_00",
+"Hub_HallBayB_01",
+"Hub_HallCandles_00",
+"Hub_HallCandles_01",
+"Hub_HallCandles_02",
+"Hub_HallCandles_03",
+"Hub_HallCandles_04",
+"Hub_HallCandles_05",
+"Hub_HallCandles_06",
+"Hub_HallCandles_07",
+"Hub_HallCarpet_00",
+"Hub_HallCrate_00",
+"Hub_HallCrate_01",
+"Hub_HallCrate_02",
+"Hub_HallDraft_00",
+"Hub_HallDraft_01",
+"Hub_HallFire_00",
+"Hub_HallFloor_00",
+"Hub_HallLampLow_00",
+"Hub_HallLampLow_01",
+"Hub_HallLampLow_02",
+"Hub_HallLampLow_03",
+"Hub_HallLampLow_04",
+"Hub_HallLampLow_05",
+"Hub_HallLampLow_06",
+"Hub_HallLampLow_07",
+"Hub_HallLampLow_08",
+"Hub_HallLampLow_09",
+"Hub_HallLantern_00",
+"Hub_HallLantern_01",
+"Hub_HallLantern_02",
+"Hub_HallLantern_03",
+"Hub_HallLantern_04",
+"Hub_HallLantern_05",
+"Hub_HallLantern_06",
+"Hub_HallLantern_07",
+"Hub_HallMap_00",
+"Hub_HallPier_00",
+"Hub_HallPier_01",
+"Hub_HallPier_02",
+"Hub_HallPier_03",
+"Hub_HallPier_04",
+"Hub_HallPier_05",
+"Hub_HallPier_06",
+"Hub_HallPier_07",
+"Hub_HallPier_08",
+"Hub_HallPier_09",
+"Hub_HallPier_10",
+"Hub_HallPier_11",
+"Hub_HallPit_00",
+"Hub_HallPlans_00",
+"Hub_HallRespond_00",
+"Hub_HallRespond_01",
+"Hub_HallRespond_02",
+"Hub_HallRespond_03",
+"Hub_HallRespond_04",
+"Hub_HallRespond_05",
+"Hub_HallRespond_06",
+"Hub_HallRespond_07",
+"Hub_HallRespond_08",
+"Hub_HallRespond_09",
+"Hub_HallRespond_10",
+"Hub_HallRespond_11",
+"Hub_HallRug_00",
+"Hub_HallRug_01",
+"Hub_HallSouth_00",
+"Hub_HallTapers_00",
+"Hub_HallTapers_01",
+"Hub_HerbCrate_00",
+"Hub_HerbCrate_01",
+"Hub_Lectern_00",
+"Hub_MapCabinet_00",
+"Hub_MasterForge_00",
+"Hub_MusketStand_00",
+"Hub_PeltBear_00",
+"Hub_Reliquary_00",
+"Hub_ScrollBarrel_00",
+"Hub_SpearRack_00",
+"Hub_StatueKnight_00",
+"Hub_StatueWarden_00",
+"Hub_Throne_00",
+"Hub_Tomb_00",
+"Hub_Urn_00",
+"Hub_Urn_01",
+"Hub_WarChest_00",
+"Hub_WarChest_01",
+"Hub_WarChest_02",
+"Hub_WarTable_00",
+"Hub_WeaponRack_00"
+],
+"lights": {
+"SM_HA_HallCandles": [
+{
+"kind": "candles",
+"at": [
+0.0,
+0.0,
+0.32
+]
+}
+],
+"SM_HA_HallFire": [
+{
+"kind": "hearth",
+"at": [
+0.0,
+0.0,
+1.6
+]
+}
+],
+"SM_HA_HallTapers": [
+{
+"kind": "candles",
+"at": [
+0.0,
+0.0,
+2.5
+]
+}
+],
+"SM_HA_HallLampLow": [
+{
+"kind": "aisle",
+"at": [
+0.0,
+-0.74,
+-0.40240000000000004
+]
+}
+],
+"SM_HA_HallLantern": [
+{
+"kind": "pier",
+"at": [
+0.0,
+-0.74,
+-0.40240000000000004
+]
+}
+]
+},
+"portals": {
+"Apse0": {
+"at": [
+-3.0,
+20.25,
+6.4
+],
+"az": 135.0,
+"pitch": 6.0,
+"size": [
+1.6,
+4.0
+],
+"cd": 215.0,
+"reach": 24.0,
+"colour": [
+180,
+220,
+255
+],
+"shadows": 1,
+"bounce": 1.0
+},
+"Apse1": {
+"at": [
+0.0,
+21.3,
+6.4
+],
+"az": 180.0,
+"pitch": 6.0,
+"size": [
+1.6,
+4.0
+],
+"cd": 215.0,
+"reach": 24.0,
+"colour": [
+180,
+220,
+255
+],
+"shadows": 1,
+"bounce": 1.0
+},
+"Apse2": {
+"at": [
+3.0,
+20.25,
+6.4
+],
+"az": 225.0,
+"pitch": 6.0,
+"size": [
+1.6,
+4.0
+],
+"cd": 215.0,
+"reach": 24.0,
+"colour": [
+180,
+220,
+255
+],
+"shadows": 1,
+"bounce": 1.0
+},
+"ClerestoryW": {
+"at": [
+-4.15,
+9.5,
+10.7
+],
+"az": 90,
+"pitch": -30.0,
+"size": [
+5.0,
+1.6
+],
+"cd": 150.0,
+"reach": 15.0,
+"colour": [
+180,
+220,
+255
+],
+"shadows": 1,
+"bounce": 1.0
+},
+"ClerestoryE": {
+"at": [
+4.15,
+9.5,
+10.7
+],
+"az": -90,
+"pitch": -30.0,
+"size": [
+5.0,
+1.6
+],
+"cd": 150.0,
+"reach": 15.0,
+"colour": [
+180,
+220,
+255
+],
+"shadows": 1,
+"bounce": 1.0
+}
+}
+}

@@ -3,7 +3,7 @@ cfg=site['village']
 lots=cfg['lots']
 def replace_village(a):
     label=a.get_actor_label()
-    if not label.startswith('HCW_'):return False
+    if not label.startswith('HCW_') or step4_owns(label):return False
     if label.startswith(('HCW_PassageSconce_','HCW_InnerArch_','HCW_InnerArchRing_')):return True
     if label in ('HCW_View_07','HCW_View_08','HCW_View_09','HCW_View_10','HCW_View_11','HCW_View_12','HCW_View_13','HCW_View_14','HCW_View_15','HCW_Fire_0','HCW_Fire_5'):return True
     path=str(a.get_folder_path())
@@ -39,6 +39,7 @@ if mode=='village':
 u.SystemLibrary.execute_console_command(world,'Interchange.FeatureFlags.Import.FBX 0')
 if mode=='village' and os.environ.get('HC_WALKTHROUGH_CLIFFS')=='1':
     for name in ['SM_NorthernRanges','SM_Basalt','SM_PineBelts','SM_WeepingFalls']:
+        if step4_owns(name):continue   # the falls: arch_water.py
         obj,=[a for a in actors.get_all_level_actors() if a.get_actor_label()=='HCW_'+name]
         c=obj.static_mesh_component
         previous=c.get_material(0)
@@ -70,11 +71,7 @@ for obj in actors.get_all_level_actors():
         obj.static_mesh_component.set_material(0,climb)
 sky=material('VillageSky',(here/'town_sky.hlsl').read_text(encoding='utf-8-sig'))
 group='Village/Lower'
-canopy=spawn(u.StaticMeshActor,'TownClouds',(0,0,175),group=group)
-c=canopy.static_mesh_component
-c.set_static_mesh(import_asset('SM_V_NorthClouds'))
-c.set_material(0,sky);c.set_collision_profile_name('NoCollision')
-prop(c,'cast_shadow',False)
+# The cloud card TownClouds is retired: the rig's sky dome is the one sky (realism Step 1).
 exec(compile((here/'chasm_mist.py').read_text(),'chasm_mist.py','exec'),globals())
 parts={}
 for piece in ['Plot0','Plot1','Plot2','Plot3','Plot4','Plot5','TurnStairs','Gallery','Street','Portcullis','Refuge','Lamp','Spirework','CliffLane','Ironwork','CragPines','ChasmWall','EastGate']:
@@ -88,6 +85,7 @@ for piece in ['Plot0','Plot1','Plot2','Plot3','Plot4','Plot5','TurnStairs','Gall
             lib.save_loaded_asset(m,False)
     parts[piece]=m
 def module(piece,label,x,y,z,az=0,scale=(1,1,1),path=group):
+    if step4_owns(label):return None   # built by arch.py (realism Step 4)
     a=spawn(u.StaticMeshActor,label,(x,y,z),u.Rotator(yaw=az),path)
     c=a.static_mesh_component
     c.set_static_mesh(parts[piece]);c.set_material(0,finish)
@@ -101,9 +99,10 @@ for num,(x,y,z,w,d,h,r,kit) in lots.items():
     module('Plot'+str(kit),name+'_Shell',x,y,z,yaw,(w/9,d/11,(h+r)/(5.98 if kit==0 else 10.35)),'Village/Plots/'+name)
 module('Gallery','CoveredLane',0,61,162)
 # Add the upper courses directly on the cathedral across the Crown Bridge.
-nave,=[a for a in actors.get_all_level_actors() if a.get_actor_label().startswith('HCW_Cathedral_')]
-anchor=nave.get_actor_location()
-module('Spirework','CathedralSpirework',anchor.x/100,-anchor.y/100,anchor.z/100-17,path='Crown')
+if not step4_owns('CathedralSpirework'):   # arch.py builds the whole cathedral (realism Step 4)
+    nave,=[a for a in actors.get_all_level_actors() if a.get_actor_label().startswith('HCW_Cathedral_')]
+    anchor=nave.get_actor_location()
+    module('Spirework','CathedralSpirework',anchor.x/100,-anchor.y/100,anchor.z/100-17,path='Crown')
 module('TurnStairs','LanternStairs',0,0,0)
 module('Street','VillageCurbs',0,0,0)
 module('CliffLane','UpperStreet',0,0,0)

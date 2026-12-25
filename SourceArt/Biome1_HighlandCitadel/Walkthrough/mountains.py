@@ -12,12 +12,6 @@ def mountain_renderer():
         assert result.startswith('OK')
         u.HCCheckpointLib.prepare_walk()
         import_asset('T_HighCitadel_Path')
-        falls,=[a for a in actors.get_all_level_actors() if a.get_actor_label()=='HCW_SM_WeepingFalls']
-        c=falls.static_mesh_component
-        mat=c.get_material(0)
-        obj=import_asset('SM_WeepingFalls')
-        falls.modify()
-        c.set_static_mesh(obj);c.set_material(0,mat)
     # Landscape saves generate the components synchronously from editor
     # heights. The heightfield remains the editable and collision source.
     for a in [terrain]+tiles:

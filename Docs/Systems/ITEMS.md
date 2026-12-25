@@ -78,7 +78,9 @@ A player has these slots (like Remnant 2):
 - **Some interactions take time:** the key is held, and the HUD's `InteractionProgress` fills. Nothing uses it yet; reviving and harvesting will.
 - **The server checks** that the player is close enough and nothing is in between, so no grabbing through walls.
 
-**A new interactable** (e.g. a door Blueprint):
+**Doors to other levels** are made: `AZTravelDoor` (MULTIPLAYER.md, "Doors to other levels").
+
+**A new interactable** (e.g. a lever Blueprint):
 1. In its Blueprint: **Class Settings → Interfaces → Add → ZInteractable**.
 2. Implement **Get Interaction Text** and **Interact** (and **Can Interact** / **Get Interaction Duration** if needed). Interact runs on the server.
 3. Give one of its collisions **Collision Presets → Custom**, with **Interaction** set to **Block**. Players can only find things that block the Interaction trace channel.

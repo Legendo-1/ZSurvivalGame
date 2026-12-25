@@ -101,16 +101,24 @@ void AZSurvivalGameGameMode::RequestRespawn(AController* Controller)
 
 AActor* AZSurvivalGameGameMode::ChoosePlayerStart_Implementation(AController* Player)
 {
-	if (AActor* FreeStart = Super::ChoosePlayerStart_Implementation(Player))
+	// starts with a tag are where travel doors lead (AZTravelDoor): a game only begins at one if the level has no others
+	TArray<APlayerStart*> PlayerStarts;
+	TArray<APlayerStart*> ArrivalStarts;
+	for (TActorIterator<APlayerStart> It(GetWorld()); It; ++It)
+	{
+		(It->PlayerStartTag.IsNone() ? PlayerStarts : ArrivalStarts).Add(*It);
+	}
+
+	AActor* FreeStart = Super::ChoosePlayerStart_Implementation(Player);
+	if (FreeStart && (PlayerStarts.Num() == 0 || !ArrivalStarts.Contains(FreeStart)))
 	{
 		return FreeStart;
 	}
 
 	// every start is crowded (e.g. by zombies or a body): use one anyway, the spawn moves the character to a free spot
-	TArray<APlayerStart*> PlayerStarts;
-	for (TActorIterator<APlayerStart> It(GetWorld()); It; ++It)
+	if (PlayerStarts.Num() == 0)
 	{
-		PlayerStarts.Add(*It);
+		PlayerStarts = ArrivalStarts;
 	}
 
 	UE_CLOG(PlayerStarts.Num() == 0, LogZSurvivalGame, Warning, TEXT("The level has no Player Start: players spawn at the world origin. Add Player Starts (one per player) to the level."));

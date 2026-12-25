@@ -72,7 +72,7 @@ Waterfall spray stays a Niagara job at Gate 6.
 
 **Fog on water.**
 
-- Today `M_Loch` (`SM_LochAndRiver`) and `M_Spray` (`SM_WeepingFalls`) are both opaque, so local fog volumes already apply to them.
+- `M_Loch` (`SM_LochAndRiver`) is opaque, so local fog volumes already apply to it. The falls were opaque too (`M_Spray`); since 25 December 2026 they are see-through (`M_HC_Falls`), and get local fog up to 60 m from the camera.
 - When either becomes translucent (the new water surface, a translucent falls sheet), turn on the project setting `r.LocalFogVolume.ApplyOnTranslucent` (read at startup, so restart the editor), and keep Apply Fogging on in the material.
 - Check both in the captures of 01 and the chasm views.
 

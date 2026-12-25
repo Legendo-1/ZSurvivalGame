@@ -1,0 +1,219 @@
+{
+"about": "Written by Architecture/moor.py",
+"actors": {
+"MR_RuinCrest": {
+"mesh": "SM_HA_RuinCrest",
+"at": [
+-75.0,
+-638.0,
+102.548
+],
+"yaw": 25.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "MoorRuins"
+},
+"MR_RuinNave": {
+"mesh": "SM_HA_RuinNave",
+"at": [
+-28.0,
+-625.2,
+109.73
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "MoorRuins"
+},
+"MR_RuinPorch": {
+"mesh": "SM_HA_RuinPorch",
+"at": [
+-23.0,
+-601.7,
+115.371
+],
+"yaw": 90.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "MoorRuins"
+},
+"MR_CelticCross": {
+"mesh": "SM_HA_CelticCross",
+"at": [
+-79.4,
+-632.4,
+103.019
+],
+"yaw": 38.0,
+"scale": [
+1.08,
+1.08,
+1.08
+],
+"group": "MoorRuins",
+"pitch": 1.5,
+"roll": -2.5
+},
+"MR_GravestoneA": {
+"mesh": "SM_HA_GravestoneA",
+"at": [
+-25.0,
+-629.4,
+108.71
+],
+"yaw": 82.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "MoorRuins",
+"pitch": 3,
+"roll": -6
+},
+"MR_GravestoneC": {
+"mesh": "SM_HA_GravestoneC",
+"at": [
+-24.4,
+-627.1,
+109.215
+],
+"yaw": 96.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "MoorRuins",
+"pitch": -4,
+"roll": 3
+},
+"MR_GravestoneB": {
+"mesh": "SM_HA_GravestoneB",
+"at": [
+-25.6,
+-622.6,
+109.7
+],
+"yaw": 88.0,
+"scale": [
+1.05,
+1.05,
+1.05
+],
+"group": "MoorRuins",
+"pitch": 5,
+"roll": -9
+},
+"MR_Tomb": {
+"mesh": "SM_HA_Tomb",
+"at": [
+-31.3,
+-626.2,
+108.805
+],
+"yaw": 4.0,
+"scale": [
+0.95,
+0.95,
+0.95
+],
+"group": "MoorRuins",
+"pitch": 1,
+"roll": 2
+},
+"MR_BrokenCross": {
+"mesh": "SM_HA_BrokenCross",
+"at": [
+-25.8,
+-629.5,
+109.25
+],
+"yaw": 70.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "MoorRuins",
+"pitch": 3,
+"roll": -4
+},
+"MR_AbbeyRelief": {
+"mesh": "SM_HA_AbbeyRelief",
+"at": [
+-22.08,
+-597.5,
+115.295
+],
+"yaw": 90.0,
+"scale": [
+0.9,
+0.9,
+0.9
+],
+"group": "MoorRuins",
+"pitch": 0,
+"roll": -11
+},
+"MR_GravestoneA_2": {
+"mesh": "SM_HA_GravestoneA",
+"at": [
+-20.4,
+-604.9,
+116.809
+],
+"yaw": 74.0,
+"scale": [
+0.95,
+0.95,
+0.95
+],
+"group": "MoorRuins",
+"pitch": -5,
+"roll": -8
+},
+"MR_GravestoneB_2": {
+"mesh": "SM_HA_GravestoneB",
+"at": [
+-69.829,
+-638.678,
+102.21
+],
+"yaw": 12.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "MoorRuins",
+"pitch": 6,
+"roll": 5
+}
+},
+"owned": [
+"MR_AbbeyRelief",
+"MR_BrokenCross",
+"MR_CelticCross",
+"MR_GravestoneA",
+"MR_GravestoneA_2",
+"MR_GravestoneB",
+"MR_GravestoneB_2",
+"MR_GravestoneC",
+"MR_RuinCrest",
+"MR_RuinNave",
+"MR_RuinPorch",
+"MR_Ruins",
+"MR_Tomb"
+],
+"lights": {}
+}

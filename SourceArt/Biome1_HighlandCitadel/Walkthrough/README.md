@@ -41,6 +41,49 @@ Snow that follows the ground, wind-battered pines, natural outcrops, real firs i
 
 Results and open points: the spec, "As built, Step 3c".
 
+## Realism Step 4 (24 and 25 December 2026)
+
+Every building of the walkthrough comes from two kits in `../Architecture`: `highland_kit.py` (walls, frames, roofs, windows, towers, battlements) and `gothic_kit.py` (piers, vaults, tracery, spires, buttresses). Spec, results and open points: `Docs/Biomes/Biome1_HighlandCitadel/Specs/STEP4_ARCHITECTURE.md`.
+
+| Zone script | Builds | Plan |
+|---|---|---|
+| `lower_village.py`, `highland_props.py` | 07–10, and the kit-made props | `step4_village.json` |
+| `upper_village.py` | 11, 12, 00b | `step4_upper.json` |
+| `moor_ruins.py` | 02, 03 | `step4_moor.json` |
+| `outer_gate.py` | 04–07 | `step4_gate.json` |
+| `chasm_pass.py` | 12–15 | `step4_chasm.json` |
+| `cathedral.py`, `citadel_high.py`, `cloister.py` | 16–20 | `step4_cathedral.json`, `step4_citadel.json`, `step4_cloister.json` |
+| `hub_hall.py` | 21, on its own map | `hub_hall.json` |
+
+1. **Meshes** (Blender): `<zone>.py -- only WatchTower,WatchBridge` builds single meshes, no argument builds the whole zone, `0/4` to `3/4` split it over four runs side by side. Then `<zone>.py -- plan` writes where everything stands. What the scripts share is in `zone.py`. `lower_village.py` has its own copy of these arguments.
+2. **Unreal, biome:** `run.ps1 arch`. Stages in `HC_ARCH`: `textures`, `materials`, `meshes`, `place`, and only when asked for `rock`, `fog` and `woods`. `HC_ARCH_ONLY=House_03,Lamp` imports only those meshes (names without `SM_HA_`; a wrong name imports nothing and says nothing). It ends with the check, unless `HC_SKIP_CHECK=1`.
+3. **Unreal, hub:** `run.ps1 hub` builds `/Game/Maps/Hub_ThroneHall` (`hub.py`), walks it and takes view 21.
+4. **Check:** `run.ps1 check` walks both maps and captures 00b to 20 in the biome and 21 in the hub.
+
+Rock, mist and woods of this step, all in this folder:
+
+- `crag_rock.py` and `citadel_rock.py` turn the script crags into one closed rock each; `HC_ARCH=rock` with `HC_ROCK=SM_VX_CragPines` imports them (`arch_rock.py`). `CUT` in `crag_rock.py` keeps the gorge stairs clear. The crags have no collision, so the route check can't tell when one of them blocks the way.
+- `fog_volumes.json` holds the seven local fog volumes in metres, `HC_ARCH=fog` sets them. `RETIRED` in `fog_volumes.py` lists the older mist cards and slabs that stay hidden.
+- `valley_woods.py` and `woods.py` (`HC_ARCH=woods`) plant the eastern valley of view 19 and the hill behind the lower village. `far_peaks.py` builds the mountains behind that valley, and those north of the citadel.
+
+**Polish round** (25 December 2026; results in the spec, "As built, polish round"):
+
+| Script | What it does | Into Unreal |
+|---|---|---|
+| `moor_banks.py` | Natural banks for the moor path between 01 and 02 | `run.ps1 landscape` with `HC_LAND=patch,verify`: writes one window of the landscape and saves only the tiles it touches |
+| `far_peaks.py -- <Saved/HighCitadel> NorthPeaks` | Carved rock over the smooth cones of `SM_NorthernRanges` (or `EastPeaks`, view 19) | `HC_ARCH=rock` with `HC_ROCK=SM_VX_NorthPeaks` |
+| `waterfall.py` | The Weeping Falls: ledges, water, its two textures and `step4_water.json` | `HC_ARCH=water` (`arch_water.py`: material, meshes and Niagara spray) |
+| `travel_doors.py` | The doors players use between the two maps, and where they arrive | `HC_ARCH=doors` in the biome, `run.ps1 hub` in the hall |
+| `town_props.py` | The cliff skins `SM_TP_Rock_*`, now without gaps | `HC_ARCH=rock` with `HC_ROCK=SM_TP_Rock_Exit,...` |
+
+`run.ps1 gametest` starts the real game (about a minute, no pictures, its own save folder) and goes through the great door and back. `HC_TESTS=ZSurvivalGame.LockOn` runs other automation tests of the game.
+
+Particles stand still in an unattended editor, so captures move them by hand: `run_particles()` in `editor.py`. A visible floor has no collision of its own: give every place where a player can stand a `s.hull_box` in the zone script. `run.ps1 check` can't see a missing one next to the route.
+
+**Rebuild guard.** Each `step4_*.json` lists the old actors that Step 4 took over. Every old mode skips them, and `editor.py` places Step 4 again afterwards. `layout` refuses to run on the finished map unless `HC_LAYOUT=1`. The old modes also rewrite all 256 landscape tiles, so back up before you run one.
+
+The grade for buildings is `ArchDesat`, `ArchBright` and `ArchWarmth` in `grade.py`. The collection behind it, `MPC_HC_Grade`, is full: one more value makes Unreal mark all 256 landscape tiles as changed. Tripo props: `../Architecture/Tripo/README.md`.
+
 ## Lakeshore pass
 
 For views 01–03, compare the artwork or any of the four earlier versions with the latest capture. In **Overlay** mode the slider controls how much of the Unreal capture you see over the reference. In **Split slider** mode it moves the boundary. **Previous pass** reads `Saved/HighCitadel/_Archive/Before05`. The earlier sets live under `_Archive/Before04`, `_Archive/Before03`, `_Archive/Before02` and `_Archive/Before01`. Compare the paintings, previous pass and current terrain (`Saved/HighCitadel/Lakeshore.jpg`)
@@ -83,7 +126,7 @@ After the Blender bake, run `valley_survey.py` with NumPy to compare heights and
 
 The stream continues beneath the main span and turns west around the village to join the upper channel. `upstream_bed` in `checks.json` samples the loaded Landscape every metre north of the bridge. Depth is the difference between the nominal water surface and the ground at the channel centre. The water and rock meshes are scenery. The measurements exclude waves and protruding rocks.
 
-After a bake limited to the cliff geometry, `run.ps1 gate -RefreshCliffs` also reimports `SM_RiverCliffs`. Use the full valley import when the heightfield, road mask, river surface or other meshes have changed. `gorge_sky.hlsl` is the overcast above the valley and the gorge (ValleySky); `village.py` still builds the village sky from `valley_sky.hlsl`. The shore has a separate sky material.
+After a bake limited to the cliff geometry, `run.ps1 gate -RefreshCliffs` also reimports `SM_RiverCliffs`. Use the full valley import when the heightfield, road mask, river surface or other meshes have changed. (The separate skies of the valley, the village and the shore are retired: the rig's dome is the one sky.)
 
 With the editor closed, `run.ps1 valley` applies the terrain, path, shared cliff, forest and water edits, imports the six valley meshes and rebuilds the gate group (`rivergate.py`, so run `gate_meshes.py` first) and cameras 04–07. It retains the existing loch reflection data. Use `run.ps1 gate` to update the gate, cloud placement, greybox materials and those cameras with the terrain left in place. Camera 07 looks out from the passage along the rotated gate axis. Both modes capture the result. Follow with `run.ps1 check` for a clean reload.
 
@@ -163,13 +206,13 @@ The saddle behind the falls frames the distant crest in views 08 and 11. The sur
 
 Follow the iron railing along the west cliff. The path passes in front of the upper falls and turns north toward the watchtower. Turn right inside the tower at 57 m east, 450 m north. Cross the arch through the eastern gate at 105.4 m east. Turn left onto the switchbacks and climb from 274 m to 335 m. The final bridge begins at 230 m east, 581 m north and leads to the cathedral terrace.
 
-`pass_ground.py` shapes the Landscape and route after `chasm.py`. The waterfall ribbons come from `falls.py` via `bake.py`. The tower, paved ledges, rails and crags come from `pass_meshes.py` and `pass_details.py` via `village_meshes.py`. The bridge and eastern gate use the adjoining geometry from `crossing_meshes.py`. The tower is a separate greybox with its origin at floor level.
+`pass_ground.py` shapes the Landscape and route after `chasm.py`. The waterfall ribbons came from `falls.py` via `bake.py`; `waterfall.py` replaced them in the polish round of Step 4. The tower, paved ledges, rails and crags come from `pass_meshes.py` and `pass_details.py` via `village_meshes.py`. The bridge and eastern gate use the adjoining geometry from `crossing_meshes.py`. The tower is a separate greybox with its origin at floor level.
 
 Use `run.ps1 travel` for the offscreen Play in Editor test. It runs the project player character at normal jog speed with a fixed simulation step. It positions the character once at the west road at 277 m north and applies movement input over the chasm bridge and through the citadel gate to the upper terrace at 676 m north. It uses a unique save profile and no changes to the map. See the movement report (`Saved/HighCitadel/travel.json`) for the actual capsule size, waypoint positions, times and maximum errors in metres.
 
 The editable Landscape renders with Nanite. Saving the Landscape builds its Nanite components, which can make a full terrain rebuild take several minutes. `run.ps1 mountains -RefreshCliffs` updates the heights, trail texture and waterfall and builds the Landscape. `run.ps1 mountains` by itself only updates the rendering data. The read-only `check` mode reports saved components and shadow flags under `terrain_renderer` in `checks.json`.
 
-Run the full bake, then `run.ps1 pass -RefreshCliffs` for terrain or waterfall changes. After an edit confined to the bank heights, `SM_WeepingFalls` and `SM_V_PassRock`, use `run.ps1 pass -RefreshBank` to reuse the walk and tower. For changes limited to the new upper road meshes, run `village_meshes.py` in Blender and use `run.ps1 pass`. This also refreshes the three cameras, mist and surface materials. After exporting the village meshes, `run.ps1 outcrops` updates the exposed cliffs, snow and rocks without modifying the terrain or paving. Use `run.ps1 passlight` to change the cloud and stone materials alone. Run `run.ps1 check` to verify the saved level. The east bank test samples the ground at 130 positions between the first stair runs. The west ledge and mountain crossing tests trace both sides of the travel lane at 1.03 m from the centre. The CSV in `Saved/HighCitadel/Cathedral` measures the visible pixels that change in the upper part of the frame after excluding only the cathedral components.
+Run the full bake, then `run.ps1 pass -RefreshCliffs` for terrain changes, and `waterfall.py` again if the rock behind the falls moved. After an edit confined to the bank heights, `SM_WeepingFalls` and `SM_V_PassRock`, use `run.ps1 pass -RefreshBank` to reuse the walk and tower. For changes limited to the new upper road meshes, run `village_meshes.py` in Blender and use `run.ps1 pass`. This also refreshes the three cameras, mist and surface materials. After exporting the village meshes, `run.ps1 outcrops` updates the exposed cliffs, snow and rocks without modifying the terrain or paving. Use `run.ps1 passlight` to change the cloud and stone materials alone. Run `run.ps1 check` to verify the saved level. The east bank test samples the ground at 130 positions between the first stair runs. The west ledge and mountain crossing tests trace both sides of the travel lane at 1.03 m from the centre. The CSV in `Saved/HighCitadel/Cathedral` measures the visible pixels that change in the upper part of the frame after excluding only the cathedral components.
 
 ## Chasm bridge and citadel gate
 
@@ -179,7 +222,7 @@ From the top of the alpine stairs the route runs west along the landing and nort
 
 `citadel_ground.py` shapes the terrain between about 109 and 290 m east and 534 and 766 m north. It covers the landing, the rock needle east of the bridgehead, the cut that opens the valley west of the cathedral plateau, the promontory under the gate and terraces, the ravine under and beside the bridge, and the grading under the route. `village_ground.town()` calls it and saves the heights it replaces as `Saved/HighCitadel/CitadelBase.npz`. `pass_meshes.py` lays out the older pass crags against those heights, so their random shapes stay the same, and drops the 79 pieces that would stand in the new terrain. `citadel_meshes.py` runs at the end of `pass_meshes.py`. It builds `SM_V_CitadelBridge`, `SM_V_CitadelGate` (gatehouse, porch, terraces, loggia and courtyard), `SM_V_CitadelRock` (crags and firs, no collision) and `SM_V_CathedralFront`, a Gothic front on the south face of the cathedral greybox that stays inside its silhouette. It also writes the lamp positions to `citadel_lights.json`. Each building is a separate function, so it can be replaced on its own. Material index 21 in `village.hlsl` is the rusted bridge iron.
 
-After the full bake, `run.ps1 citadel` applies the heights and path mask and reimports `SM_V_AscentWalk`, `SM_V_PassRock` and `SM_Basalt`. Set `HC_CITADEL_REIMPORT` to change that list. It rebuilds the Fell, Crags and greybox materials and the pass lighting, replaces the citadel actors, lights and cameras 16 to 18, gives the cathedral greybox the masonry finish and runs `check.py` after saving. The upper-walk lighting terms in `editor.py` now fade out between 840 and 880 m north, so they reach the citadel. `layout.py` builds the citadel through `citadel.py` in place of the old crown bridge, gate and gallery blocks. `run.ps1 check` traces both lane edges across the citadel at 1.03 m from the centre and measures every riser on the gate and porch stairs.
+After the full bake, `run.ps1 citadel` applies the heights and path mask and reimports `SM_V_AscentWalk`, `SM_V_PassRock` and `SM_Basalt` (hidden on the map since Step 4). Set `HC_CITADEL_REIMPORT` to change that list. It rebuilds the Fell, Crags and greybox materials and the pass lighting, replaces the citadel actors, lights and cameras 16 to 18, gives the cathedral greybox the masonry finish and runs `check.py` after saving. The upper-walk lighting terms in `editor.py` now fade out between 840 and 880 m north, so they reach the citadel. `layout.py` builds the citadel through `citadel.py` in place of the old crown bridge, gate and gallery blocks. `run.ps1 check` traces both lane edges across the citadel at 1.03 m from the centre and measures every riser on the gate and porch stairs.
 
 ## Upper terrace, cloister and throne hall
 
@@ -235,9 +278,9 @@ To rebuild after this pass, run `blender ... town_props.py`, then `blender ... t
 
 ## Local tools
 
-The level opens without the generator. The scripts depend on this workstation's Blender 5.2 and the existing HCCheckpoint editor plugin under `Saved/HighlandPhase3A/Plugins`. Generated inputs, logs and captures go under `Saved/HighCitadel`. Keep the map, its World Partition external actors and objects, both HLOD layer assets and the Walkthrough Content folder together.
+The level opens without the generator. The scripts depend on this workstation's Blender 5.2 and two editor plugins under `Saved/`, HCCheckpoint and HCPolish. Generated inputs, logs and captures go under `Saved/HighCitadel`. Keep the map, its World Partition external actors and objects, both HLOD layer assets and the Walkthrough Content folder together.
 
-**Helper plugin.** The C++ source is tracked in `SourceArt/WorldTools/HCCheckpoint`. After changing the copy in `Saved/`, copy the changed files back there, or Git won't have them. To restore it on another computer:
+**Helper plugins.** The C++ source of both is tracked in `SourceArt/WorldTools`. After changing the copy in `Saved/`, copy the changed files back there, or Git won't have them. To restore HCCheckpoint on another computer:
 
 1. Copy `SourceArt/WorldTools/HCCheckpoint` to `Saved/HighlandPhase3A/Plugins/HCCheckpoint`.
 2. Beside `Plugins`, add the small project it is built with. `HCStage.uproject`:
@@ -252,6 +295,7 @@ The level opens without the generator. The scripts depend on this workstation's 
    }
    ```
 3. Close Unreal (Live Coding blocks the build) and run `Build.bat HCStageEditor Win64 Development "-Project=<repository>/Saved/HighlandPhase3A/HCStage.uproject" -NoHotReload -NoUBA`. `Build.bat` is in the engine's `Engine/Build/BatchFiles`. `RunUAT BuildPlugin` doesn't work: it asks for a Category on every function.
+4. **HCPolish** the same way: copy it to `Saved/HighCitadel/PolishStage/Plugins/HCPolish`, name the project `HCPolishStage` (plugins HCPolish, PythonScriptPlugin and Niagara; target `HCPolishStageEditor`), and build that. `run.ps1` loads both.
 
 * Run `bake.py` with Blender in background mode to generate the elevation, path mask, meshes and plot positions. `lake_survey.py` uses NumPy to compare the terrain, route and plots with the original blockout. `survey.py` checks the broader climb.
 * With the editor closed, `run.ps1 terrain` followed by `run.ps1 layout` creates the map from the bake. Rebuilding replaces generated content. Preserve manual edits first.

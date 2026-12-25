@@ -1,0 +1,587 @@
+{
+"about": "Written by Architecture/citadel.py",
+"actors": {
+"Citadel_CitadelPath_00": {
+"mesh": "SM_HA_CitadelPath",
+"at": [
+170.0,
+584.0,
+337.0
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Citadel"
+},
+"Citadel_CitadelBridge_00": {
+"mesh": "SM_HA_CitadelBridge",
+"at": [
+173.24,
+597.41,
+336.0
+],
+"yaw": -36.6,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Citadel"
+},
+"CitadelGate": {
+"mesh": "SM_HA_CitadelGate",
+"at": [
+194.65,
+626.27,
+339.2
+],
+"yaw": -36.6,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Citadel"
+},
+"Citadel_CitadelPorch_00": {
+"mesh": "SM_HA_CitadelPorch",
+"at": [
+197.71,
+635.15,
+339.2
+],
+"yaw": -12.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Citadel"
+},
+"Citadel_CitadelLoggia_00": {
+"mesh": "SM_HA_CitadelLoggia",
+"at": [
+194.65,
+626.27,
+339.2
+],
+"yaw": -36.6,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Citadel"
+},
+"Citadel_CitadelTerrace_00": {
+"mesh": "SM_HA_CitadelTerrace",
+"at": [
+197.71,
+635.15,
+339.2
+],
+"yaw": -12.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Citadel"
+},
+"Citadel_CitadelCourt_00": {
+"mesh": "SM_HA_CitadelCourt",
+"at": [
+194.0,
+655.0,
+339.2
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Citadel"
+},
+"Citadel_GreatArches_00": {
+"mesh": "SM_HA_GreatArches",
+"at": [
+211.4,
+686.4,
+341.0
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Citadel"
+},
+"Citadel_StreetLamp_00": {
+"mesh": "SM_HA_StreetLamp",
+"at": [
+170.9,
+596.2,
+336.046
+],
+"yaw": 20.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Citadel",
+"lamp": "post"
+},
+"Citadel_StreetLamp_01": {
+"mesh": "SM_HA_StreetLamp",
+"at": [
+176.514,
+605.442,
+336.12
+],
+"yaw": -36.6,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Citadel",
+"lamp": "post"
+},
+"Citadel_StreetLamp_02": {
+"mesh": "SM_HA_StreetLamp",
+"at": [
+183.311,
+614.594,
+336.282
+],
+"yaw": -36.6,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Citadel",
+"lamp": "post"
+},
+"Citadel_StreetLamp_03": {
+"mesh": "SM_HA_StreetLamp",
+"at": [
+207.582,
+617.351,
+339.2
+],
+"yaw": -36.6,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Citadel",
+"lamp": "post"
+},
+"Citadel_StreetLamp_04": {
+"mesh": "SM_HA_StreetLamp",
+"at": [
+214.007,
+646.408,
+341.0
+],
+"yaw": -12.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Citadel",
+"lamp": "post"
+},
+"Citadel_SM_HC_Spruce_Full_00": {
+"mesh": "/Game/Environment/Shared/Fab/Trees/SM_HC_Spruce_Full",
+"at": [
+198.913,
+623.54,
+339.2
+],
+"yaw": 40.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Citadel",
+"tall": 3.4
+},
+"Citadel_SM_HC_Spruce_Full_01": {
+"mesh": "/Game/Environment/Shared/Fab/Trees/SM_HC_Spruce_Full",
+"at": [
+202.015,
+620.925,
+339.2
+],
+"yaw": 160.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Citadel",
+"tall": 2.6
+},
+"Citadel_SM_HC_Spruce_Full_02": {
+"mesh": "/Game/Environment/Shared/Fab/Trees/SM_HC_Spruce_Full",
+"at": [
+210.118,
+620.263,
+339.2
+],
+"yaw": 250.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Citadel",
+"tall": 5.6
+},
+"Citadel_SM_HC_Spruce_Full_03": {
+"mesh": "/Game/Environment/Shared/Fab/Trees/SM_HC_Spruce_Full",
+"at": [
+186.9,
+624.9,
+338.7
+],
+"yaw": 10.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Citadel",
+"tall": 4.2
+},
+"Citadel_SM_HC_Spruce_Full_04": {
+"mesh": "/Game/Environment/Shared/Fab/Trees/SM_HC_Spruce_Full",
+"at": [
+214.673,
+652.911,
+341.0
+],
+"yaw": 80.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Citadel",
+"tall": 4.8
+},
+"Citadel_SM_HC_Spruce_Full_05": {
+"mesh": "/Game/Environment/Shared/Fab/Trees/SM_HC_Spruce_Full",
+"at": [
+208.659,
+661.653,
+341.0
+],
+"yaw": 300.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Citadel",
+"tall": 6.2
+},
+"Citadel_SM_HC_Spruce_Full_06": {
+"mesh": "/Game/Environment/Shared/Fab/Trees/SM_HC_Spruce_Full",
+"at": [
+201.4,
+658.6,
+339.9
+],
+"yaw": 130.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Citadel",
+"tall": 5.4
+},
+"Citadel_Urn_00": {
+"mesh": "SM_HA_Urn",
+"at": [
+199.761,
+641.819,
+341.0
+],
+"yaw": 168.0,
+"scale": [
+0.62,
+0.62,
+0.62
+],
+"group": "Citadel"
+},
+"Citadel_Urn_01": {
+"mesh": "SM_HA_Urn",
+"at": [
+206.491,
+640.389,
+341.0
+],
+"yaw": 168.0,
+"scale": [
+0.62,
+0.62,
+0.62
+],
+"group": "Citadel"
+},
+"Citadel_Reliquary_00": {
+"mesh": "SM_HA_Reliquary",
+"at": [
+199.9,
+664.4,
+340.262
+],
+"yaw": -150.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Citadel"
+},
+"Citadel_Tomb_00": {
+"mesh": "SM_HA_Tomb",
+"at": [
+187.2,
+641.6,
+338.97
+],
+"yaw": 68.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Citadel"
+},
+"Citadel_CloisterBrazier_00": {
+"mesh": "SM_HA_CloisterBrazier",
+"at": [
+191.938,
+633.003,
+339.2
+],
+"yaw": 30.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "Citadel",
+"fire": "brazier"
+},
+"Citadel_AbbeyRelief_00": {
+"mesh": "SM_HA_AbbeyRelief",
+"at": [
+191.484,
+636.064,
+340.75
+],
+"yaw": 78.0,
+"scale": [
+0.9,
+0.9,
+0.9
+],
+"group": "Citadel"
+}
+},
+"owned": [
+"CitadelBridge",
+"CitadelGate",
+"CitadelLight_BridgeLamp_0",
+"CitadelLight_BridgeLamp_1",
+"CitadelLight_BridgeLamp_2",
+"CitadelLight_GateLantern_0",
+"CitadelLight_GateLantern_1",
+"CitadelLight_GatePassage",
+"CitadelLight_LoggiaLamp",
+"CitadelLight_PorchPier",
+"CitadelLight_PorchWest",
+"CitadelLight_StairLamp_0",
+"CitadelLight_StairLamp_1",
+"CitadelLight_TerraceLamp",
+"Citadel_AbbeyRelief_00",
+"Citadel_CitadelBridge_00",
+"Citadel_CitadelCourt_00",
+"Citadel_CitadelLoggia_00",
+"Citadel_CitadelPath_00",
+"Citadel_CitadelPorch_00",
+"Citadel_CitadelTerrace_00",
+"Citadel_CloisterBrazier_00",
+"Citadel_GreatArches_00",
+"Citadel_Reliquary_00",
+"Citadel_SM_HC_Spruce_Full_00",
+"Citadel_SM_HC_Spruce_Full_01",
+"Citadel_SM_HC_Spruce_Full_02",
+"Citadel_SM_HC_Spruce_Full_03",
+"Citadel_SM_HC_Spruce_Full_04",
+"Citadel_SM_HC_Spruce_Full_05",
+"Citadel_SM_HC_Spruce_Full_06",
+"Citadel_StreetLamp_00",
+"Citadel_StreetLamp_01",
+"Citadel_StreetLamp_02",
+"Citadel_StreetLamp_03",
+"Citadel_StreetLamp_04",
+"Citadel_Tomb_00",
+"Citadel_Urn_00",
+"Citadel_Urn_01"
+],
+"lights": {
+"SM_HA_CitadelGate": [
+{
+"kind": "portal",
+"at": [
+-4.28,
+-1.88,
+1.8326000000000002
+]
+},
+{
+"kind": "portal",
+"at": [
+4.28,
+-1.88,
+1.8326000000000002
+]
+},
+{
+"kind": "gate",
+"at": [
+-0.7400000000000001,
+3.0,
+1.7320000000000002
+]
+}
+],
+"SM_HA_CitadelPorch": [
+{
+"kind": "arcade",
+"at": [
+-5.017746032555838,
+3.3677460325558384,
+1.8164999999999998
+]
+},
+{
+"kind": "arcade",
+"at": [
+0.95,
+2.7,
+1.7550000000000001
+]
+}
+]
+},
+"portals": {
+"PorchCourt": {
+"at": [
+196.242,
+640.267,
+342.4
+],
+"az": 192.0,
+"pitch": 0.0,
+"size": [
+5.0,
+5.0
+],
+"cd": 80.0,
+"reach": 14.0
+},
+"PorchSteps": {
+"at": [
+202.635,
+638.601,
+344.0
+],
+"az": 192.0,
+"pitch": 0.0,
+"size": [
+4.6,
+4.2
+],
+"cd": 60.0,
+"reach": 13.0
+},
+"StepsFront": {
+"at": [
+201.783,
+634.591,
+343.7
+],
+"az": 348.0,
+"pitch": -14.0,
+"size": [
+3.6,
+3.0
+],
+"cd": 27.0,
+"reach": 9.0
+},
+"GateMouth": {
+"at": [
+196.677,
+629.0,
+342.2
+],
+"az": 36.6,
+"pitch": 0.0,
+"size": [
+3.0,
+4.4
+],
+"cd": 20.0,
+"reach": 14.0
+},
+"PavilionEast": {
+"at": [
+214.031,
+640.269,
+344.2
+],
+"az": 282.0,
+"pitch": 0.0,
+"size": [
+4.4,
+5.0
+],
+"cd": 63.0,
+"reach": 15.0
+},
+"PavilionNorth": {
+"at": [
+205.124,
+645.74,
+344.2
+],
+"az": 192.0,
+"pitch": 0.0,
+"size": [
+8.0,
+5.0
+],
+"cd": 60.0,
+"reach": 11.0
+}
+}
+}

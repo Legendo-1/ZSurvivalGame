@@ -1,0 +1,10 @@
+{
+ "about": "Local fog volumes of the biome, set by fog_volumes.py. pos and radius_m: the sphere, in walkthrough metres. radial and height: extinction per metre at its middle. thins_m: the height over which the mist thins out by a factor of 2.7. Unreal multiplies the two parts, so with either of them at 0 nothing is drawn.",
+ "HC_Fog_EastValley": {"pos": [1050, 800, 120], "radius_m": 300, "radial": 0.0009, "height": 0.0001, "thins_m": 60, "albedo": [0.72, 0.8, 0.92]},
+ "HC_Fog_Chasm": {"pos": [95, 420, 165], "radius_m": 140, "radial": 0.0034, "height": 0.0057, "thins_m": 30, "albedo": [0.72, 0.8, 0.92]},
+ "HC_Fog_Bridge": {"pos": [128, 505, 228], "radius_m": 50, "radial": 0.016, "height": 0.008, "thins_m": 50, "albedo": [0.72, 0.8, 0.92]},
+ "HC_Fog_EastLake": {"pos": [1750, 690, 110], "radius_m": 420, "radial": 0.0005, "height": 0.0001, "thins_m": 80, "albedo": [0.72, 0.8, 0.92]},
+ "HC_Fog_Citadel": {"pos": [186, 752, 372], "radius_m": 66, "radial": 0.0075, "height": 0.0004, "thins_m": 60, "albedo": [0.72, 0.8, 0.92]},
+ "HC_Fog_Massif": {"pos": [120, 800, 300], "radius_m": 150, "radial": 0.0024, "height": 0.0018, "thins_m": 60, "albedo": [0.72, 0.8, 0.92]},
+ "HC_Fog_Village": {"pos": [30, 300, 215], "radius_m": 80, "radial": 0.001, "height": 0.0003, "thins_m": 60, "albedo": [0.72, 0.8, 0.92]}
+}

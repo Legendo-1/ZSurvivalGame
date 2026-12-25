@@ -10,6 +10,6 @@ Scripts and source files behind the assets in `Content/`. Most meshes are built 
 |`Environment/`|The library every biome shares: Poly Haven scans, game meshes, shaders and preparation scripts. Sources and licences are in [SOURCES.md](Environment/Shared/SOURCES.md)|
 |`Houses/`|The city district's houses, built from `house_kit.py` and one spec per house. Plan, rules and progress are in the [ledger](Houses/HOUSE_LEDGER.md); `References/` holds the concept sheets|
 |`Mixamo/`|Source animations for the pistol and rifle, retargeted to the UE5 mannequin|
-|`WorldTools/`|`HCCheckpoint`, a C++ editor plugin the environment scripts use for landscape weightmaps, physical materials and PCG setup|
+|`WorldTools/`|Two C++ editor plugins the environment scripts use: `HCCheckpoint` for landscape weightmaps, physical materials and PCG setup, `HCPolish` for small changes to a finished landscape and for building Niagara effects by script|
 
 The Fab packs used in Biome 1, and the files made from them, are not in the repository, because their licence doesn't allow sharing them.

@@ -34,6 +34,44 @@ Licence: **CC0**. 2K, in `Biome1_HighlandCitadel/Textures/PolyHavenGround/`.
 | Shingle | [river_small_rocks](https://polyhaven.com/a/river_small_rocks) | CC0 |
 | Cobble | [cobblestone_floor_001](https://polyhaven.com/a/cobblestone_floor_001) | CC0 |
 
+## Building textures and trim sheets (Step 4)
+
+Licence: **CC0**. 2K. The first six are in `Shared/Architecture/PolyHaven/`, the others in `Biome1_HighlandCitadel/Textures/`.
+
+| Used for | Asset | Authors |
+|---|---|---|
+| Dark rubble walls, retaining walls | [rustic_stone_wall](https://polyhaven.com/a/rustic_stone_wall) | Dimitrios Savva |
+| Vault and undercroft masonry | [medieval_blocks_03](https://polyhaven.com/a/medieval_blocks_03) | Rob Tuytel |
+| Adzed oak (trim sheet source) | [rough_wood](https://polyhaven.com/a/rough_wood) | Rob Tuytel |
+| Plank infill, floors | [weathered_planks](https://polyhaven.com/a/weathered_planks) | Dario Barresi, Dimitrios Savva |
+| Chimneys | [medieval_red_brick](https://polyhaven.com/a/medieval_red_brick) | Rob Tuytel |
+| Fetched, not used | [plastered_stone_wall](https://polyhaven.com/a/plastered_stone_wall) | Rob Tuytel |
+| Roofs | [roof_slates_03](https://polyhaven.com/a/roof_slates_03) | Poly Haven |
+| Plaster | [white_rough_plaster](https://polyhaven.com/a/white_rough_plaster) | Poly Haven |
+| Steps and floors | [cobblestone_floor_001](https://polyhaven.com/a/cobblestone_floor_001) | Poly Haven |
+| Worn paving of the citadel, the cloister and the throne hall | [rock_tile_floor](https://polyhaven.com/a/rock_tile_floor) | Charlotte Baglioni |
+| Material made, on no mesh yet | [quatrefoil_jacquard_fabric](https://polyhaven.com/a/quatrefoil_jacquard_fabric) | colormass, Rico Cilliers |
+| Material made, on no mesh yet | [brown_leather](https://polyhaven.com/a/brown_leather) | Rob Tuytel |
+
+`T_HC_Trim_Stone` and `T_HC_Trim_TimberIron` are **our own**, written by `Shared/Architecture/trims.py` from the CC0 textures above and from other Poly Haven sets already in `Textures/PolyHaven/`. `T_HC_Hall_Cloth` (rugs, banners, the map on the war table) is our own as well, drawn by `Shared/Architecture/hall_cloth.py`; the crest on the banners is a rendering of our Tripo crest.
+
+## Tripo
+
+AI-made meshes, for props, statues and carved ornaments only (realism rule 14). **62 props, made on 24 and 25 December 2026 in Tripo Studio with model `v3.5-20261108`.**
+
+- **Licence:** paid plan with a full commercial licence (Kevin, 24 December 2026). [Terms](https://www.tripo3d.ai/terms).
+- **Made from our own text prompts.** One test used a crop of our painting 10 and was dropped. No pictures or models of other people went in.
+- **Proof of origin:** task id, model id, prompt and settings of all 74 generations are in `Biome1_HighlandCitadel/Architecture/Tripo/README.md` and `models.json` beside it.
+- **In Git:** the imported assets in `Content/Environment/Shared/Architecture`. On disk only: the raw `.glb` files (`Tripo/Raw`, 208 MB) and the cleaned meshes and textures that `prep_tripo_props.py` makes from them (`Tripo/Processed`, 650 MB). **Keep a backup of `Raw`: nothing in Git can bring it back.**
+
+| Group | Props |
+|---|---|
+| Statues, gargoyles, reliefs, tombs | StatueSaint, StatueKnight, StatueWarden, StatueQueen, Guardian, GargoyleA, GargoyleB, Tympanum, GateRelief, AbbeyRelief, Crest, CitadelCrest, Capital, Finial, Tomb, Reliquary, Urn, Shrine, Fountain, CelticCross, BrokenCross, GravestoneA, GravestoneB, GravestoneC |
+| Furniture and workplaces | Throne, WarTable, MasterForge, Alchemy, GunBench, Anvil, Grindstone, Bookshelf, AltarTable, MapCabinet, Lectern, Armchair, WarChest |
+| Weapons and armour | WeaponRack, SpearRack, MusketStand, ArmourStand, Ballista |
+| Iron, light and fire | StreetLamp, Cresset, CloisterBrazier, Candelabra, Cauldron, FirePit, DoorKnocker, WatchBell |
+| Street and small things | Cart, Wagon, MarketGoods, TavernSign, SmithySign, ApothecarySign, ScrollBarrel, Books, HerbCrate, Backpack, PeltBear, DeerHide |
+
 ## Fab
 
 Licence: **Fab Standard License, Personal tier**; the Quixel Megascans were claimed free (as Kevin stated on 23 December 2026). The licence covers use in the game, not passing the files on as assets, and this repository is public, so **the raw packs, the exported files and everything made from them stay out of Git** (`.gitignore`). Our own copies are all in `Content/Environment/Shared/Fab`; the CC0 meshes, the master materials and the graphs beside that folder are in Git. What the game uses is made from them by `Walkthrough/step3b_export.py`, `Scripts/prepare_fab.py`, `Scripts/prepare_trees.py` and `Walkthrough/step3b_kit.py`. The packs are in `Content/Fab`, `Content/PN_interactiveSpruceForest`, `Content/Frostscape`, `Content/BlackAlder` and `Content/Megaplant_Library`.

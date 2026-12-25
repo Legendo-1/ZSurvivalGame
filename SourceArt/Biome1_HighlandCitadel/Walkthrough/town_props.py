@@ -3,8 +3,9 @@ Blender, after bake.py and village_meshes.py:  blender -b --factory-startup --py
 Writes to Saved/HighCitadel:
   SM_TP_Rock_<region>  rock skins over the steep Landscape walls the cameras see from 12 to 17:
                        the heightfield block is voxel remeshed (even faces on vertical walls),
-                       its steep faces kept and pushed out into faceted, layered crags, held
-                       back next to the route (no collision; slot Cliff)
+                       its steep faces and the small ledges between them kept and pushed out
+                       into faceted, layered crags, held back next to the route, with the
+                       edges tucked into the ground (no collision; slot Cliff)
   SM_TP_Props          a cart, sacks, log piles, crates and barrels for the lower village (collision)
   SM_TP_Drifts         snow banked against the walls and kerbs of the lower village (no collision)
 Slots use the names of town_meshes.py, so town.py gives them the MI_VX_* instances.
@@ -91,6 +92,24 @@ def export(name,V,F,slots,col,smooth=0.,uv=None):
         use_tspace=False,apply_scale_options='FBX_SCALE_UNITS',colors_type='LINEAR')=={'FINISHED'}
     print(name,len(me.polygons),'faces',names,flush=True)
 # ---------------------------------------------------------------- rock skins
+LEDGE=60.    # openings up to this size (square metres) are closed: a hole in the skin looks into the dark gap behind it
+def edges_of(F):
+    """The edges of all faces, and which of them belong to a single face."""
+    n=F.shape[1];E=np.sort(np.stack([F,np.roll(F,-1,1)],2).reshape(-1,2),1)
+    e,inv,cnt=np.unique(E,axis=0,return_inverse=True,return_counts=True);return e,inv.reshape(len(F),n),cnt
+def small_ledges(F,left,allowed,vox):
+    """Those of the faces left out that form a patch of at most LEDGE, all of it allowed."""
+    ids=np.flatnonzero(left)
+    if not len(ids):return left
+    _,E,_=edges_of(F[ids]);lab=np.arange(len(ids))
+    while True:                                          # the patches grow together over shared edges
+        low=np.full(E.max()+1,len(ids));np.minimum.at(low,E.ravel(),np.repeat(lab,E.shape[1]))
+        new=np.minimum(lab,low[E].min(1))
+        if (new==lab).all():break
+        lab=new
+    size=np.bincount(lab,minlength=len(ids))*vox*vox*(1 if F.shape[1]==4 else .5)
+    shut=np.bincount(lab,~allowed[ids],minlength=len(ids))>0
+    add=np.zeros(len(F),bool);add[ids]=(size<=LEDGE)[lab]&~shut[lab];return add
 REGIONS={
  # name: x0,x1,y0,y1, voxel, snow, wet, seed
  'GorgeW':(-32,24,284,446,.7,.2,.3,1),
@@ -134,7 +153,10 @@ def rock(name,x0,x1,y0,y1,vox,snowy,wetness,seed):
     pc=V[F].mean(1)
     # Keep the steep faces of the top surface, a metre inside the block's edges.
     hs=heights(pc[:,0],pc[:,1])
-    keep=(pn[:,2]<.62)&(np.abs(pc[:,2]-hs)<vox*2.5+.5)&(pc[:,0]>x0+1.5)&(pc[:,0]<x1-1.5)&(pc[:,1]>y0+1.5)&(pc[:,1]<y1-1.5)&(pc[:,2]>zb+2.)
+    inside=(pc[:,0]>x0+1.5)&(pc[:,0]<x1-1.5)&(pc[:,1]>y0+1.5)&(pc[:,1]<y1-1.5)&(pc[:,2]>zb+2.)
+    keep=(pn[:,2]<.62)&(np.abs(pc[:,2]-hs)<vox*2.5+.5)&inside
+    # The small ledges between them stay as well, except where somebody walks.
+    keep|=small_ledges(F,inside&~keep,(route_dist(pc)>3.5)|(pn[:,2]<.62),vox)
     F=F[keep];pn=pn[keep]
     used=np.unique(F);remap=np.full(len(V),-1);remap[used]=np.arange(len(used));V=V[used];F=remap[F]
     # Vertex normals (area weighted) and steepness.
@@ -162,7 +184,15 @@ def rock(name,x0,x1,y0,y1,vox,snowy,wetness,seed):
         d=d+1.3*(1-np.abs(w_))**1.5*steep-.9*gully*steep+2.2*band*steep
     near=clip((route_dist(V)-1.7)/2.2)
     d=d*near+.06*(1-near)
-    V=V+vn*d[:,None]
+    # The skin ends in the ground: its last two rings of points run back to it, the edge itself goes under.
+    e,_,cnt=edges_of(F);ring=np.full(len(V),3);ring[e[cnt==1].ravel()]=0
+    for k in (1,2):
+        r=ring.copy();np.minimum.at(r,e[:,0],ring[e[:,1]]+1);np.minimum.at(r,e[:,1],ring[e[:,0]]+1);ring=r
+    d=d*np.array([0.,.4,.75,1.])[ring]
+    V=V+vn*d[:,None];rim=np.flatnonzero(ring==0)
+    for k in range(20):
+        out_=rim[V[rim,2]>heights(V[rim,0],V[rim,1])-.12]
+        V[out_]-=vn[out_]*.12+np.array([0.,0.,.05])
     # Face normals after displacement for snow on the ledges.
     a=V[F[:,1]]-V[F[:,0]];b=V[F[:,2]]-V[F[:,0]];fn=np.cross(a,b);fn/=np.linalg.norm(fn,axis=1,keepdims=True)+1e-9
     ledge=np.zeros(len(V))

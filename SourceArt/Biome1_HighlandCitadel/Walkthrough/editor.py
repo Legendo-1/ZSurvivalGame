@@ -6,7 +6,8 @@ out=here.parents[2]/'Saved/HighCitadel'
 mode=os.environ['HC_WALKTHROUGH']
 site=json.loads((out/'site.json').read_text())
 folder='/Game/Maps/Biome1_HighlandCitadel'
-level=folder+'/'+(os.environ.get('HC_LEVEL') or 'HighCitadel_Biome1')   # HC_LEVEL: the name of another map in this folder (L_HC_AssetTest)
+level_of_biome,hub_map=folder+'/HighCitadel_Biome1','/Game/Maps/Hub_ThroneHall'
+level={'Hub_ThroneHall':hub_map}.get(os.environ.get('HC_LEVEL'),folder+'/'+os.environ['HC_LEVEL']) if os.environ.get('HC_LEVEL') else hub_map if mode=='hub' else level_of_biome   # HC_LEVEL: the name of another map (Hub_ThroneHall, or L_HC_AssetTest in this folder)
 assets=folder+'/Walkthrough'
 # Script meshes that PCG replaced (realism Step 3, step3_pcg.py): the area modes no longer place them.
 REPLACED=('SM_MR_Wood','SM_MR_Slabs','SM_LochStrata',                                                        # replaced and deleted in Step 3
@@ -26,12 +27,31 @@ def spawn(cls,name,pos,rot=None,group='Landscape'):
     if isinstance(a,(u.StaticMeshActor,u.CameraActor)):a.set_editor_property('is_spatially_loaded',False)
     return a
 def prop(a,k,v):a.set_editor_property(k,v)
+# Rebuild guard (realism Step 4): the actors that arch.py owns, zone by zone. The area modes neither place nor replace them, and
+# arch.py puts them back after every mode that rebuilds one of those areas.
+STEP4_PLANS={f.stem[6:]:json.loads(f.read_text()) for f in sorted((here.parent/'Architecture').glob('step4_*.json'))}
+STEP4={s for p in STEP4_PLANS.values() for s in p['owned']}
+STEP4_ACTORS={k:q for p in STEP4_PLANS.values() for k,q in p['actors'].items()}
+def placed(label):
+    """The actor with this label, or None where a later step took it out or hid it (folder Replaced)."""
+    return next((a for a in actors.get_all_level_actors() if a.get_actor_label()==label and str(a.get_folder_path())!='HighCitadel/Replaced'),None)
+def step4_owns(label):return (label[4:] if label.startswith('HCW_') else label) in STEP4
+def run_particles():
+    """This editor activates Niagara systems but never ticks them, so every frame moves them on by hand (the game needs no such help)."""
+    if 'particle_tick' in globals():return
+    fx=[a.get_component_by_class(u.NiagaraComponent) for a in actors.get_all_level_actors() if isinstance(a,u.NiagaraActor) and not a.is_hidden_ed()]
+    def tick(dt):
+        for c in fx:
+            if not c.is_active():c.activate(True)
+            c.advance_simulation(1,min(dt,.05))
+    for c in fx:c.activate(True);c.advance_simulation(240,.05)
+    globals()['particle_tick']=u.register_slate_post_tick_callback(tick) if fx else None;log(('Particles',len(fx)))
 def viewport_shot(name,x,y,z,az,pitch,fov,dest,frames,commands=()):
     """Generator: one screenshot through the editor's level viewport, the game renderer with Lumen
     GI and reflections, the map's post-process and eye adaptation (realism rule 5). Scene captures
     run without Lumen here: Lumen GI and reflections on or off gave identical captures, and a
     perfect mirror on the loch showed only the sky light (21 Dec 2026)."""
-    les=u.get_editor_subsystem(u.LevelEditorSubsystem)
+    les=u.get_editor_subsystem(u.LevelEditorSubsystem);run_particles()
     cam=globals().get('_viewport_cam')
     if cam is None:
         cam=actors.spawn_actor_from_class(u.CameraActor,u.Vector(0,0,150000),u.Rotator(),transient=True)
@@ -53,10 +73,34 @@ def viewport_shot(name,x,y,z,az,pitch,fov,dest,frames,commands=()):
         if os.path.exists(path):break
     assert os.path.exists(path),'viewport screenshot missing: '+path
 def viewport_done():
+    tick=globals().pop('particle_tick',None)
+    if tick:u.unregister_slate_post_tick_callback(tick)
     cam=globals().pop('_viewport_cam',None)
     if cam:
         u.get_editor_subsystem(u.LevelEditorSubsystem).eject_pilot_level_actor()
         actors.destroy_actor(cam)
+def run_capture(sequence):
+    """Runs a generator of captures frame by frame after this script; the mode counts as done when it has ended."""
+    global capture_sequence,capture_handle
+    def tick(dt):
+        if capture_sequence.gi_running:return
+        try:
+            next(capture_sequence)
+            return
+        except StopIteration:
+            (out/(mode+'.ok')).write_text(os.environ['HC_RUN_ID'])
+            log('Done '+mode)
+        except Exception:
+            log(traceback.format_exc())
+        u.unregister_slate_post_tick_callback(capture_handle)
+        u.EditorPythonScripting.set_keep_python_script_alive(False)
+    capture_sequence=sequence
+    capture_handle=u.register_slate_post_tick_callback(tick)
+    u.EditorPythonScripting.set_keep_python_script_alive(True)
+def hub_script():
+    """The functions of hub.py, and of arch.py that it builds with; neither does anything by itself."""
+    os.environ['HC_ARCH']=''
+    for f in ('arch.py','hub.py'):exec(compile((here/f).read_text(encoding='utf-8'),f,'exec'),globals())
 def scenery(name,mat):
     mesh=u.load_asset(assets+'/'+name)
     assert mesh,name
@@ -213,11 +257,12 @@ def terrain():
     # The moor and valley sky cards (CloudCanopy, ValleyCanopy) are retired: the Step 1 sky
     # dome (rig.py) is the one sky.
     for name,mat in zip(site['meshes'],mats):
-        if name in REPLACED:continue
+        if name in REPLACED or step4_owns(name):continue
         if mode=='valley' and name in site['meshes'][:12] and name not in ('SM_LochAndRiver','SM_Basalt','SM_PineBelts'):continue
         if mode in ('lake','detail') and name in site['meshes'][12:]:continue
         if mode=='detail' and name in site['meshes'][:5]:continue
         old=[a for a in actors.get_all_level_actors() if a.get_actor_label()=='HCW_'+name]
+        if old and not placed('HCW_'+name):continue   # hidden by a later step
         if old:actors.destroy_actors(old)
         reuse=mode=='lake' and name in ('SM_NorthernRanges','SM_LochAndRiver','SM_WeepingFalls','SM_Basalt','SM_PineBelts','SM_WestHorns')
         if not reuse or not lib.does_asset_exist(assets+'/'+name):import_asset(name)
@@ -328,13 +373,6 @@ return lerp(float3(.032,.053,.044)*(.31+f+.33*abs(N.x)),float3(.42,.49,.54)*(.51
     mats.extend([river,rock,stones,fir,sedge,timber])
     assert len(mats)==len(site['meshes'])
     return mats
-def valley_sky_material():
-    # Paintings 04 to 06: a heavy overcast (village.py still builds VillageSky from valley_sky.hlsl).
-    return material('ValleySky',(here/'gorge_sky.hlsl').read_text(encoding='utf-8-sig'))
-def fit_valley_sky(canopy):
-    # Leave the first 29 m of the village visible above the approach.
-    canopy.set_actor_location(vec(0,-255,130),False,True)
-    canopy.set_actor_scale3d(u.Vector(308,568,750))
 def rebuild_gate():
     for name,v in [('Block',.27),('Roof',.112),('Edge',.19)]:
         material(name,'return float3(%f,%f,%f);'%(v*.94,v*.98,v))
@@ -345,10 +383,6 @@ def rebuild_gate():
             cliffs,=[a for a in actors.get_all_level_actors() if a.get_actor_label()=='HCW_SM_RiverCliffs']
             cliffs.static_mesh_component.set_static_mesh(mesh)
             cliffs.static_mesh_component.set_material(0,u.load_asset(assets+'/M_Crags'))
-        canopy,=[a for a in actors.get_all_level_actors() if a.get_actor_label()=='HCW_ValleyCanopy']
-        canopy.modify()
-        fit_valley_sky(canopy)
-        canopy.static_mesh_component.set_material(0,valley_sky_material())
     old=[a for a in actors.get_all_level_actors() if a.get_actor_label() in ('HCW_View_04','HCW_View_05','HCW_View_06','HCW_View_07')
         or (a.get_actor_label().startswith('HCW_') and str(a.get_folder_path())=='HighCitadel/River Gate')]
     if old:actors.destroy_actors(old)
@@ -359,16 +393,18 @@ def rebuild_gate():
     exec(compile(src[:src.index('spawn(u.PlayerStart')],'views.py','exec'),globals())
 try:
     if not lib.does_asset_exist(level):
-        assert mode=='terrain'
-        assert levels.new_level(level,True)
+        assert mode in ('terrain','hub')
+        assert levels.new_level(level,mode=='terrain')      # the hub is small: no World Partition
     else:
         assert levels.load_level(level)
         wp=u.WorldPartitionBlueprintLibrary
-        wp.load_actors([d.guid for d in wp.get_actor_descs()])
+        if level!=hub_map:wp.load_actors([d.guid for d in wp.get_actor_descs()])
     world=u.get_editor_subsystem(u.UnrealEditorSubsystem).get_editor_world()
     assert world.get_path_name().startswith(level+'.')
     if mode in ('terrain','refresh','lake','detail','valley'):terrain()
     elif mode=='gate':pass
+    elif mode=='hub':
+        hub_script();hub_build()
     else:
         f=here/(mode+'.py')
         exec(compile(f.read_text(encoding='utf-8-sig'),str(f),'exec'),globals())
@@ -376,12 +412,24 @@ try:
         # textured meshes, the dressing and the overcast back.
         if mode in ('layout','village','pass','passlight','outcrops','citadel','throne'):
             exec(compile((here/'town.py').read_text(encoding='utf-8-sig'),'town.py','exec'),globals())
+        if STEP4 and mode in ('layout','village','pass','passlight','outcrops','citadel','throne','town'):
+            os.environ['HC_ARCH']='place'
+            exec(compile((here/'arch.py').read_text(encoding='utf-8'),'arch.py','exec'),globals())
     if mode in ('gate','valley'):rebuild_gate()
+    if STEP4 and mode in ('gate','valley','moor','rivergate'):      # the same guard for the river gate and the moor
+        os.environ['HC_ARCH']='place'
+        exec(compile((here/'arch.py').read_text(encoding='utf-8'),'arch.py','exec'),globals())
     if mode not in ('check','shadows','probe'):
-        if mode!='renderflags':exec(compile((here/'renderflags.py').read_text(encoding='utf-8'),'renderflags.py','exec'),globals())
-        assert u.EditorLoadingAndSavingUtils.save_dirty_packages(True,True)
-    if mode in ('refresh','lake','detail','valley','gate','village','pass','passlight','outcrops','chasmfog','citadel','throne','moor','rivergate','town','rig','strip','landscape','renderflags') and not os.environ.get('HC_SKIP_CHECK'):
+        if mode not in ('renderflags','hub'):exec(compile((here/'renderflags.py').read_text(encoding='utf-8'),'renderflags.py','exec'),globals())
+        files,only=u.EditorLoadingAndSavingUtils,globals().get('SAVE_ONLY')
+        if only is None:assert files.save_dirty_packages(True,True)
+        else:      # a mode that changes a few actors names their packages: Unreal marks all 256 landscape tiles as changed at the smallest edit
+            dirty=list(files.get_dirty_map_packages())+list(files.get_dirty_content_packages());keep=[p for p in dirty if p.get_name() in only]
+            log(('Saving',len(keep),'of',len(dirty),'packages marked as changed',sorted(p.get_name()[-26:] for p in keep)))
+            assert len(keep)==len(only) and files.save_packages(keep,True),'not all of the changed packages could be saved'
+    if mode in ('refresh','lake','detail','valley','gate','village','pass','passlight','outcrops','chasmfog','citadel','throne','moor','rivergate','town','rig','strip','landscape','renderflags','arch') and not os.environ.get('HC_SKIP_CHECK'):
         exec(compile((here/'check.py').read_text(encoding='utf-8-sig'),'check.py','exec'),globals())
+    if mode=='hub' and not os.environ.get('HC_SKIP_CHECK'):hub_check();run_capture(hub_capture())
     if 'capture_sequence' not in globals():
         (out/(mode+'.ok')).write_text(os.environ['HC_RUN_ID'])
         log('Done '+mode)

@@ -191,7 +191,7 @@ return lerp(c,float3(.3,.33,.36),VC.r*saturate(N.z*1.6-.4)*.55);'''),
         assert mesh,name
         return mesh
     for name in MOOR_MESHES:
-        if name in REPLACED:continue
+        if name in REPLACED or step4_owns(name[3:]):continue   # arch.py places the Step 4 ruins
         mesh=import_mesh(name)
         bs=sme.get_lod_build_settings(mesh,0)
         for k,v in (('use_full_precision_u_vs',True),('recompute_normals',False),('compute_weighted_normals',False),

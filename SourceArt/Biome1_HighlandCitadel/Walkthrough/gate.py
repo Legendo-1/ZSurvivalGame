@@ -91,6 +91,7 @@ box('PassageVault',0,-39.4,154.32,9.52,5.5,2.57,stone)
 if 'village' not in site:vault('InnerArch',-3.62,3.62,-37.2,150.59,2.08,154.62,1.14)
 gate_frame=None
 for side in [-1,1]:
+    if step4_owns('PassageLight'+str(side)):continue                 # Step 4 hangs lanterns there (arch.py)
     x=side*3.48
     light=spawn(u.PointLight,'PassageLight'+str(side),(1.55+x,-38.31-.19*x,149.13),group=group)
     lc=light.get_component_by_class(u.PointLightComponent)

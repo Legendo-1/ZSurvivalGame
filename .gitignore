@@ -39,3 +39,8 @@ Content/BlackAlder/
 Content/Megaplant_Library/
 Content/MSPresets/
 Content/Environment/Shared/Fab/
+
+# Tripo props, on disk only: the downloads (Raw) and what prep_tripo_props.py makes from them (Processed, 650 MB).
+# The game uses the imported assets in Content/Environment/Shared/Architecture, and those are in Git
+SourceArt/Biome1_HighlandCitadel/Architecture/Tripo/Raw/
+SourceArt/Biome1_HighlandCitadel/Architecture/Tripo/Processed/

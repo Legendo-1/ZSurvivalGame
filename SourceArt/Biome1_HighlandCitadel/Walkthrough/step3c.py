@@ -89,6 +89,7 @@ if 'chasmfirs' in S3:
     for name, faces in expect.items():
         # In place, so the actors keep their mesh. The Oak and Pine slots are gone afterwards, so materials go back by slot name.
         path = assets + '/Town/' + name; mesh = u.load_asset(path); users = [a.static_mesh_component for a in every if isinstance(a, u.StaticMeshActor) and a.static_mesh_component.static_mesh == mesh]; assert users, name
+        if lib.get_metadata_tag(mesh, 'HC_Source'): log(('Rock of Step 4b (arch_rock.py), left alone', name)); continue
         if (mesh.get_num_nanite_triangles() or mesh.get_num_triangles(0)) != faces or os.environ.get('HC_FORCE'):
             own = {slot_of(mesh, i): mesh.get_material(i) for i in range(len(mesh.get_editor_property('static_materials')))}; worn = [{slot_of(mesh, i): c.get_material(i) for i in range(c.get_num_materials())} for c in users]
             ns = mesh.get_editor_property('nanite_settings').copy(); flag = mesh.get_editor_property('body_setup').get_editor_property('collision_trace_flag'); rt = mesh.get_editor_property('support_ray_tracing'); bs = sme.get_lod_build_settings(mesh, 0).copy(); before = (ns.enabled, mesh.get_num_triangles(0), str(flag))

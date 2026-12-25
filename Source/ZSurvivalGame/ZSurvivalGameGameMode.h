@@ -36,7 +36,7 @@ public:
 	/** Server: respawns the player at a Player Start after RespawnDelay seconds */
 	void RequestRespawn(AController* Controller);
 
-	/** A free Player Start, or else any Player Start even if it's crowded (the default would fall back to the world origin) */
+	/** A free Player Start, or else any Player Start even if it's crowded (the default would fall back to the world origin). Those with a tag are where travel doors lead: only used if there are no others */
 	virtual AActor* ChoosePlayerStart_Implementation(AController* Player) override;
 
 	/** Spawns the player's character, moved to a free spot nearby if the start is crowded (the default gives up) */

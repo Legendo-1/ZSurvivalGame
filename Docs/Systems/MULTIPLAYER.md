@@ -161,6 +161,22 @@ Remnant style: each player's character is saved on their own PC, and the world o
 
 The host checks every character when it joins, so a save can't bring anything past the game's rules into a game. Each saved character has an ID, and a save only goes into the slot it came from.
 
+## Doors to other levels
+
+A **travel door** (`AZTravelDoor`) opens another level when it's used with the interact key, e.g. the great door between the cloister of the Highland Citadel and the throne hall (`Hub_ThroneHall`).
+
+- **Only the host can use it,** because the whole party travels. Everyone else sees "Only the host can open this door".
+- **What happens:** the screen fades to black, every character is saved, and the server opens the other level. Joined players are taken along. Only one level is in memory at a time.
+- **Where you arrive:** at the **Player Start** whose **Player Start Tag** is the door's **Arrival Tag**. If something stands there, you are moved to a free spot next to it. Your character comes from your save, as when joining.
+- **Starting a game** in a level uses the Player Starts without a tag. Only a level that has no others (e.g. the throne hall) also begins at one with a tag.
+
+**A new door:**
+1. Put an `AZTravelDoor` right in front of the door's mesh, on the players' side, about 1 m above the floor. Its blue arrow points at the players.
+2. Set **Destination Level**, **Arrival Tag** and **Travel Text** (e.g. "Enter the Throne Hall").
+3. In the other level, put a Player Start with that tag inside the door, with a travel door that leads back.
+
+**Automated test:** `run.ps1 gametest` in `SourceArt/Biome1_HighlandCitadel/Walkthrough` starts the real game (no editor may be open), goes through the great door and back, and checks where the player arrives and what they carry. It uses save files of its own.
+
 ## HUD and inventory screen
 
 The HUD (`WBP_HUD`, the widget names it needs) and the inventory screen are explained in UI.md.

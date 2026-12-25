@@ -1,0 +1,3050 @@
+{
+ "about": "Written by lower_village.py. actors: what arch.py places; owned: labels village.py and town.py must leave alone; lights: places of the lanterns and forge fires inside a mesh, metres.",
+ "actors": {
+  "House_01_Shell": {
+   "mesh": "SM_HA_House_01",
+   "at": [
+    -6.25,
+    -18.8,
+    145.36
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    8.5,
+    9.4
+   ]
+  },
+  "House_02_Shell": {
+   "mesh": "SM_HA_House_02",
+   "at": [
+    -6.85,
+    -5.2,
+    148.45
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    9.3,
+    11.1
+   ]
+  },
+  "House_03_Shell": {
+   "mesh": "SM_HA_House_03",
+   "at": [
+    -9.38,
+    8.7,
+    151.35
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    9.0,
+    12.2
+   ]
+  },
+  "House_04_Shell": {
+   "mesh": "SM_HA_House_04",
+   "at": [
+    -9.43,
+    22.3,
+    154.82
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    8.95,
+    11.43
+   ]
+  },
+  "House_05_Shell": {
+   "mesh": "SM_HA_House_05",
+   "at": [
+    -10.55,
+    35.72,
+    157.68
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    9.24,
+    12.23
+   ]
+  },
+  "House_06_Shell": {
+   "mesh": "SM_HA_House_06",
+   "at": [
+    -10.46,
+    75.29,
+    163.42
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    8.83,
+    11.14
+   ]
+  },
+  "House_07_Shell": {
+   "mesh": "SM_HA_House_07",
+   "at": [
+    -9.25,
+    89.58,
+    167.97
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    9.76,
+    12.41
+   ]
+  },
+  "House_33_Shell": {
+   "mesh": "SM_HA_House_33",
+   "at": [
+    14.47,
+    -16.88,
+    145.44
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    7.32,
+    8.63
+   ]
+  },
+  "House_34_Shell": {
+   "mesh": "SM_HA_House_34",
+   "at": [
+    13.75,
+    -4.4,
+    148.38
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    9.11,
+    11.45
+   ]
+  },
+  "House_35_Shell": {
+   "mesh": "SM_HA_House_35",
+   "at": [
+    10.91,
+    9.1,
+    151.38
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    9.2,
+    11.88
+   ]
+  },
+  "House_36_Shell": {
+   "mesh": "SM_HA_House_36",
+   "at": [
+    9.51,
+    74.1,
+    161.18
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    8.79,
+    11.73
+   ]
+  },
+  "House_37_Shell": {
+   "mesh": "SM_HA_House_37",
+   "at": [
+    10.19,
+    89.83,
+    167.42
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    9.35,
+    12.41
+   ]
+  },
+  "House_68_Shell": {
+   "mesh": "SM_HA_House_68",
+   "at": [
+    10.28,
+    22.24,
+    154.32
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    9.35,
+    11.29
+   ]
+  },
+  "House_69_Shell": {
+   "mesh": "SM_HA_House_69",
+   "at": [
+    7.65,
+    50.64,
+    160.32
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    7.11,
+    10.61
+   ]
+  },
+  "House_70_Shell": {
+   "mesh": "SM_HA_House_70",
+   "at": [
+    -10.17,
+    49.21,
+    160.66
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    9.7,
+    11.11
+   ]
+  },
+  "House_15_Shell": {
+   "mesh": "SM_HA_Row_A",
+   "at": [
+    -37.0,
+    31.0,
+    164.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.02885,
+    0.9661,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    10.4,
+    11.8
+   ]
+  },
+  "House_16_Shell": {
+   "mesh": "SM_HA_Row_D",
+   "at": [
+    -37.0,
+    47.0,
+    166.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.02885,
+    0.9661,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    10.4,
+    11.8
+   ]
+  },
+  "House_17_Shell": {
+   "mesh": "SM_HA_Row_F",
+   "at": [
+    -37.0,
+    63.0,
+    168.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.02885,
+    0.9661,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    10.4,
+    11.8
+   ]
+  },
+  "House_18_Shell": {
+   "mesh": "SM_HA_Row_A",
+   "at": [
+    -37.0,
+    95.0,
+    178.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.02885,
+    0.9661,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    10.4,
+    11.8
+   ]
+  },
+  "House_25_Shell": {
+   "mesh": "SM_HA_Row_B",
+   "at": [
+    -58.0,
+    66.0,
+    174.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.02885,
+    0.9661,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    10.4,
+    11.8
+   ]
+  },
+  "House_26_Shell": {
+   "mesh": "SM_HA_Row_F",
+   "at": [
+    -58.0,
+    98.0,
+    184.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.02885,
+    0.9661,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    10.4,
+    11.8
+   ]
+  },
+  "House_45_Shell": {
+   "mesh": "SM_HA_Row_A",
+   "at": [
+    40.0,
+    -17.0,
+    154.0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.02885,
+    0.9661,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    10.4,
+    11.8
+   ]
+  },
+  "House_46_Shell": {
+   "mesh": "SM_HA_Row_D",
+   "at": [
+    40.0,
+    -1.0,
+    158.0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.02885,
+    0.9661,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    10.4,
+    11.8
+   ]
+  },
+  "House_47_Shell": {
+   "mesh": "SM_HA_Row_F",
+   "at": [
+    40.0,
+    15.0,
+    162.0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.02885,
+    0.9661,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    10.4,
+    11.8
+   ]
+  },
+  "House_48_Shell": {
+   "mesh": "SM_HA_Row_A",
+   "at": [
+    37.0,
+    31.0,
+    164.0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    0.97404,
+    0.9661,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    10.4,
+    11.8
+   ]
+  },
+  "House_49_Shell": {
+   "mesh": "SM_HA_Row_D",
+   "at": [
+    41.2,
+    47.0,
+    166.0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.02885,
+    0.9661,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    10.4,
+    11.8
+   ]
+  },
+  "House_50_Shell": {
+   "mesh": "SM_HA_Row_E",
+   "at": [
+    40.3,
+    63.0,
+    168.0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.02885,
+    0.9661,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    10.4,
+    11.8
+   ]
+  },
+  "House_51_Shell": {
+   "mesh": "SM_HA_Row_C",
+   "at": [
+    40.8,
+    95.0,
+    178.0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.02885,
+    0.9661,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    10.4,
+    11.8
+   ]
+  },
+  "House_58_Shell": {
+   "mesh": "SM_HA_Row_B",
+   "at": [
+    61.0,
+    -14.0,
+    161.0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.02885,
+    0.9661,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    10.4,
+    11.8
+   ]
+  },
+  "House_59_Shell": {
+   "mesh": "SM_HA_Row_F",
+   "at": [
+    61.0,
+    2.0,
+    165.0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.02885,
+    0.9661,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    10.4,
+    11.8
+   ]
+  },
+  "House_60_Shell": {
+   "mesh": "SM_HA_Row_A",
+   "at": [
+    61.0,
+    18.0,
+    168.0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.02885,
+    0.9661,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    10.4,
+    11.8
+   ]
+  },
+  "House_61_Shell": {
+   "mesh": "SM_HA_Row_D",
+   "at": [
+    58.0,
+    34.0,
+    171.0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.02885,
+    0.9661,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    10.4,
+    11.8
+   ]
+  },
+  "House_62_Shell": {
+   "mesh": "SM_HA_Row_F",
+   "at": [
+    58.0,
+    50.0,
+    173.0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.02885,
+    0.9661,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    10.4,
+    11.8
+   ]
+  },
+  "House_63_Shell": {
+   "mesh": "SM_HA_Row_A",
+   "at": [
+    58.0,
+    66.0,
+    174.0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.02885,
+    0.9661,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    10.4,
+    11.8
+   ]
+  },
+  "House_64_Shell": {
+   "mesh": "SM_HA_Row_D",
+   "at": [
+    58.0,
+    98.0,
+    184.0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.02885,
+    0.9661,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    10.4,
+    11.8
+   ]
+  },
+  "House_71_Shell": {
+   "mesh": "SM_HA_Row_F",
+   "at": [
+    -19.35,
+    -5.72,
+    152.38
+   ],
+   "yaw": 0.0,
+   "scale": [
+    0.97596,
+    0.98305,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    10.4,
+    11.8
+   ]
+  },
+  "House_72_Shell": {
+   "mesh": "SM_HA_Row_A",
+   "at": [
+    -21.07,
+    9.46,
+    156.3
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.00962,
+    0.96271,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    10.4,
+    11.8
+   ]
+  },
+  "House_73_Shell": {
+   "mesh": "SM_HA_Row_D",
+   "at": [
+    -22.16,
+    24.32,
+    160.15
+   ],
+   "yaw": 0.0,
+   "scale": [
+    0.97981,
+    1.0339,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    10.4,
+    11.8
+   ]
+  },
+  "House_74_Shell": {
+   "mesh": "SM_HA_Row_F",
+   "at": [
+    -22.88,
+    40.0,
+    163.15
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.01442,
+    1.04407,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    10.4,
+    11.8
+   ]
+  },
+  "House_75_Shell": {
+   "mesh": "SM_HA_Row_C",
+   "at": [
+    26.65,
+    -10.42,
+    151.87
+   ],
+   "yaw": 180.0,
+   "scale": [
+    0.96154,
+    1.08475,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    10.4,
+    11.8
+   ]
+  },
+  "House_76_Shell": {
+   "mesh": "SM_HA_Row_B",
+   "at": [
+    25.12,
+    5.43,
+    155.41
+   ],
+   "yaw": 180.0,
+   "scale": [
+    0.95288,
+    1.05254,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    10.4,
+    11.8
+   ]
+  },
+  "House_77_Shell": {
+   "mesh": "SM_HA_Row_E",
+   "at": [
+    24.81,
+    20.45,
+    158.87
+   ],
+   "yaw": 180.0,
+   "scale": [
+    0.98942,
+    1.07627,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    10.4,
+    11.8
+   ]
+  },
+  "House_78_Shell": {
+   "mesh": "SM_HA_Row_C",
+   "at": [
+    27.31,
+    50.34,
+    163.8
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.01923,
+    1.04237,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    10.4,
+    11.8
+   ]
+  },
+  "House_79_Shell": {
+   "mesh": "SM_HA_Row_B",
+   "at": [
+    -22.46,
+    56.8,
+    165.6
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.00339,
+    1.0
+   ],
+   "group": "Houses",
+   "plan": [
+    10.4,
+    11.8
+   ]
+  },
+  "CoveredLane": {
+   "mesh": "SM_HA_Gallery",
+   "at": [
+    0.0,
+    61.0,
+    162.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Street"
+  },
+  "Outpost": {
+   "mesh": "SM_HA_Refuge",
+   "at": [
+    7.45,
+    36.0,
+    158.88
+   ],
+   "yaw": -71.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Street"
+  },
+  "VillageCurbs": {
+   "mesh": "SM_HA_Street",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Street"
+  },
+  "PassageHoist": {
+   "mesh": "SM_HA_Hoist",
+   "at": [
+    1.679,
+    -37.362,
+    145.0
+   ],
+   "yaw": -11.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Street"
+  },
+  "BridgeCrest": {
+   "mesh": "SM_HA_Crest",
+   "at": [
+    0.0,
+    56.68,
+    170.02
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Street"
+  },
+  "BridgeGargoyle_0": {
+   "mesh": "SM_HA_GargoyleA",
+   "at": [
+    -3.72,
+    56.4,
+    169.72
+   ],
+   "yaw": 0.0,
+   "scale": [
+    -1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Street"
+  },
+  "BridgeGargoyle_1": {
+   "mesh": "SM_HA_GargoyleA",
+   "at": [
+    3.72,
+    56.4,
+    169.72
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Street"
+  },
+  "VillageLamp_00": {
+   "mesh": "SM_HA_Lamp",
+   "at": [
+    1.36,
+    -21.32,
+    145.2548
+   ],
+   "yaw": 156.65,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Street"
+  },
+  "VillageLamp_01": {
+   "mesh": "SM_HA_Lamp",
+   "at": [
+    8.55,
+    -20.4,
+    145.2793
+   ],
+   "yaw": 157.68,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Street"
+  },
+  "VillageLamp_02": {
+   "mesh": "SM_HA_Lamp",
+   "at": [
+    3.34,
+    -9.85,
+    146.4287
+   ],
+   "yaw": 188.94,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Street"
+  },
+  "VillageLamp_03": {
+   "mesh": "SM_HA_Lamp",
+   "at": [
+    9.35,
+    -10.75,
+    146.2925
+   ],
+   "yaw": 181.72,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Street"
+  },
+  "VillageLamp_04": {
+   "mesh": "SM_HA_Lamp",
+   "at": [
+    -1.82,
+    2.9,
+    150.0362
+   ],
+   "yaw": 194.48,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Street"
+  },
+  "VillageLamp_05": {
+   "mesh": "SM_HA_Lamp",
+   "at": [
+    5.85,
+    2.9,
+    150.0826
+   ],
+   "yaw": 194.48,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Street"
+  },
+  "VillageLamp_06": {
+   "mesh": "SM_HA_Lamp",
+   "at": [
+    -3.48,
+    27.9,
+    156.6663
+   ],
+   "yaw": 179.29,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Street"
+  },
+  "VillageLamp_07": {
+   "mesh": "SM_HA_Lamp",
+   "at": [
+    3.21,
+    27.9,
+    156.6663
+   ],
+   "yaw": 179.29,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Street"
+  },
+  "VillageLamp_08": {
+   "mesh": "SM_HA_Lamp",
+   "at": [
+    -3.56,
+    43.9,
+    159.52
+   ],
+   "yaw": 179.66,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Street"
+  },
+  "VillageLamp_09": {
+   "mesh": "SM_HA_Lamp",
+   "at": [
+    3.58,
+    43.9,
+    159.52
+   ],
+   "yaw": 179.66,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Street"
+  },
+  "VillageLamp_12": {
+   "mesh": "SM_HA_Lamp",
+   "at": [
+    -3.3,
+    36.1,
+    158.116
+   ],
+   "yaw": 175.85,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Street"
+  },
+  "UpperLamp_00": {
+   "mesh": "SM_HA_Lamp",
+   "at": [
+    -4.66,
+    72.33,
+    163.42
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Street"
+  },
+  "UpperLamp_01": {
+   "mesh": "SM_HA_Lamp",
+   "at": [
+    4.14,
+    73.66,
+    161.21
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Street"
+  },
+  "Prop_001_Cart": {
+   "mesh": "SM_HA_Cart",
+   "at": [
+    -3.3,
+    -27.0,
+    145.0868
+   ],
+   "yaw": 196.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Props"
+  },
+  "Prop_002_Cart": {
+   "mesh": "SM_HA_Cart",
+   "at": [
+    -0.35,
+    -25.0,
+    145.1603
+   ],
+   "yaw": 76.0,
+   "scale": [
+    0.96,
+    0.96,
+    0.96
+   ],
+   "group": "Props"
+  },
+  "Prop_003_Barrel": {
+   "mesh": "SM_HA_Barrel",
+   "at": [
+    -1.2265,
+    -35.0145,
+    145.005
+   ],
+   "yaw": 19.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Props"
+  },
+  "Prop_004_Crate": {
+   "mesh": "SM_HA_Crate",
+   "at": [
+    5.2727,
+    -36.4306,
+    144.9912
+   ],
+   "yaw": -5.0,
+   "scale": [
+    0.95,
+    0.95,
+    0.95
+   ],
+   "group": "Props"
+  },
+  "Prop_005_Barrel": {
+   "mesh": "SM_HA_Barrel",
+   "at": [
+    5.6108,
+    -35.4776,
+    144.9983
+   ],
+   "yaw": 69.0,
+   "scale": [
+    0.96,
+    0.96,
+    0.96
+   ],
+   "group": "Props"
+  },
+  "Prop_006_Barrel": {
+   "mesh": "SM_HA_Barrel",
+   "at": [
+    7.1504,
+    -27.9,
+    145.1828
+   ],
+   "yaw": 339.5,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Props"
+  },
+  "Prop_007_Barrel": {
+   "mesh": "SM_HA_Barrel",
+   "at": [
+    -4.3014,
+    19.0,
+    154.5323
+   ],
+   "yaw": 184.08,
+   "scale": [
+    0.97,
+    0.97,
+    0.97
+   ],
+   "group": "Props"
+  },
+  "Prop_008_Barrel": {
+   "mesh": "SM_HA_Barrel",
+   "at": [
+    -4.3286,
+    22.0,
+    155.1276
+   ],
+   "yaw": 351.45,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Props"
+  },
+  "Prop_009_Barrel": {
+   "mesh": "SM_HA_Barrel",
+   "at": [
+    4.5161,
+    20.75,
+    154.6955
+   ],
+   "yaw": 29.1,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Props"
+  },
+  "Prop_010_Barrel": {
+   "mesh": "SM_HA_Barrel",
+   "at": [
+    4.4911,
+    22.4,
+    154.9969
+   ],
+   "yaw": 218.65,
+   "scale": [
+    0.94,
+    0.94,
+    0.94
+   ],
+   "group": "Props"
+  },
+  "Prop_011_Barrel": {
+   "mesh": "SM_HA_Barrel",
+   "at": [
+    -5.1694,
+    29.1,
+    156.808
+   ],
+   "yaw": 135.54,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Props"
+  },
+  "Prop_012_Barrel": {
+   "mesh": "SM_HA_Barrel",
+   "at": [
+    -4.7725,
+    36.0,
+    157.985
+   ],
+   "yaw": 288.68,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Props"
+  },
+  "Prop_013_Barrel": {
+   "mesh": "SM_HA_Barrel",
+   "at": [
+    4.8152,
+    45.2,
+    159.9972
+   ],
+   "yaw": 62.83,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Props"
+  },
+  "Prop_014_Barrel": {
+   "mesh": "SM_HA_Barrel",
+   "at": [
+    -4.4806,
+    45.9,
+    160.1751
+   ],
+   "yaw": 313.79,
+   "scale": [
+    0.95,
+    0.95,
+    0.95
+   ],
+   "group": "Props"
+  },
+  "Prop_015_Barrel": {
+   "mesh": "SM_HA_Barrel",
+   "at": [
+    9.4113,
+    -21.41,
+    145.3432
+   ],
+   "yaw": 195.82,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Props"
+  },
+  "Prop_016_Crate": {
+   "mesh": "SM_HA_Crate",
+   "at": [
+    7.2709,
+    -29.8,
+    145.2751
+   ],
+   "yaw": 92.89,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Props"
+  },
+  "Prop_017_Crate": {
+   "mesh": "SM_HA_Crate",
+   "at": [
+    7.3943,
+    -31.0,
+    145.2074
+   ],
+   "yaw": 80.99,
+   "scale": [
+    0.85,
+    0.85,
+    0.85
+   ],
+   "group": "Props"
+  },
+  "Prop_018_Crate": {
+   "mesh": "SM_HA_Crate",
+   "at": [
+    -0.9657,
+    -24.6,
+    145.1611
+   ],
+   "yaw": 64.71,
+   "scale": [
+    0.95,
+    0.95,
+    0.95
+   ],
+   "group": "Props"
+  },
+  "Prop_019_Crate": {
+   "mesh": "SM_HA_Crate",
+   "at": [
+    5.02,
+    13.8,
+    152.862
+   ],
+   "yaw": 103.8,
+   "scale": [
+    0.9,
+    0.9,
+    0.9
+   ],
+   "group": "Props"
+  },
+  "Prop_020_Crate": {
+   "mesh": "SM_HA_Crate",
+   "at": [
+    5.08,
+    14.7,
+    152.9804
+   ],
+   "yaw": 109.27,
+   "scale": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "group": "Props"
+  },
+  "Prop_021_Crate": {
+   "mesh": "SM_HA_Crate",
+   "at": [
+    -3.628,
+    9.3,
+    151.7176
+   ],
+   "yaw": 95.44,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Props"
+  },
+  "Prop_022_Crate": {
+   "mesh": "SM_HA_Crate",
+   "at": [
+    -3.93,
+    10.25,
+    151.8874
+   ],
+   "yaw": 112.22,
+   "scale": [
+    0.85,
+    0.85,
+    0.85
+   ],
+   "group": "Props"
+  },
+  "Prop_023_Crate": {
+   "mesh": "SM_HA_Crate",
+   "at": [
+    -4.145,
+    15.95,
+    153.6757
+   ],
+   "yaw": 107.72,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Props"
+  },
+  "Prop_024_Crate": {
+   "mesh": "SM_HA_Crate",
+   "at": [
+    -4.378,
+    16.78,
+    154.1601
+   ],
+   "yaw": 86.3,
+   "scale": [
+    0.92,
+    0.92,
+    0.92
+   ],
+   "group": "Props"
+  },
+  "Prop_025_Crate": {
+   "mesh": "SM_HA_Crate",
+   "at": [
+    4.965,
+    16.35,
+    153.8852
+   ],
+   "yaw": 98.76,
+   "scale": [
+    0.9,
+    0.9,
+    0.9
+   ],
+   "group": "Props"
+  },
+  "Prop_026_Crate": {
+   "mesh": "SM_HA_Crate",
+   "at": [
+    4.487,
+    27.3,
+    155.8363
+   ],
+   "yaw": 96.31,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Props"
+  },
+  "Prop_027_Crate": {
+   "mesh": "SM_HA_Crate",
+   "at": [
+    4.5892,
+    28.2,
+    155.9614
+   ],
+   "yaw": 100.73,
+   "scale": [
+    0.85,
+    0.85,
+    0.85
+   ],
+   "group": "Props"
+  },
+  "Prop_028_Crate": {
+   "mesh": "SM_HA_Crate",
+   "at": [
+    4.8308,
+    38.7,
+    158.4364
+   ],
+   "yaw": 91.92,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Props"
+  },
+  "Prop_029_Crate": {
+   "mesh": "SM_HA_Crate",
+   "at": [
+    0.856,
+    -16.2,
+    145.5602
+   ],
+   "yaw": 67.33,
+   "scale": [
+    0.95,
+    0.95,
+    0.95
+   ],
+   "group": "Props"
+  },
+  "Prop_030_Crate": {
+   "mesh": "SM_HA_Crate",
+   "at": [
+    0.458,
+    -17.1,
+    145.4774
+   ],
+   "yaw": 77.53,
+   "scale": [
+    0.85,
+    0.85,
+    0.85
+   ],
+   "group": "Props"
+  },
+  "Prop_031_Crate": {
+   "mesh": "SM_HA_Crate",
+   "at": [
+    -4.982,
+    33.8,
+    157.6986
+   ],
+   "yaw": 85.67,
+   "scale": [
+    0.9,
+    0.9,
+    0.9
+   ],
+   "group": "Props"
+  },
+  "Prop_032_Crate": {
+   "mesh": "SM_HA_Crate",
+   "at": [
+    -3.586,
+    9.4,
+    152.5111
+   ],
+   "yaw": 12.0,
+   "scale": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "group": "Props"
+  },
+  "Prop_033_Crate": {
+   "mesh": "SM_HA_Crate",
+   "at": [
+    -4.2,
+    16.05,
+    154.4952
+   ],
+   "yaw": 80.0,
+   "scale": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "group": "Props"
+  },
+  "Prop_034_Crate": {
+   "mesh": "SM_HA_Crate",
+   "at": [
+    4.487,
+    27.35,
+    156.6046
+   ],
+   "yaw": 20.0,
+   "scale": [
+    0.72,
+    0.72,
+    0.72
+   ],
+   "group": "Props"
+  },
+  "Prop_035_Sack": {
+   "mesh": "SM_HA_Sack",
+   "at": [
+    7.1417,
+    -26.6,
+    145.1264
+   ],
+   "yaw": 180.08,
+   "scale": [
+    1.09172,
+    1.09172,
+    1.09172
+   ],
+   "group": "Props"
+  },
+  "Prop_036_Sack": {
+   "mesh": "SM_HA_Sack",
+   "at": [
+    7.6579,
+    -26.15,
+    145.0931
+   ],
+   "yaw": 125.98,
+   "scale": [
+    0.94475,
+    0.94475,
+    0.94475
+   ],
+   "group": "Props"
+  },
+  "Prop_037_Sack": {
+   "mesh": "SM_HA_Sack",
+   "at": [
+    -0.734,
+    -23.6,
+    145.1917
+   ],
+   "yaw": 187.95,
+   "scale": [
+    1.02823,
+    1.02823,
+    1.02823
+   ],
+   "group": "Props"
+  },
+  "Prop_038_Sack": {
+   "mesh": "SM_HA_Sack",
+   "at": [
+    4.414,
+    24.6,
+    155.4531
+   ],
+   "yaw": 338.08,
+   "scale": [
+    1.0164,
+    1.0164,
+    1.0164
+   ],
+   "group": "Props"
+  },
+  "Prop_039_Sack": {
+   "mesh": "SM_HA_Sack",
+   "at": [
+    4.608,
+    25.2,
+    155.3662
+   ],
+   "yaw": 96.42,
+   "scale": [
+    1.08595,
+    1.08595,
+    1.08595
+   ],
+   "group": "Props"
+  },
+  "Prop_040_Sack": {
+   "mesh": "SM_HA_Sack",
+   "at": [
+    -4.932,
+    24.2,
+    155.3085
+   ],
+   "yaw": 177.02,
+   "scale": [
+    1.03516,
+    1.03516,
+    1.03516
+   ],
+   "group": "Props"
+  },
+  "Prop_041_Sack": {
+   "mesh": "SM_HA_Sack",
+   "at": [
+    5.0418,
+    19.75,
+    154.4106
+   ],
+   "yaw": 171.37,
+   "scale": [
+    0.9434,
+    0.9434,
+    0.9434
+   ],
+   "group": "Props"
+  },
+  "Prop_042_Logs": {
+   "mesh": "SM_HA_Logs",
+   "at": [
+    6.7,
+    -33.0,
+    145.0489
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Props"
+  },
+  "Prop_043_Logs": {
+   "mesh": "SM_HA_Logs",
+   "at": [
+    -5.258,
+    26.9,
+    155.3915
+   ],
+   "yaw": 88.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Props"
+  },
+  "Prop_044_Logs": {
+   "mesh": "SM_HA_Logs",
+   "at": [
+    -4.5586,
+    48.5,
+    160.5213
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Props"
+  },
+  "Prop_045_Cresset": {
+   "mesh": "SM_HA_Cresset",
+   "at": [
+    3.6593,
+    21.5,
+    155.1001
+   ],
+   "yaw": 30.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Props",
+   "fire": "street fire"
+  },
+  "Prop_046_Anvil": {
+   "mesh": "SM_HA_Anvil",
+   "at": [
+    -3.8967,
+    22.9,
+    155.4625
+   ],
+   "yaw": 62.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Props"
+  },
+  "Sign_Tavern": {
+   "mesh": "SM_HA_TavernSign",
+   "at": [
+    5.1,
+    16.95,
+    158.8
+   ],
+   "yaw": -90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Props"
+  },
+  "Sign_Smithy": {
+   "mesh": "SM_HA_SmithySign",
+   "at": [
+    -4.46,
+    21.95,
+    159.3
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Props"
+  },
+  "Prop_047_Wagon": {
+   "mesh": "SM_HA_Wagon",
+   "at": [
+    -6.7,
+    -30.3,
+    145.1526
+   ],
+   "yaw": 18.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Props"
+  },
+  "Prop_048_Crate": {
+   "mesh": "SM_HA_Crate",
+   "at": [
+    -3.95,
+    -30.9,
+    145.1247
+   ],
+   "yaw": 24.0,
+   "scale": [
+    0.85,
+    0.85,
+    0.85
+   ],
+   "group": "Props"
+  },
+  "Prop_049_Lantern": {
+   "mesh": "SM_HA_Lantern",
+   "at": [
+    -3.95,
+    -30.9,
+    145.8247
+   ],
+   "yaw": 10.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Props"
+  },
+  "Prop_050_Sack": {
+   "mesh": "SM_HA_Sack",
+   "at": [
+    -4.55,
+    -31.6,
+    145.0556
+   ],
+   "yaw": 70.0,
+   "scale": [
+    0.95,
+    0.95,
+    0.95
+   ],
+   "group": "Props"
+  },
+  "Prop_051_MarketGoods": {
+   "mesh": "SM_HA_MarketGoods",
+   "at": [
+    4.98,
+    18.3,
+    154.2079
+   ],
+   "yaw": -90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Props"
+  },
+  "Prop_052_WeaponRack": {
+   "mesh": "SM_HA_WeaponRack",
+   "at": [
+    -4.42,
+    25.75,
+    155.86
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Props"
+  },
+  "Prop_053_NoticeBoard": {
+   "mesh": "SM_HA_NoticeBoard",
+   "at": [
+    -4.75,
+    31.6,
+    157.3833
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Props"
+  },
+  "Prop_054_Fountain": {
+   "mesh": "SM_HA_Fountain",
+   "at": [
+    6.15,
+    43.35,
+    159.141
+   ],
+   "yaw": -90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Props"
+  },
+  "Prop_055_Brazier": {
+   "mesh": "SM_HA_Brazier",
+   "at": [
+    10.3633,
+    38.8117,
+    158.88
+   ],
+   "yaw": -51.0,
+   "scale": [
+    0.92,
+    0.92,
+    0.92
+   ],
+   "group": "Props",
+   "shadows": true
+  },
+  "Prop_056_Bench": {
+   "mesh": "SM_HA_Bench",
+   "at": [
+    11.533,
+    39.5,
+    158.88
+   ],
+   "yaw": 19.0,
+   "scale": [
+    0.92,
+    0.92,
+    0.92
+   ],
+   "group": "Props"
+  },
+  "Prop_057_CrateIn": {
+   "mesh": "SM_HA_CrateIn",
+   "at": [
+    9.6379,
+    35.7275,
+    158.88
+   ],
+   "yaw": -62.0,
+   "scale": [
+    0.92,
+    0.92,
+    0.92
+   ],
+   "group": "Props"
+  },
+  "Prop_058_BedrollIn": {
+   "mesh": "SM_HA_BedrollIn",
+   "at": [
+    9.6379,
+    35.7275,
+    159.585
+   ],
+   "yaw": 13.0,
+   "scale": [
+    0.95,
+    0.95,
+    0.95
+   ],
+   "group": "Props"
+  },
+  "Prop_059_CrateIn": {
+   "mesh": "SM_HA_CrateIn",
+   "at": [
+    8.235,
+    38.174,
+    158.88
+   ],
+   "yaw": -78.0,
+   "scale": [
+    1.1,
+    1.1,
+    1.1
+   ],
+   "group": "Props"
+  },
+  "Prop_060_BedrollIn": {
+   "mesh": "SM_HA_BedrollIn",
+   "at": [
+    8.0984,
+    38.2327,
+    159.725
+   ],
+   "yaw": 3.0,
+   "scale": [
+    0.95,
+    0.95,
+    0.95
+   ],
+   "group": "Props"
+  },
+  "Prop_061_Lantern": {
+   "mesh": "SM_HA_Lantern",
+   "at": [
+    8.5247,
+    37.9776,
+    159.725
+   ],
+   "yaw": -31.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Props"
+  },
+  "Prop_062_CrateIn": {
+   "mesh": "SM_HA_CrateIn",
+   "at": [
+    7.5289,
+    38.9039,
+    158.88
+   ],
+   "yaw": -63.0,
+   "scale": [
+    0.9,
+    0.9,
+    0.9
+   ],
+   "group": "Props"
+  },
+  "Prop_063_CrateIn": {
+   "mesh": "SM_HA_CrateIn",
+   "at": [
+    13.6409,
+    36.7568,
+    158.88
+   ],
+   "yaw": -81.0,
+   "scale": [
+    0.95,
+    0.95,
+    0.95
+   ],
+   "group": "Props"
+  },
+  "Prop_064_SackIn": {
+   "mesh": "SM_HA_SackIn",
+   "at": [
+    13.6533,
+    36.7822,
+    159.61
+   ],
+   "yaw": -31.0,
+   "scale": [
+    0.85,
+    0.85,
+    0.85
+   ],
+   "group": "Props"
+  },
+  "Prop_065_BarrelIn": {
+   "mesh": "SM_HA_BarrelIn",
+   "at": [
+    13.0685,
+    36.1155,
+    158.88
+   ],
+   "yaw": -71.0,
+   "scale": [
+    0.95,
+    0.95,
+    0.95
+   ],
+   "group": "Props"
+  },
+  "Prop_066_BarrelIn": {
+   "mesh": "SM_HA_BarrelIn",
+   "at": [
+    14.7102,
+    40.5623,
+    158.88
+   ],
+   "yaw": -31.0,
+   "scale": [
+    0.95,
+    0.95,
+    0.95
+   ],
+   "group": "Props"
+  },
+  "Prop_067_Lantern": {
+   "mesh": "SM_HA_Lantern",
+   "at": [
+    14.7102,
+    40.5623,
+    159.755
+   ],
+   "yaw": -56.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Props"
+  },
+  "Prop_068_BarrelIn": {
+   "mesh": "SM_HA_BarrelIn",
+   "at": [
+    16.3666,
+    37.7482,
+    158.88
+   ],
+   "yaw": -71.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Props"
+  },
+  "Prop_069_SackIn": {
+   "mesh": "SM_HA_SackIn",
+   "at": [
+    16.5961,
+    36.9282,
+    158.88
+   ],
+   "yaw": -11.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Props"
+  },
+  "Prop_070_CrateIn": {
+   "mesh": "SM_HA_CrateIn",
+   "at": [
+    14.9167,
+    35.6625,
+    158.88
+   ],
+   "yaw": -59.0,
+   "scale": [
+    0.85,
+    0.85,
+    0.85
+   ],
+   "group": "Props"
+  },
+  "Prop_071_CrateIn": {
+   "mesh": "SM_HA_CrateIn",
+   "at": [
+    9.2068,
+    33.908,
+    158.88
+   ],
+   "yaw": -79.0,
+   "scale": [
+    0.9,
+    0.9,
+    0.9
+   ],
+   "group": "Props"
+  },
+  "Prop_072_BarrelIn": {
+   "mesh": "SM_HA_BarrelIn",
+   "at": [
+    9.504,
+    32.9527,
+    158.88
+   ],
+   "yaw": -71.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Props"
+  }
+ },
+ "owned": [
+  "BridgeCrest",
+  "BridgeGargoyle_0",
+  "BridgeGargoyle_1",
+  "CoveredLane",
+  "House_01_Shell",
+  "House_02_Shell",
+  "House_03_Shell",
+  "House_04_Shell",
+  "House_05_Shell",
+  "House_06_Shell",
+  "House_07_Shell",
+  "House_15_Shell",
+  "House_16_Shell",
+  "House_17_Shell",
+  "House_18_Shell",
+  "House_25_Shell",
+  "House_26_Shell",
+  "House_33_Shell",
+  "House_34_Shell",
+  "House_35_Shell",
+  "House_36_Shell",
+  "House_37_Shell",
+  "House_45_Shell",
+  "House_46_Shell",
+  "House_47_Shell",
+  "House_48_Shell",
+  "House_49_Shell",
+  "House_50_Shell",
+  "House_51_Shell",
+  "House_58_Shell",
+  "House_59_Shell",
+  "House_60_Shell",
+  "House_61_Shell",
+  "House_62_Shell",
+  "House_63_Shell",
+  "House_64_Shell",
+  "House_68_Shell",
+  "House_69_Shell",
+  "House_70_Shell",
+  "House_71_Shell",
+  "House_72_Shell",
+  "House_73_Shell",
+  "House_74_Shell",
+  "House_75_Shell",
+  "House_76_Shell",
+  "House_77_Shell",
+  "House_78_Shell",
+  "House_79_Shell",
+  "Outpost",
+  "PassageHoist",
+  "Prop_001_Cart",
+  "Prop_002_Cart",
+  "Prop_003_Barrel",
+  "Prop_004_Crate",
+  "Prop_005_Barrel",
+  "Prop_006_Barrel",
+  "Prop_007_Barrel",
+  "Prop_008_Barrel",
+  "Prop_009_Barrel",
+  "Prop_010_Barrel",
+  "Prop_011_Barrel",
+  "Prop_012_Barrel",
+  "Prop_013_Barrel",
+  "Prop_014_Barrel",
+  "Prop_015_Barrel",
+  "Prop_016_Crate",
+  "Prop_017_Crate",
+  "Prop_018_Crate",
+  "Prop_019_Crate",
+  "Prop_020_Crate",
+  "Prop_021_Crate",
+  "Prop_022_Crate",
+  "Prop_023_Crate",
+  "Prop_024_Crate",
+  "Prop_025_Crate",
+  "Prop_026_Crate",
+  "Prop_027_Crate",
+  "Prop_028_Crate",
+  "Prop_029_Crate",
+  "Prop_030_Crate",
+  "Prop_031_Crate",
+  "Prop_032_Crate",
+  "Prop_033_Crate",
+  "Prop_034_Crate",
+  "Prop_035_Sack",
+  "Prop_036_Sack",
+  "Prop_037_Sack",
+  "Prop_038_Sack",
+  "Prop_039_Sack",
+  "Prop_040_Sack",
+  "Prop_041_Sack",
+  "Prop_042_Logs",
+  "Prop_043_Logs",
+  "Prop_044_Logs",
+  "Prop_045_Cresset",
+  "Prop_046_Anvil",
+  "Prop_047_Wagon",
+  "Prop_048_Crate",
+  "Prop_049_Lantern",
+  "Prop_050_Sack",
+  "Prop_051_MarketGoods",
+  "Prop_052_WeaponRack",
+  "Prop_053_NoticeBoard",
+  "Prop_054_Fountain",
+  "Prop_055_Brazier",
+  "Prop_056_Bench",
+  "Prop_057_CrateIn",
+  "Prop_058_BedrollIn",
+  "Prop_059_CrateIn",
+  "Prop_060_BedrollIn",
+  "Prop_061_Lantern",
+  "Prop_062_CrateIn",
+  "Prop_063_CrateIn",
+  "Prop_064_SackIn",
+  "Prop_065_BarrelIn",
+  "Prop_066_BarrelIn",
+  "Prop_067_Lantern",
+  "Prop_068_BarrelIn",
+  "Prop_069_SackIn",
+  "Prop_070_CrateIn",
+  "Prop_071_CrateIn",
+  "Prop_072_BarrelIn",
+  "Sign_Smithy",
+  "Sign_Tavern",
+  "UpperLamp_00",
+  "UpperLamp_01",
+  "VillageCurbs",
+  "VillageLamp_00",
+  "VillageLamp_01",
+  "VillageLamp_02",
+  "VillageLamp_03",
+  "VillageLamp_04",
+  "VillageLamp_05",
+  "VillageLamp_06",
+  "VillageLamp_07",
+  "VillageLamp_08",
+  "VillageLamp_09",
+  "VillageLamp_12",
+  "TP_Props",
+  "TP_Drifts",
+  "Brazier_0",
+  "Brazier_1",
+  "VillageLamp_10",
+  "VillageLamp_11",
+  "Amber_10",
+  "Amber_11",
+  "Hearth",
+  "HearthThreshold",
+  "Embers",
+  "Smithy",
+  "Brazier",
+  "AlleyLantern",
+  "PortLeft",
+  "PortRight",
+  "PassageLight-1",
+  "PassageLight1",
+  "UpperLight_00",
+  "UpperLight_01",
+  "UpperDoor_00",
+  "UpperDoor_01",
+  "UpperDoor_02"
+ ],
+ "portals": {
+  "CoveredLane": {
+   "at": [
+    0,
+    57.4,
+    165.2
+   ],
+   "az": 0,
+   "pitch": 4,
+   "size": [
+    5.6,
+    4.2
+   ],
+   "cd": 26,
+   "reach": 11
+  },
+  "CoveredLaneInside": {
+   "at": [
+    0,
+    60,
+    165.4
+   ],
+   "az": 0,
+   "pitch": 2,
+   "size": [
+    2.6,
+    2.4
+   ],
+   "cd": 32,
+   "reach": 13
+  }
+ },
+ "lights": {
+  "SM_HA_CitadelGate": [
+   {
+    "kind": "portal",
+    "at": [
+     -4.28,
+     -1.88,
+     1.8326000000000002
+    ]
+   },
+   {
+    "kind": "portal",
+    "at": [
+     4.28,
+     -1.88,
+     1.8326000000000002
+    ]
+   },
+   {
+    "kind": "gate",
+    "at": [
+     -0.7400000000000001,
+     3.0,
+     1.7320000000000002
+    ]
+   }
+  ],
+  "SM_HA_CitadelPorch": [
+   {
+    "kind": "arcade",
+    "at": [
+     -5.017746032555838,
+     3.3677460325558384,
+     1.8164999999999998
+    ]
+   },
+   {
+    "kind": "arcade",
+    "at": [
+     0.95,
+     2.7,
+     1.7550000000000001
+    ]
+   }
+  ],
+  "SM_HA_Cloister": [
+   {
+    "kind": "arcade",
+    "at": [
+     -3.0100000000000002,
+     16.55,
+     5.4326
+    ]
+   },
+   {
+    "kind": "arcade",
+    "at": [
+     -3.0100000000000002,
+     21.45,
+     5.4326
+    ]
+   },
+   {
+    "kind": "arcade",
+    "at": [
+     -3.0100000000000002,
+     26.85,
+     5.4326
+    ]
+   },
+   {
+    "kind": "hall",
+    "at": [
+     0.25,
+     29.5,
+     7.699999999999999
+    ]
+   },
+   {
+    "kind": "arcade",
+    "at": [
+     -3.8,
+     31.3,
+     5.589500000000001
+    ]
+   },
+   {
+    "kind": "arcade",
+    "at": [
+     3.8,
+     31.3,
+     5.589500000000001
+    ]
+   }
+  ],
+  "SM_HA_GuardHut": [
+   {
+    "kind": "lantern",
+    "at": [
+     0.04,
+     -2.54,
+     1.759
+    ]
+   },
+   {
+    "kind": "room",
+    "at": [
+     0.35,
+     0.1,
+     1.8
+    ]
+   }
+  ],
+  "SM_HA_HallCandles": [
+   {
+    "kind": "candles",
+    "at": [
+     0.0,
+     0.0,
+     0.32
+    ]
+   }
+  ],
+  "SM_HA_HallFire": [
+   {
+    "kind": "hearth",
+    "at": [
+     0.0,
+     0.0,
+     1.6
+    ]
+   }
+  ],
+  "SM_HA_HallLampLow": [
+   {
+    "kind": "aisle",
+    "at": [
+     0.0,
+     -0.74,
+     -0.40240000000000004
+    ]
+   }
+  ],
+  "SM_HA_HallLantern": [
+   {
+    "kind": "pier",
+    "at": [
+     0.0,
+     -0.74,
+     -0.40240000000000004
+    ]
+   }
+  ],
+  "SM_HA_HallTapers": [
+   {
+    "kind": "candles",
+    "at": [
+     0.0,
+     0.0,
+     2.5
+    ]
+   }
+  ],
+  "SM_HA_Hoist": [
+   {
+    "kind": "vault",
+    "at": [
+     -3.16,
+     -1.935,
+     3.3235
+    ]
+   },
+   {
+    "kind": "vault",
+    "at": [
+     3.16,
+     -1.935,
+     3.3235
+    ]
+   }
+  ],
+  "SM_HA_House_01": [
+   {
+    "kind": "lantern",
+    "at": [
+     5.09,
+     1.1723076923076923,
+     1.514109586237985
+    ]
+   }
+  ],
+  "SM_HA_House_02": [
+   {
+    "kind": "lantern",
+    "at": [
+     5.49,
+     0.965897435897436,
+     1.5198475585937594
+    ]
+   }
+  ],
+  "SM_HA_House_03": [
+   {
+    "kind": "lantern",
+    "at": [
+     5.34,
+     0.6953846153846148,
+     1.609388340024018
+    ]
+   }
+  ],
+  "SM_HA_House_04": [
+   {
+    "kind": "lantern",
+    "at": [
+     5.3149999999999995,
+     -5.23,
+     1.2935999999999999
+    ]
+   },
+   {
+    "kind": "forge",
+    "at": [
+     5.834999999999999,
+     -1.9000000000000001,
+     1.1001169999999696
+    ]
+   },
+   {
+    "kind": "coals",
+    "at": [
+     5.114999999999999,
+     -1.9000000000000001,
+     1.0701169999999696
+    ]
+   },
+   {
+    "kind": "flame",
+    "at": [
+     5.114999999999999,
+     -1.9000000000000001,
+     0.7201169999999695
+    ]
+   }
+  ],
+  "SM_HA_House_05": [
+   {
+    "kind": "lantern",
+    "at": [
+     5.46,
+     -0.07730769230769308,
+     1.6123941622190536
+    ]
+   }
+  ],
+  "SM_HA_House_06": [
+   {
+    "kind": "lantern",
+    "at": [
+     5.255,
+     3.257692307692308,
+     1.590169342262633
+    ]
+   }
+  ],
+  "SM_HA_House_07": [
+   {
+    "kind": "lantern",
+    "at": [
+     5.72,
+     0.9491025641025642,
+     1.6711313107376704
+    ]
+   }
+  ],
+  "SM_HA_House_08": [
+   {
+    "kind": "lantern",
+    "at": [
+     5.545,
+     4.875,
+     1.6131093996874803
+    ]
+   }
+  ],
+  "SM_HA_House_09": [
+   {
+    "kind": "lantern",
+    "at": [
+     5.545,
+     3.9549999999999996,
+     1.612295405703086
+    ]
+   }
+  ],
+  "SM_HA_House_10": [
+   {
+    "kind": "lantern",
+    "at": [
+     5.545,
+     0.9649999999999995,
+     1.5365718017578083
+    ]
+   }
+  ],
+  "SM_HA_House_11": [
+   {
+    "kind": "lantern",
+    "at": [
+     5.545,
+     3.0349999999999997,
+     1.6196502602636749
+    ]
+   }
+  ],
+  "SM_HA_House_12": [
+   {
+    "kind": "lantern",
+    "at": [
+     5.545,
+     0.9649999999999995,
+     1.5544852539062426
+    ]
+   }
+  ],
+  "SM_HA_House_13": [
+   {
+    "kind": "lantern",
+    "at": [
+     5.545,
+     2.8049999999999993,
+     1.607449275341785
+    ]
+   }
+  ],
+  "SM_HA_House_14": [
+   {
+    "kind": "lantern",
+    "at": [
+     5.615,
+     1.395384615384615,
+     1.609540709990987
+    ]
+   }
+  ],
+  "SM_HA_House_24": [
+   {
+    "kind": "lantern",
+    "at": [
+     5.59,
+     2.031282051282051,
+     1.6153270393269488
+    ]
+   }
+  ],
+  "SM_HA_House_32": [
+   {
+    "kind": "lantern",
+    "at": [
+     5.2749999999999995,
+     -2.322051282051282,
+     1.5988374737079234
+    ]
+   }
+  ],
+  "SM_HA_House_33": [
+   {
+    "kind": "lantern",
+    "at": [
+     -4.500000000000001,
+     -2.151666666666666,
+     1.6192923704882596
+    ]
+   }
+  ],
+  "SM_HA_House_34": [
+   {
+    "kind": "lantern",
+    "at": [
+     -5.395,
+     1.1732051282051292,
+     1.61970811529445
+    ]
+   }
+  ],
+  "SM_HA_House_35": [
+   {
+    "kind": "lantern",
+    "at": [
+     -5.4399999999999995,
+     -1.9487179487179478,
+     1.6233642763341642
+    ]
+   }
+  ],
+  "SM_HA_House_36": [
+   {
+    "kind": "lantern",
+    "at": [
+     -5.234999999999999,
+     -1.935256410256409,
+     1.6173855506310055
+    ]
+   }
+  ],
+  "SM_HA_House_37": [
+   {
+    "kind": "lantern",
+    "at": [
+     -5.515,
+     -0.9491025641025636,
+     1.5625604530650243
+    ]
+   }
+  ],
+  "SM_HA_House_38": [
+   {
+    "kind": "lantern",
+    "at": [
+     -5.545,
+     1.7950000000000006,
+     1.6125740158008093
+    ]
+   }
+  ],
+  "SM_HA_House_39": [
+   {
+    "kind": "lantern",
+    "at": [
+     -5.545,
+     0.8750000000000006,
+     1.5955454572070018
+    ]
+   }
+  ],
+  "SM_HA_House_40": [
+   {
+    "kind": "lantern",
+    "at": [
+     -5.545,
+     0.18500000000000064,
+     1.6175016831054656
+    ]
+   }
+  ],
+  "SM_HA_House_41": [
+   {
+    "kind": "lantern",
+    "at": [
+     -5.545,
+     -0.2749999999999993,
+     1.6138193553125213
+    ]
+   }
+  ],
+  "SM_HA_House_42": [
+   {
+    "kind": "lantern",
+    "at": [
+     -5.545,
+     0.8750000000000006,
+     1.6136004938476767
+    ]
+   }
+  ],
+  "SM_HA_House_43": [
+   {
+    "kind": "lantern",
+    "at": [
+     -5.545,
+     -0.5049999999999993,
+     1.6161123911620827
+    ]
+   }
+  ],
+  "SM_HA_House_44": [
+   {
+    "kind": "lantern",
+    "at": [
+     -5.37,
+     -0.9589743589743582,
+     1.2935999999999999
+    ]
+   }
+  ],
+  "SM_HA_House_57": [
+   {
+    "kind": "lantern",
+    "at": [
+     -5.275,
+     -5.657564102564101,
+     1.6306533798060834
+    ]
+   }
+  ],
+  "SM_HA_House_68": [
+   {
+    "kind": "lantern",
+    "at": [
+     -5.515000000000001,
+     -3.9934615384615375,
+     1.605238392632223
+    ]
+   }
+  ],
+  "SM_HA_House_69": [
+   {
+    "kind": "lantern",
+    "at": [
+     -4.3950000000000005,
+     -3.77551282051282,
+     1.6091504740467635
+    ]
+   }
+  ],
+  "SM_HA_House_70": [
+   {
+    "kind": "lantern",
+    "at": [
+     5.6899999999999995,
+     1.879615384615385,
+     1.5992452247596056
+    ]
+   }
+  ],
+  "SM_HA_LampPillar": [
+   {
+    "kind": "pillar",
+    "at": [
+     0.0,
+     0.0,
+     2.36
+    ]
+   }
+  ],
+  "SM_HA_Lantern": [
+   {
+    "kind": "hand",
+    "at": [
+     0.0,
+     0.0,
+     0.22
+    ]
+   }
+  ],
+  "SM_HA_Refuge": [
+   {
+    "kind": "gate",
+    "at": [
+     3.2700000000000005,
+     3.15,
+     1.9936
+    ]
+   }
+  ],
+  "SM_HA_Street": [
+   {
+    "kind": "lantern",
+    "at": [
+     15.18,
+     43.34,
+     160.49360000000001
+    ]
+   }
+  ],
+  "SM_HA_TurnStairs": [
+   {
+    "kind": "lantern",
+    "at": [
+     3.5900000000000003,
+     79.44,
+     162.3436
+    ]
+   }
+  ],
+  "SM_HA_WatchTower": [
+   {
+    "kind": "gate",
+    "at": [
+     0.0,
+     0.0,
+     3.95
+    ]
+   },
+   {
+    "kind": "lantern",
+    "at": [
+     -2.75,
+     -6.35,
+     1.9665000000000001
+    ]
+   },
+   {
+    "kind": "lantern",
+    "at": [
+     2.75,
+     -6.35,
+     1.9665000000000001
+    ]
+   }
+  ]
+ }
+}

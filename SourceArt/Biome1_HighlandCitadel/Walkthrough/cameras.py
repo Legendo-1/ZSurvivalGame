@@ -19,14 +19,13 @@ views=[
 ('16',167.92,565.93,341.,1.,11.,90),
 ('17',173.43,586.94,339.3,12.,8.5,80),
 ('18',197.,633.,341.,12,4.7,94),
-('19',232.2,656.8,345.0,63,-6,88),
-('20',238.6,686.6,346.2,14,4,96),
-('21',238.25,700.6,347.0,0,2,96)]
+('19',229.,654.,346.,55,-6,88),
+('20',238.7,686.9,346.1,5,2,96)]                    # 21, the throne hall, has its own map: hub.py
 for k,x,y,z,az,pitch,fov in views:
     if mode=='village' and k not in ('07','08','09','10','11','12','13','14','15'):continue
     if mode=='pass' and k not in ('13','14','15'):continue
     if mode=='citadel' and k not in ('16','17','18'):continue
-    if mode=='throne' and k not in ('19','20','21'):continue
+    if mode=='throne' and k not in ('19','20'):continue
     if mode in ('valley','gate') and k not in ('04','05','06','07'):continue
     a=spawn(u.CameraActor,'View_'+k,(x,y,z),u.Rotator(yaw=az-90,pitch=pitch),'Walkthrough')
     prop(a.camera_component,'field_of_view',float(fov))

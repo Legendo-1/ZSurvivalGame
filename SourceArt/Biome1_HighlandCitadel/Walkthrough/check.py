@@ -92,6 +92,8 @@ for i,(a,b) in enumerate(zip(site['road'],site['road'][1:])):
     n=math.ceil(dist/.35)
     for j in range(n):
         x,y,z=[c+(e-c)*j/n for c,e in zip(a,b)]
+        # Step 4c: the way ends at the closed door of the cloister (cloister.py); the throne hall behind it is a map of its own.
+        if 'cloister' in STEP4_PLANS and x>230 and y>702.6:continue
         floor,label=trace(x,y,z)
         if label=='HCW_LanternStairs' and floor is not None:
             risers.add(round(floor,1))
@@ -153,6 +155,7 @@ for k,x,y,z,*_ in json.loads((out/'views.json').read_text()):
     report['cathedral_traces'][k]=samples
     log(('Cathedral traces',k,samples))
 report['village_lots']=len([s for s in labels if s.startswith('HCW_House_') and s.endswith('_Shell')])
+step4_plan=STEP4_ACTORS
 locations=[]
 for num,(x,y,z,w,d,h,r,kit) in site['village']['lots'].items():
     label='HCW_House_%02d_Shell'%int(num)
@@ -160,7 +163,9 @@ for num,(x,y,z,w,d,h,r,kit) in site['village']['lots'].items():
     p=house.get_actor_location()
     scale=house.get_actor_scale3d()
     locations.append(math.dist((p.x,p.y,p.z),(x*100,-y*100,z*100)))
-    assert abs(scale.x*9-w)<.01 and abs(scale.y*11-d)<.01,label
+    # Step 4 houses have their plan in step4_*.json; the older kits are 9 x 11 m.
+    plan=step4_plan.get(label[4:],{}).get('plan',(9,11))
+    assert abs(scale.x*plan[0]-w)<.01 and abs(scale.y*plan[1]-d)<.01,label
 report['max_plot_offset_cm']=max(locations)
 assert report['max_plot_offset_cm']<1.
 plot_numbers={int(s.split('_')[2]) for s in labels if s.startswith('HCW_House_') and '_Base_' not in s}
@@ -387,17 +392,18 @@ prop(comp,'capture_on_movement',False)
 prop(comp,'capture_source',u.SceneCaptureSource.SCS_FINAL_COLOR_LDR)
 # The captures show the map's own post-process volumes, auto exposure and bloom, with no overrides
 # (realism rule 5, Specs/STEP1_LIGHTING_RIG.md). The view state persists so that the eye adaptation
-# settles. Lumen does not run in this scene capture: the 22 views use the viewport (viewport_shot).
+# settles. Lumen does not run in this scene capture: the 21 views use the viewport (viewport_shot).
 prop(comp,'always_persist_rendering_state',True)
 VIEW_FRAMES=int(os.environ.get('HC_CAPTURE_FRAMES','32'))
-# The 22 views go through the level viewport (the game renderer, with Lumen); HC_VIEW_METHOD=scene
+# The 21 views go through the level viewport (the game renderer, with Lumen); HC_VIEW_METHOD=scene
 # uses the scene capture, which runs without Lumen GI and reflections here.
 VIEW_METHOD=os.environ.get('HC_VIEW_METHOD','viewport')
 VIEWPORT_FRAMES=int(os.environ.get('HC_VIEWPORT_FRAMES','96'))
 u.HCCheckpointLib.finish_ground_rendering()
 target=u.RenderingLibrary.create_render_target2d(world,1152,648,u.TextureRenderTargetFormat.RTF_RGBA8)
 prop(comp,'texture_target',target)
-assert len(proxies)==256 and report['cameras']==22 and report['player_starts']==1,report
+assert len(proxies)==256 and report['cameras']==21 and report['player_starts']==2,report      # the lake shore, and behind the door to the throne hall
+exec(compile((here/'travel_doors.py').read_text(encoding='utf-8'),'travel_doors.py','exec'),globals());check_travel('biome')
 assert report['house_bodies']==len(site['plots']) and len(report['tall_foundations'])==2,report
 assert not (bad or obstructions or spur or lane['issues'] or sides['issues'] or missed), 'Route checks failed. See Saved/HighCitadel/checks.json'
 assert len(landings)>18,'Outpost stairs or hearth floor lack collision'
@@ -410,7 +416,7 @@ if 'upper_lane' in report:
     assert crossing['samples']>1000 and not crossing['issues'],crossing['issues'][:5]
     assert not report['upper_lane']['issues'] and not report['upper_stairs']['issues'] and not report['north_exit']['issues']
 assert report['visible_suns']==['HC_Sun'] and report['directional_lights'].get('HC_Sun')==1,report['visible_suns']
-assert [s for s in report['stage_meshes'] if s not in REPLACED]==[s for s in site['meshes'] if s not in REPLACED]
+assert [s for s in report['stage_meshes'] if s not in REPLACED]==[s for s in site['meshes'] if s not in REPLACED and not step4_owns(s)]
 assert max(report['camera_offsets_cm'].values())<1.
 assert max(report['camera_angle_errors_deg'].values())<.01
 
@@ -439,7 +445,7 @@ def capture_views():
         log(('Rendered',k))
     viewport_done()
     # Additional eye-height captures on the crossing itself. These are
-    # temporary captures, independent of the 22 placed composition cameras.
+    # temporary captures, independent of the 21 placed composition cameras.
     if 'HCW_MountainGate' in labels:
         crossing_out=out/'Crossing'
         crossing_out.mkdir(exist_ok=True)
@@ -488,7 +494,7 @@ def capture_views():
     # just the cathedral in the transient capture, never in the level or editor.
     assert 'HCW_EastBellKeep' not in labels
     if 'HCW_View_07' in labels:
-        church=[a for a in loaded if str(a.get_folder_path())=='HighCitadel/Crown' and
+        church=[a for a in loaded if str(a.get_folder_path()) in ('HighCitadel/Crown','HighCitadel/Step4/Cathedral') and
                 a.get_actor_label().startswith(('HCW_Cathedral','HCW_Nave_','HCW_Spire_','HCW_Buttress_','HCW_WestFront_'))]
         assert any(a.get_actor_label().startswith('HCW_Cathedral_') for a in church)
         proof=out/'Cathedral';proof.mkdir(exist_ok=True)
@@ -509,19 +515,20 @@ def capture_views():
                 u.RenderingLibrary.export_render_target(world,target,str(proof),title+suffix+'.png')
         log(('Cathedral visibility test',len(church)))
 
-def capture_tick(dt):
-    if capture_sequence.gi_running:return
-    try:
-        next(capture_sequence)
-        return
-    except StopIteration:
-        (out/(mode+'.ok')).write_text(os.environ['HC_RUN_ID'])
-        log('Done '+mode)
-    except Exception:
-        log(traceback.format_exc())
-    u.unregister_slate_post_tick_callback(capture_handle)
-    u.EditorPythonScripting.set_keep_python_script_alive(False)
+def capture_hub():
+    """View 21 stands on a map of its own (hub.py): change to it, walk the whole hall, take the picture."""
+    global world
     actors.destroy_actor(cam)
-capture_sequence=capture_views()
-capture_handle=u.register_slate_post_tick_callback(capture_tick)
-u.EditorPythonScripting.set_keep_python_script_alive(True)
+    assert u.get_editor_subsystem(u.LevelEditorSubsystem).load_level(hub_map),hub_map      # `levels` holds the stairs here
+    world=u.get_editor_subsystem(u.UnrealEditorSubsystem).get_editor_world()
+    for _ in range(900):                                    # the collision of a map that has just loaded comes a little later
+        yield
+        t=u.SystemLibrary.line_trace_single(world,vec(0,1.5,1),vec(0,1.5,-1),u.TraceTypeQuery.TRACE_TYPE_QUERY1,True,[],u.DrawDebugTrace.NONE,True)
+        if t and t.to_tuple()[0]:break
+    hub_script();hub_check()
+    yield from hub_capture()
+
+def capture_all():
+    yield from capture_views()
+    yield from capture_hub()
+run_capture(capture_all())

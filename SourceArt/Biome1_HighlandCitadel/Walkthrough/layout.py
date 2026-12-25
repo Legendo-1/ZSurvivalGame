@@ -1,3 +1,6 @@
+# The massing of the first weeks. Step 4 (arch.py) stands in its place, so on the finished map a run would only bring the old boxes back.
+if any(u.Name('HC_Step4') in a.tags for a in actors.get_all_level_actors()) and os.environ.get('HC_LAYOUT')!='1':
+    raise RuntimeError('layout would put the old boxes next to the buildings of Step 4. HC_LAYOUT=1 does it anyway; then run rig, strip, landscape and arch again.')
 # Replace only this generator's previous massing and cameras.
 old=[a for a in actors.get_all_level_actors() if a.get_actor_label().startswith('HCW_') and a.get_actor_label()[4:] not in site['meshes']+['CloudCanopy','ValleyCanopy']]
 if old:actors.destroy_actors(old)

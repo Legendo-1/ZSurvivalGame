@@ -1,0 +1,58 @@
+{
+"about": "Written by Walkthrough/waterfall.py",
+"actors": {
+"Falls_Upper": {
+"mesh": "SM_HA_FallsUpper",
+"at": [
+0.0,
+0.0,
+0.0
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "WeepingChasm"
+},
+"Falls_Lower": {
+"mesh": "SM_HA_FallsLower",
+"at": [
+0.0,
+0.0,
+0.0
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "WeepingChasm"
+},
+"Falls_Ledges": {
+"mesh": "SM_HA_FallsLedges",
+"at": [
+0.0,
+0.0,
+0.0
+],
+"yaw": 0.0,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"group": "WeepingChasm"
+}
+},
+"owned": [
+"SM_WeepingFalls",
+"Falls_Upper",
+"Falls_Lower",
+"Falls_Ledges"
+],
+"lights": {},
+"portals": {}
+}

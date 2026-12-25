@@ -8,6 +8,8 @@ run.ps1 landscape, with HC_LAND = the stages, comma separated:
             Virtual Textures and their volumes; assigns them (M_Fell leaves the landscape)
   grade     MPC_HC_Grade from grade.py (rock and ground brightness, tint, wetness)
   retire    deletes the M_Fell asset, if nothing refers to it any more
+  patch     a local change of the finished ground: the window in Ground/patch (moor_banks.py) goes into the few landscape tiles it
+            touches, and plants, stones and whatever else stands there move with it. Run it alone, with HC_SKIP_CHECK=1, then check
   verify    traces the landscape at points of every layer and checks the physical material (footsteps)
 Shared assets: Content/Environment/Shared/Landscape. Biome 1: Content/Maps/Biome1_HighlandCitadel/Landscape."""
 G = out / 'Ground'
@@ -309,6 +311,45 @@ if 'retire' in STAGES:
     assert not refs, ('M_Fell is still used', refs[:5])
     if lib.does_asset_exist(fell): assert lib.delete_asset(fell), fell
     log(('Retired asset', fell, 'exists', lib.does_asset_exist(fell)))
+
+if 'patch' in STAGES:
+    import array
+    P = G / 'patch'; W = json.loads((P / 'patch.json').read_text()); x0, y0, x1, y1 = (W[k] for k in ('x0', 'y0', 'x1', 'y1')); wide, high = x1 - x0 + 1, y1 - y0 + 1; size = 2017
+    whole = array.array('H', (G / 'land.r16').read_bytes()); new = array.array('H', (P / 'heights.r16').read_bytes()); assert len(whole) == size * size and len(new) == wide * high
+    sunk = [(whole[(y0 + j) * size + x0 + i] - new[j * wide + i]) * 1100. / 65536 for j in range(high) for i in range(wide)]
+
+    def drop(p):
+        """How far the ground sinks below this point (cm)."""
+        c, r = (p.x + 100000) * .01008 - x0, (p.y + 100000) * .01008 - y0; i, j = math.floor(c), math.floor(r); a, b = c - i, r - j
+        if not (0 <= i < wide - 1 and 0 <= j < high - 1): return 0.
+        k = j * wide + i; return 100 * ((sunk[k] * (1 - a) + sunk[k + 1] * a) * (1 - b) + (sunk[k + wide] * (1 - a) + sunk[k + wide + 1] * a) * b)
+    near = lambda o, e: o.x + e.x > x0 * 99.206 - 100000 and o.x - e.x < x1 * 99.206 - 100000 and o.y + e.y > y0 * 99.206 - 100000 and o.y - e.y < y1 * 99.206 - 100000
+    r = u.HCPolishLib.patch_landscape(str(P), x0, y0, x1, y1, W['layers'], BIOME); log(('Patch', r)); assert r.startswith('OK'), r
+    tiles = r.split('changed:')[1].split(); assert len(tiles) == len(W['tiles']), ('other landscape tiles would be saved too', tiles, W['tiles'])
+    moved = {}; alone = []; SAVE_ONLY = {a.get_package().get_name() for a in actors.get_all_level_actors() if isinstance(a, u.LandscapeStreamingProxy) and {a.get_name(), a.get_actor_label()} & set(tiles)}     # for editor.py
+    assert len(SAVE_ONLY) == len(tiles), (tiles, SAVE_ONLY)
+    for a in actors.get_all_level_actors():
+        if isinstance(a, (u.LandscapeProxy, u.Volume, u.PCGVolume, u.CameraActor)): continue
+        if isinstance(a, u.PCGPartitionActor):
+            for c in a.get_components_by_class(u.InstancedStaticMeshComponent):
+                if not c.static_mesh or not c.get_instance_count() or not near(*u.SystemLibrary.get_component_bounds(c)[:2]): continue
+                todo = []
+                for i in range(c.get_instance_count()):
+                    t = c.get_instance_transform(i, True); t = t[1] if isinstance(t, tuple) else t; d = drop(t.translation)
+                    if abs(d) > 1.: t.translation.z -= d; todo.append((i, t, d))
+                if todo: a.modify(); c.modify(); SAVE_ONLY.add(a.get_package().get_name())
+                for k, (i, t, d) in enumerate(todo): assert c.update_instance_transform(i, t, True, k == len(todo) - 1, True)
+                if todo: n = c.static_mesh.get_name(); q = moved.setdefault(n, [0, 0.]); q[0] += len(todo); q[1] = max(q[1], round(max(d for i, t, d in todo) / 100, 1))
+        else:
+            d = drop(a.get_actor_location())
+            if abs(d) > 1. and a.get_components_by_class(u.PrimitiveComponent): a.modify(); a.set_actor_location(a.get_actor_location() - u.Vector(0, 0, d), False, True); SAVE_ONLY.add(a.get_package().get_name()); alone.append((a.get_actor_label(), round(d / 100, 2)))
+    log(('Moved with the ground: instances and the deepest (m)', moved, 'single actors', alone))
+    for l in LAYERS:                                                     # the files say again what stands in the map
+        f = G / 'weights' / (l[0] + '.raw'); b = bytearray(f.read_bytes()); w = (P / (l[0] + '.raw')).read_bytes()
+        for j in range(high): b[(y0 + j) * size + x0:(y0 + j) * size + x1 + 1] = w[j * wide:(j + 1) * wide]
+        f.write_bytes(bytes(b))
+    r = u.HCGroundLib.export_heights(str(G / 'land.r16')); assert r == 'OK', r; now = array.array('H', (G / 'land.r16').read_bytes()); want = array.array('H', (P / 'land_after.r16').read_bytes())
+    log(('Heights in the map against the plan, most steps of 1.7 cm apart', max(abs(a - b) for a, b in zip(now, want))))
 
 if 'verify' in STAGES:
     # The physical material in the cooked collision (what the game's footstep trace returns) at vertices

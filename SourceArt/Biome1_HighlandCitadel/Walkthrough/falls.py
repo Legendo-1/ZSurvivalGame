@@ -1,4 +1,5 @@
-"""Two watercourses divided at the lip. Profiles are in metres."""
+"""Two watercourses divided at the lip. Profiles are in metres.
+bake.py still runs this, but the map hides its mesh (SM_WeepingFalls): waterfall.py makes the falls since Step 4."""
 import math
 def torrent(profile,angle,phase,width,n=35):
     # More rings near the lips, with breakup along a strand instead of
